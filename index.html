@@ -5952,15 +5952,17 @@
     function updateFormEscrowPreview() {
       const mod = state.formModule || 'idle';
       const isIdle = mod === 'idle';
+      const isGoods = mod === 'goods';
       const isSkills = mod === 'skills';
       const priceRaw = document.getElementById('fPrice')?.value ?? '';
       const price = Math.max(0, Number(priceRaw || 0));
       const isIdleFree = isIdle && priceRaw !== '' && price === 0;
+      const isZeroHideEscrow = (isIdle || isGoods) && priceRaw !== '' && price === 0;
 
-      // 模块一免费赠送（出手价为0）时：隐藏委托收款区域，并将“卖家联系方式”改为“物品赠送方联系方式”
+      // 模块一、模块二单价/出手价为0时：隐藏委托收款区域；模块一同时将“卖家联系方式”改为“物品赠送方联系方式”
       const escrowBox = document.getElementById('formEscrowBox');
       if (escrowBox) {
-        escrowBox.style.display = isIdleFree ? 'none' : '';
+        escrowBox.style.display = isZeroHideEscrow ? 'none' : '';
       }
       if (isIdle) {
         const contactHeader = document.getElementById('formContactHeaderText');
@@ -5973,7 +5975,7 @@
 
       const box = document.getElementById('formEscrowFeePreview');
       if (!box) return;
-      if (!state.formEscrowEnabled || isIdleFree) {
+      if (!state.formEscrowEnabled || isZeroHideEscrow) {
         box.style.display = 'none';
         return;
       }
