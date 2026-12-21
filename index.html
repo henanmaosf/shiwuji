@@ -5051,7 +5051,7 @@
         return;
       }
 
-      const nextKey = candidates.map(c => c._id).sort().join('|');
+      const nextKey = candidates.map(c => `${c._id}:${c.updatedAt || 0}:${c.price || 0}:${c.title || ''}:${c.photos[0] || ''}`).sort().join('|');
       if (nextKey !== lobbyCarouselKey || lobbyCarouselSlides.length === 0) {
         lobbyCarouselKey = nextKey;
         const shuffled = [...candidates].sort(() => Math.random() - 0.5);
