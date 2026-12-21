@@ -6153,7 +6153,11 @@
         if (state.cloudMode) {
           await ensureCloudBase();
           const { _id, ...payload } = record;
-          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).set(payload);
+          if (isEdit) {
+            await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).update(payload);
+          } else {
+            await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).set(payload);
+          }
         }
         if (isEdit) {
           const idx = state.items.findIndex(i => i._id === itemId);
@@ -6170,7 +6174,12 @@
         showToast(isEdit ? '修改已保存' : `发布成功！已上架到${modName}`);
       } catch (err) {
         console.error(err);
-        showToast('发布失败，请检查网络或 CloudBase 集合权限');
+        const msg = String(err?.message || err?.code || '');
+        if (/permission|denied|auth/i.test(msg)) {
+          showToast('保存失败：云数据库权限拦截（换设备编辑需在腾讯云将集合权限设为「所有用户可读写」）');
+        } else {
+          showToast(`${isEdit ? '保存' : '发布'}失败：${msg ? msg.slice(0, 48) : '请检查网络或 CloudBase 集合权限'}`);
+        }
       } finally {
         btn.disabled = false;
       }
