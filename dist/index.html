@@ -4671,7 +4671,7 @@
         r.module === 'skills' ? '巧手相助' : (r.module === 'goods' ? '熟人好货' : '好物托付'),
         r.itemTitle,
         r.amount,
-        r.isFreeGift ? '是(爱心人士)' : '否',
+        r.isFreeGift ? '是(热心好友)' : '否',
         r.sellerName,
         r.sellerWechat,
         r.buyerName,
@@ -4684,10 +4684,10 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `安诺兑_交易大数据与爱心人士档案_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `安诺兑_交易大数据与热心好友档案_${new Date().toISOString().slice(0, 10)}.csv`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('已导出交易大数据与爱心人士档案 CSV');
+      showToast('已导出交易大数据与热心好友档案 CSV');
     }
 
     function renderCategories() {
@@ -4844,7 +4844,7 @@
                 ${isEnt && qty > 1 ? `<span class="meta-tag tag-qty">余 ${qty} ${escapeHtml(unit)}</span>` : ''}
                 ${(() => {
                   const cp = getCharityProfile(item.sellerName, item.sellerWechat);
-                  if (cp.isCharityHero) return `<span class="meta-tag" style="background:#FFF0F0;color:#C0392B;border-color:rgba(192,57,43,0.28);font-weight:700;">❤️ 爱心人士 · 零元相赠${cp.freeGiftCount}次</span>`;
+                  if (cp.isCharityHero) return `<span class="meta-tag" style="background:#FFF0F0;color:#C0392B;border-color:rgba(192,57,43,0.28);font-weight:700;">❤️ 热心好友 · 零元相赠${cp.freeGiftCount}次</span>`;
                   return '';
                 })()}
                 <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
