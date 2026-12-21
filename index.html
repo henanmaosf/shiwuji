@@ -2599,7 +2599,7 @@
           </div>
           <div class="door-peek-info">
             <h3 class="door-subtitle">同城师傅 · 真手艺持续接单</h3>
-            <p class="door-desc">靠真本事吃饭的同城师傅名片墙：基础项目明码标价、现场勘测配件工时签单、质保承诺与7天委托担保，绝不坐地起价。</p>
+            <p class="door-desc">靠真本事吃饭的同城师傅名片墙：基础项目明码标价、现场勘测透明报价与质保承诺，绝不坐地起价。</p>
             <div class="door-examples">
               <span class="door-example-chip">水电急修</span>
               <span class="door-example-chip">家电拆洗</span>
@@ -2981,7 +2981,7 @@
                 <div>
                   1. <strong>开工前透明报价</strong>：凡需现场定价的，动工前须通过系统列明配件（品牌型号/数量/单价）与工时费，经消费者现场签单确认后方可施工，严禁坐地起价；更换旧件当面交还或拍照留证。<br />
                   2. <strong>瑕疵止付与单次协商</strong>：7天质保观察期内，若消费者发现服务瑕疵并提交现场照片与说明，消费者有权<strong>全额止付</strong>或<strong>先结清配件费、工时费暂止付</strong>；双方私下进行<strong>一次协商</strong>，服务方修改减免后金额，由消费者发起放款指令，余款退还消费者。<br />
-                  3. <strong>平台免责声明</strong>：安诺兑非中介身份、不收中介费，仅收取信息展示与委托收款服务费；平台<strong>不参与纠纷、不做裁决</strong>，仅客观存证交易记录与本承诺书，发生纠纷时向双方提供电子凭证。
+                  3. <strong>平台免责声明</strong>：安诺兑非中介身份、不收中介费，仅提供信息展示服务；平台<strong>不参与纠纷、不做裁决</strong>，仅客观存证展示记录与本承诺书，产生纠纷由双方自行协商解决。
                 </div>
                 <label class="legal-check-row">
                   <input id="fSkillCommitmentAgree" type="checkbox" onchange="onSkillCommitmentChange()" />
@@ -3059,9 +3059,9 @@
             </div>
 
             <div class="field-group">
-              <label class="field-label" style="font-weight:500;">
+              <label class="field-label" style="font-weight:500;flex-direction:column;align-items:flex-start;gap:2px;">
                 <span>微信二维码（选填，推荐）</span>
-                <small>微信内长按识别直加好友</small>
+                <small style="color:var(--ink-muted);">微信内长按识别直加好友</small>
               </label>
               <div class="qr-upload-row">
                 <img id="qrPreviewThumb" class="qr-thumb" alt="二维码预览" style="display:none;" />
@@ -3071,6 +3071,21 @@
                 <button id="qrClearBtn" type="button" class="btn-ghost" style="display:none;color:var(--danger);" onclick="clearSellerQr()">移除</button>
               </div>
               <input id="qrFileInput" type="file" accept="image/*" style="display:none;" onchange="handleQrFile(event)" />
+            </div>
+
+            <div id="formPayQrGroup" class="field-group">
+              <label class="field-label" style="font-weight:500;flex-direction:column;align-items:flex-start;gap:2px;">
+                <span>收款码（选填，成交时扫码付款）</span>
+                <small style="color:var(--ink-muted);">大于 0 元物品成交时，对方可扫码付款</small>
+              </label>
+              <div class="qr-upload-row">
+                <img id="payQrPreviewThumb" class="qr-thumb" alt="收款码预览" style="display:none;" />
+                <button type="button" class="btn-ghost" onclick="document.getElementById('payQrFileInput').click()">
+                  <span id="payQrUploadBtnText">上传收款码</span>
+                </button>
+                <button id="payQrClearBtn" type="button" class="btn-ghost" style="display:none;color:var(--danger);" onclick="clearSellerPayQr()">移除</button>
+              </div>
+              <input id="payQrFileInput" type="file" accept="image/*" style="display:none;" onchange="handlePayQrFile(event)" />
             </div>
           </div>
         </form>
@@ -3195,6 +3210,10 @@
       writeFunctionName: 'annuodui-db' // 跨设备/重新登录后的云端写入云函数（兜底权限限制）
     };
 
+    const FEATURE_FLAGS = {
+      ESCROW_ENABLED: false // 暂时屏蔽“委托收款”功能；后续恢复时改为 true 即可
+    };
+
     const ADMIN_DEFAULTS = {
       passcode: '6311425',    // 管理员结算台默认口令（可在管理界面修改）
       name: '安诺兑管理员',
@@ -3289,6 +3308,7 @@
       onlyMine: false,
       viewMode: localStorage.getItem(LS_KEYS.VIEW_MODE) || 'single',
       currentUid: '',
+      exitedOwnerIds: new Set(),
       cloudReady: false,
       cloudMode: Boolean(CLOUDBASE_CONFIG.envId),
       detailItemId: null,
@@ -3302,6 +3322,7 @@
       formCondition: '95新',
       formWarranty: '质保30天',
       formSellerQr: '',
+      formSellerPayQr: '',
       formEscrowEnabled: false,
       formDepositMode: 'full',    // 'full' | 'ratio30' | 'custom'
       escrowPayItemId: null,
@@ -3852,9 +3873,67 @@
       }
     }
 
+    const CLAIMED_SESSION_KEY = 'annuodui_claimed_session_v2';
+
+    function hashManageToken(str) {
+      const s = String(str || '');
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return 't_' + (h >>> 0).toString(36);
+    }
+
+    function getClaimedMap() {
+      try { return JSON.parse(sessionStorage.getItem(CLAIMED_SESSION_KEY) || '{}'); }
+      catch { return {}; }
+    }
+
+    function saveClaimedToken(itemId, rawPass) {
+      try {
+        const map = getClaimedMap();
+        map[itemId] = hashManageToken(rawPass);
+        sessionStorage.setItem(CLAIMED_SESSION_KEY, JSON.stringify(map));
+      } catch {}
+    }
+
+    function clearClaimedToken(itemId) {
+      try {
+        const map = getClaimedMap();
+        if (itemId) {
+          delete map[itemId];
+          sessionStorage.setItem(CLAIMED_SESSION_KEY, JSON.stringify(map));
+        } else {
+          sessionStorage.removeItem(CLAIMED_SESSION_KEY);
+        }
+      } catch {}
+    }
+
+    function exitItemManage(itemId) {
+      clearClaimedToken(itemId);
+      removeMyItemId(itemId);
+      if (state.exitedOwnerIds) state.exitedOwnerIds.add(itemId);
+      renderAll();
+      if (state.detailItemId === itemId) renderDetailModalContent();
+      showToast('已退出管理模式并清理本机管理缓存');
+    }
+
     function isMyItem(item) {
       if (!item) return false;
-      if (state.currentUid && item._openid && item._openid === state.currentUid) return true;
+      if (state.exitedOwnerIds && state.exitedOwnerIds.has(item._id)) return false;
+      const claimed = getClaimedMap()[item._id];
+      if (claimed) {
+        const adminTok = hashManageToken(String(getAdminConfig()?.passcode || '').trim());
+        const itemTok = item.managePass ? hashManageToken(String(item.managePass).trim()) : '';
+        if ((itemTok && claimed === itemTok) || (adminTok && claimed === adminTok)) {
+          return true;
+        }
+        clearClaimedToken(item._id);
+      }
+      if (state.cloudMode) {
+        return Boolean(state.currentUid && item._openid && item._openid === state.currentUid);
+      }
       return getMyItemIds().includes(item._id);
     }
 
@@ -3904,10 +3983,11 @@
       }
       if ((targetPass && raw === targetPass) || (adminPass && raw === adminPass)) {
         try { localStorage.removeItem(failKey); } catch {}
-        saveMyItemId(item._id);
+        if (state.exitedOwnerIds) state.exitedOwnerIds.delete(item._id);
+        saveClaimedToken(item._id, raw);
         renderAll();
         openDetailModal(item._id);
-        showToast('验证通过！已找回管理权限');
+        showToast('验证通过！仅本次会话有效，保存后将自动清理缓存');
       } else {
         const nextFail = failCount + 1;
         try { localStorage.setItem(failKey, String(nextFail)); } catch {}
@@ -4942,7 +5022,7 @@
                 ${isEnt
                   ? `<span class="meta-tag tag-enterprise">企业/设备</span>`
                   : `<span class="meta-tag tag-personal">个人闲置</span>`}
-                ${item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 委托收款·2日可退</span>` : ''}
+                ${FEATURE_FLAGS.ESCROW_ENABLED && item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 委托收款·2日可退</span>` : ''}
                 ${isEnt && qty > 1 ? `<span class="meta-tag tag-qty">余 ${qty} ${escapeHtml(unit)}</span>` : ''}
                 ${(() => {
                   const cp = getCharityProfile(item.sellerName, item.sellerWechat);
@@ -5020,7 +5100,7 @@
               <div class="card-tags">
                 <span class="meta-tag tag-goods-source">${escapeHtml(item.goodsSource || '一手好货')}</span>
                 <span class="meta-tag tag-qty">${isSold ? '已售罄' : `余 ${qty} ${escapeHtml(unit)}`}</span>
-                ${item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 48h委托担保</span>` : ''}
+                ${FEATURE_FLAGS.ESCROW_ENABLED && item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 48h委托担保</span>` : ''}
                 <span class="meta-tag">${escapeHtml(item.category || '其他好货')}</span>
                 ${mine ? '<span class="meta-tag mine">我发布的</span>' : ''}
               </div>
@@ -5102,7 +5182,7 @@
               <div class="card-tags">
                 <span class="meta-tag tag-skill-cat">${escapeHtml(item.category || '其他技能')}</span>
                 ${item.warranty ? `<span class="meta-tag tag-warranty">🛡️ ${escapeHtml(item.warranty)}</span>` : ''}
-                ${item.escrowEnabled ? `<span class="meta-tag tag-escrow-7d">7天质保担保</span>` : ''}
+                ${FEATURE_FLAGS.ESCROW_ENABLED && item.escrowEnabled ? `<span class="meta-tag tag-escrow-7d">7天质保担保</span>` : ''}
                 ${mine ? '<span class="meta-tag mine">我的名片</span>' : ''}
               </div>
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
@@ -5333,8 +5413,8 @@
       const latestEscrow = getLatestEscrowForItem(item._id);
       const effEscrowStatus = latestEscrow ? getEffectiveEscrowStatus(latestEscrow) : '';
 
-      // 模块三即使基础标价为 0（现场勘测议价），只要开启委托收款也支持 7 天担保下单
-      const hasEscrow = Boolean(item.escrowEnabled && (isSkills || priceNum > 0));
+      // 模块三即使基础标价为 0（现场勘测议价），只要开启委托收款也支持 7 天担保下单（受总开关控制）
+      const hasEscrow = FEATURE_FLAGS.ESCROW_ENABLED && Boolean(item.escrowEnabled && (isSkills || priceNum > 0));
       const depositAmt = calcDepositAmount(item);
       const maxEscrowLimit = getEscrowMaxLimit();
       const isEscrowOverLimit = depositAmt > maxEscrowLimit;
@@ -5468,6 +5548,7 @@
               <div class="owner-ops">
                 <button type="button" class="btn-mini-outline" onclick="incrementSkillServiceCount('${escapeHtml(item._id)}')">+1 记一次线下完工</button>
                 <button type="button" class="btn-mini-outline" onclick="openEditItem('${escapeHtml(item._id)}')">编辑名片</button>
+                <button type="button" class="btn-mini-outline" onclick="exitItemManage('${escapeHtml(item._id)}')">退出管理</button>
                 <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">删除名片</button>
               </div>
             </div>
@@ -5503,6 +5584,7 @@
               </div>
               <div class="owner-ops">
                 <button type="button" class="btn-mini-outline" onclick="openEditItem('${escapeHtml(item._id)}')">编辑信息</button>
+                <button type="button" class="btn-mini-outline" onclick="exitItemManage('${escapeHtml(item._id)}')">退出管理</button>
                 <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">彻底删除</button>
               </div>
             </div>
@@ -5625,7 +5707,7 @@
                 <div style="font-size:12px;color:var(--ink-muted);">微信：${escapeHtml(item.sellerWechat || '见联系弹窗')}</div>
               </div>
             </div>
-            <button type="button" class="btn-ghost" onclick="openContactModal('${escapeHtml(item._id)}')">查看微信/码</button>
+            <button type="button" class="btn-ghost" onclick="openContactModal('${escapeHtml(item._id)}')">${(isSkills || priceNum > 0) && item.sellerPayQr ? '微信 / 收款码' : '查看微信/码'}</button>
           </div>
 
           ${ownerPanelHtml}
@@ -5712,10 +5794,12 @@
       const item = state.items.find(i => i._id === itemId);
       if (!item) return;
       const isSkills = getItemModule(item) === 'skills';
+      const priceNum = Number(item.price || 0);
+      const showPayQr = Boolean(item.sellerPayQr && (isSkills || priceNum > 0));
       const wx = item.sellerWechat || '未填写';
-      document.getElementById('contactModalTitle').textContent = isSkills ? '联系师傅' : '联系卖家';
+      document.getElementById('contactModalTitle').textContent = isSkills ? '联系师傅' : (priceNum === 0 && !isSkills ? '联系赠送人' : '联系卖家');
       document.getElementById('contactModalBody').innerHTML = `
-        <div style="font-size:14px;color:var(--ink-secondary);">${isSkills ? '师傅' : '卖家'}：<strong>${escapeHtml(item.sellerName || '热心邻里')}</strong></div>
+        <div style="font-size:14px;color:var(--ink-secondary);">${isSkills ? '师傅' : (priceNum === 0 ? '赠送人' : '卖家')}：<strong>${escapeHtml(item.sellerName || '热心邻里')}</strong></div>
         <div class="contact-wx-box">
           <div>
             <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:2px;">微信号 / 联系方式</div>
@@ -5725,12 +5809,19 @@
         </div>
         ${item.sellerQr ? `
           <div class="contact-qr-wrap">
-            <img src="${item.sellerQr}" alt="微信二维码" />
+            <img src="${item.sellerQr}" alt="微信二维码" onclick="openLightbox('${item.sellerQr.replace(/'/g, "\\'")}')" style="cursor:zoom-in;" />
             <p class="contact-qr-tip">微信内可直接长按二维码识别添加</p>
           </div>
         ` : `
-          <p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-muted);">对方暂未上传二维码，点击上方「一键复制」微信号直接加好友即可。</p>
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-muted);">对方暂未上传微信二维码，点击上方「一键复制」微信号直接加好友即可。</p>
         `}
+        ${showPayQr ? `
+          <div class="contact-qr-wrap" style="margin-top:12px;border-color:rgba(75,107,87,0.32);background:#F4F9F5;">
+            <div style="font-size:13px;font-weight:700;color:#2B593F;margin-bottom:8px;">💰 收款码（成交时扫码付款${priceNum > 0 ? ` · ¥${formatYuan(priceNum)}` : ''}）</div>
+            <img src="${item.sellerPayQr}" alt="收款码" onclick="openLightbox('${item.sellerPayQr.replace(/'/g, "\\'")}')" style="cursor:zoom-in;" />
+            <p class="contact-qr-tip" style="color:#2B593F;">双方确认成交后，可长按或点击放大扫码付款</p>
+          </div>
+        ` : ''}
       `;
       document.getElementById('contactModal').classList.add('open');
     }
@@ -5801,11 +5892,12 @@
       state.formCategory = mod === 'goods' ? '农产鲜蔬' : (mod === 'skills' ? '水电维修' : '出行代步');
       state.formCondition = '95新';
       state.formWarranty = '质保30天';
-      state.formEscrowEnabled = true;
+      state.formEscrowEnabled = FEATURE_FLAGS.ESCROW_ENABLED;
       state.formDepositMode = 'full';
 
       const saved = getSavedSellerProfile();
       state.formSellerQr = saved.qr || '';
+      state.formSellerPayQr = saved.payQr || '';
 
       document.getElementById('fTitle').value = '';
       document.getElementById('fPrice').value = '';
@@ -5845,6 +5937,7 @@
       state.formCondition = item.condition || '95新';
       state.formWarranty = item.warranty || '质保30天';
       state.formSellerQr = item.sellerQr || '';
+      state.formSellerPayQr = item.sellerPayQr || '';
       state.formEscrowEnabled = Boolean(item.escrowEnabled);
       state.formDepositMode = item.depositMode || 'full';
 
@@ -6045,6 +6138,22 @@
         qrBtnText.textContent = '上传微信二维码';
         qrClearBtn.style.display = 'none';
       }
+
+      const payQrThumb = document.getElementById('payQrPreviewThumb');
+      const payQrBtnText = document.getElementById('payQrUploadBtnText');
+      const payQrClearBtn = document.getElementById('payQrClearBtn');
+      if (payQrThumb && payQrBtnText && payQrClearBtn) {
+        if (state.formSellerPayQr) {
+          payQrThumb.src = state.formSellerPayQr;
+          payQrThumb.style.display = 'block';
+          payQrBtnText.textContent = '更换收款码';
+          payQrClearBtn.style.display = 'inline-flex';
+        } else {
+          payQrThumb.style.display = 'none';
+          payQrBtnText.textContent = '上传收款码';
+          payQrClearBtn.style.display = 'none';
+        }
+      }
     }
 
     function setFormCategory(c) { state.formCategory = c; renderPublishFormWidgets(); }
@@ -6060,12 +6169,17 @@
       const priceRaw = (document.getElementById('fPrice')?.value ?? '').trim();
       const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
       const isIdleFree = isIdle && price <= 0;
-      const isZeroHideEscrow = isIdleFree || (isGoods && priceRaw !== '' && price === 0);
+      const isZeroHideEscrow = !FEATURE_FLAGS.ESCROW_ENABLED || isIdleFree || (isGoods && priceRaw !== '' && price === 0);
 
       // 模块一、模块二单价/出手价为0时：隐藏委托收款区域；模块一同时将“卖家联系方式”改为“物品赠送方联系方式”
       const escrowBox = document.getElementById('formEscrowBox');
       if (escrowBox) {
         escrowBox.style.display = isZeroHideEscrow ? 'none' : '';
+      }
+      const payQrGroup = document.getElementById('formPayQrGroup');
+      if (payQrGroup) {
+        const hidePayQr = isIdleFree || (isGoods && priceRaw !== '' && price === 0);
+        payQrGroup.style.display = hidePayQr ? 'none' : '';
       }
       if (isIdle) {
         const contactHeader = document.getElementById('formContactHeaderText');
@@ -6138,6 +6252,21 @@
 
     function clearSellerQr() { state.formSellerQr = ''; renderPublishFormWidgets(); }
 
+    async function handlePayQrFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.formSellerPayQr = await compressImageFile(file, 480, 0.78);
+        renderPublishFormWidgets();
+        showToast('收款码已就绪');
+      } catch {
+        showToast('收款码读取失败，请重试');
+      }
+    }
+
+    function clearSellerPayQr() { state.formSellerPayQr = ''; renderPublishFormWidgets(); }
+
     function onSkillCommitmentChange() {
       const agreed = Boolean(document.getElementById('fSkillCommitmentAgree')?.checked);
       const noteEl = document.getElementById('fOnsitePricingNote');
@@ -6191,11 +6320,13 @@
 
       const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
       const origPrice = origRaw === '' ? 0 : Math.max(0, Number(origRaw));
-      const escrowEnabled = state.formEscrowEnabled && (isSkills || price > 0);
+      const escrowEnabled = FEATURE_FLAGS.ESCROW_ENABLED
+        ? (state.formEscrowEnabled && (isSkills || price > 0))
+        : (existing ? Boolean(existing.escrowEnabled) : false);
       const depositCustom = state.formDepositMode === 'custom'
         ? Math.max(1, Number(document.getElementById('fDepositCustom').value || price || 1))
         : 0;
-      if (escrowEnabled && price > 0) {
+      if (FEATURE_FLAGS.ESCROW_ENABLED && escrowEnabled && price > 0) {
         const depAmt = state.formDepositMode === 'ratio30'
           ? Math.max(1, Math.round(price * 0.3))
           : (state.formDepositMode === 'custom' ? depositCustom : price);
@@ -6209,6 +6340,7 @@
         name: sellerName,
         wechat: sellerWechat,
         qr: state.formSellerQr,
+        payQr: state.formSellerPayQr,
         managePass
       }));
 
@@ -6251,6 +6383,7 @@
         sellerName,
         sellerWechat,
         sellerQr: state.formSellerQr,
+        sellerPayQr: (isSkills || price > 0) ? state.formSellerPayQr : '',
         managePass,
         escrowEnabled,
         depositMode: state.formDepositMode,
@@ -6267,9 +6400,12 @@
         if (isEdit) {
           const idx = state.items.findIndex(i => i._id === itemId);
           if (idx >= 0) state.items[idx] = { ...state.items[idx], ...record };
+          // 修改保存退出时，自动清理跨设备密码认领缓存，避免管理权限滞留
+          clearClaimedToken(itemId);
+          removeMyItemId(itemId);
         } else {
-          state.items.unshift(record);
-          saveMyItemId(itemId);
+          state.items.unshift({ ...record, _openid: state.currentUid || '' });
+          if (!state.cloudMode) saveMyItemId(itemId);
         }
         if (!state.cloudMode) persistDemoData();
 
@@ -6493,6 +6629,9 @@
     }
 
     function openEscrowPayModal(itemId) {
+      if (!FEATURE_FLAGS.ESCROW_ENABLED) {
+        return showToast('委托收款功能暂未开放，请直接联系对方交易');
+      }
       const item = state.items.find(i => i._id === itemId);
       if (!item) return;
       const mod = getItemModule(item);
@@ -7339,7 +7478,7 @@
       cfg.maxEscrowAmount = Number.isFinite(maxLim) && maxLim >= 50 ? Math.round(maxLim) : ADMIN_DEFAULTS.maxEscrowAmount;
       localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
       renderAll();
-      showToast(newPass ? '配置与新管理员密码已保存' : `配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）`);
+      showToast(newPass ? '配置与新管理员密码已保存' : (FEATURE_FLAGS.ESCROW_ENABLED ? `配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）` : '管理员配置已保存'));
     }
 
     function adminEditTxRecord(txId) {
@@ -7519,6 +7658,9 @@
       }
 
       const cfg = getAdminConfig();
+      if (!FEATURE_FLAGS.ESCROW_ENABLED) {
+        state.adminTab = 'bigdata';
+      }
       const actionOrders = state.escrows.filter(o => ['pending_confirm', 'ready_to_settle', 'return_requested', 'defect_hold', 'escalated'].includes(getEffectiveEscrowStatus(o)));
       const holdingOrders = state.escrows.filter(o => getEffectiveEscrowStatus(o) === 'holding');
       const doneOrders = state.escrows.filter(o => ['settled', 'refunded'].includes(getEffectiveEscrowStatus(o)));
@@ -7693,8 +7835,8 @@
       body.innerHTML = `
         <div class="admin-qr-box">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <strong style="font-size:13.5px;">管理员代收款与限额配置</strong>
-            <button type="button" class="btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="exportEscrowCSV()">导出台账 CSV</button>
+            <strong style="font-size:13.5px;">${FEATURE_FLAGS.ESCROW_ENABLED ? '管理员代收款与限额配置' : '系统管理员配置'}</strong>
+            ${FEATURE_FLAGS.ESCROW_ENABLED ? `<button type="button" class="btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="exportEscrowCSV()">导出台账 CSV</button>` : ''}
           </div>
           <div class="field-row-2">
             <input id="admNameInput" class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(cfg.name)}" placeholder="管理员称呼" />
@@ -7702,25 +7844,27 @@
           </div>
           <div class="field-row-2" style="align-items:center;">
             <input id="admPassInput" class="field-input" type="password" style="padding:7px 10px;font-size:13px;" placeholder="修改管理员密码（留空则不改）" />
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:${FEATURE_FLAGS.ESCROW_ENABLED ? 'flex' : 'none'};align-items:center;gap:6px;">
               <label for="admMaxEscrowInput" style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;">上限(元)：</label>
               <input id="admMaxEscrowInput" class="field-input" type="number" min="50" step="100" style="width:96px;padding:6px 8px;font-size:13px;" value="${escapeHtml(getEscrowMaxLimit())}" />
             </div>
           </div>
           <div class="qr-upload-row">
-            ${cfg.qr ? `<img src="${cfg.qr}" class="qr-thumb" alt="收款码" />` : ''}
-            <button type="button" class="btn-ghost" style="font-size:12.5px;" onclick="document.getElementById('admQrInput').click()">${cfg.qr ? '更换收款码' : '上传管理员微信收款码'}</button>
+            ${FEATURE_FLAGS.ESCROW_ENABLED && cfg.qr ? `<img src="${cfg.qr}" class="qr-thumb" alt="收款码" />` : ''}
+            ${FEATURE_FLAGS.ESCROW_ENABLED ? `<button type="button" class="btn-ghost" style="font-size:12.5px;" onclick="document.getElementById('admQrInput').click()">${cfg.qr ? '更换收款码' : '上传管理员微信收款码'}</button>` : ''}
             <button type="button" class="btn-primary" style="font-size:12.5px;padding:6px 12px;" onclick="saveAdminProfile()">保存配置</button>
             <input id="admQrInput" type="file" accept="image/*" style="display:none;" onchange="handleAdminQrFile(event)" />
           </div>
         </div>
 
+        ${FEATURE_FLAGS.ESCROW_ENABLED ? `
         <div class="admin-tabs">
           <button type="button" class="admin-tab ${state.adminTab === 'action' ? 'active' : ''}" onclick="setAdminTab('action')">待处理 (${actionOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'holding' ? 'active' : ''}" onclick="setAdminTab('holding')">保障期中 (${holdingOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'done' ? 'active' : ''}" onclick="setAdminTab('done')">已结案 (${doneOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'bigdata' ? 'active' : ''}" onclick="setAdminTab('bigdata')">📊 大数据与积分榜</button>
         </div>
+        ` : ''}
 
         ${state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml}
       `;
