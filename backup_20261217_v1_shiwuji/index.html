@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>拾物集 · 闲置好物画廊</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #E8E3D9;
+      --border-strong: #D6CFC2;
+      --ink: #1C1A17;
+      --ink-secondary: #5C574F;
+      --ink-muted: #8E887E;
+      --accent: #B85D3B;
+      --accent-hover: #9F4C2E;
+      --accent-soft: #F7ECE6;
+      --sage: #4B6B57;
+      --sage-soft: #EBF2ED;
+      --amber: #B27A2B;
+      --amber-soft: #F9F1E2;
+      --danger: #B8423B;
+      --danger-soft: #FBECEB;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 2px 14px rgba(28, 26, 23, 0.04);
+      --shadow-float: 0 12px 36px rgba(28, 26, 23, 0.14);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ===== Sticky Top Header ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #F6F4EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(28, 26, 23, 0.14);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-badge.online .sync-dot { background: var(--sage); }
+    .sync-badge.demo .sync-dot { background: var(--amber); }
+    .sync-badge.loading .sync-dot {
+      background: var(--accent);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .sync-badge.error .sync-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: #FFFDF9;
+    }
+
+    .btn-ghost.active {
+      background: var(--ink);
+      color: #F6F4EF;
+      border-color: var(--ink);
+    }
+
+    .btn-ghost .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-ghost.active .count-pill {
+      background: rgba(255, 255, 255, 0.2);
+      color: #FFF;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--ink);
+      transition: transform 0.12s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: #33302B; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--accent);
+      transition: transform 0.12s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    /* ===== Mobile 2-Row Header (Playbook Stage 2) ===== */
+    @media (max-width: 680px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        padding: 11px 14px;
+      }
+      .brand-group {
+        width: 100%;
+      }
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+      }
+      .brand-title {
+        font-size: 17.5px;
+      }
+      .brand-sub {
+        font-size: 12px;
+      }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .header-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .btn-ghost {
+        padding: 6px 10px;
+        font-size: 12.5px;
+      }
+      .btn-primary {
+        padding: 7px 13px;
+        font-size: 12.5px;
+      }
+      .sync-badge {
+        padding: 4px 9px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (min-width: 681px) {
+      .header-actions-right {
+        display: contents;
+      }
+    }
+
+    /* ===== Main Container ===== */
+    .main-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 20px 84px;
+    }
+
+    @media (max-width: 680px) {
+      .main-wrap {
+        padding: 14px 14px 88px;
+      }
+    }
+
+    /* ===== Subtle Editorial Intro & Toolbar ===== */
+    .gallery-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-meta-title {
+      font-family: var(--serif);
+      font-size: 15px;
+      color: var(--ink);
+      letter-spacing: 0.03em;
+    }
+
+    .gallery-stats {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 260px;
+      min-width: 140px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--ink-secondary);
+    }
+
+    .search-box input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill.active {
+      background: var(--sage-soft);
+      border-color: rgba(75, 107, 87, 0.35);
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .view-switch button {
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .view-switch button.active {
+      background: var(--ink);
+      color: #FFF;
+      font-weight: 500;
+    }
+
+    /* Category Scroll Row */
+    .cat-scroll {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+
+    .cat-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .cat-chip:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+    }
+
+    .cat-chip.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 4px rgba(28, 26, 23, 0.05);
+    }
+
+    /* My Items Banner */
+    .my-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .my-banner.show { display: flex; }
+
+    .my-banner-text {
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .my-banner-text small {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .my-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ===== Gallery Grid (Minimalist Aesthetic) ===== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (min-width: 960px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px;
+      }
+      .gallery-grid.mode-single {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .search-box {
+        max-width: none;
+      }
+      .gallery-grid.mode-single {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .gallery-grid.mode-double {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* ===== Gallery Item Card ===== */
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(28, 26, 23, 0.08);
+      border-color: var(--border-strong);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #EDE9E0;
+      overflow: hidden;
+    }
+
+    .gallery-grid.mode-double .card-media {
+      aspect-ratio: 1 / 1;
+    }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item-card:hover .card-media img {
+      transform: scale(1.03);
+    }
+
+    .item-card.is-sold .card-media img {
+      filter: grayscale(0.45) brightness(0.92);
+    }
+
+    .media-badges-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .status-available {
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--sage);
+    }
+
+    .status-reserved {
+      background: rgba(249, 241, 226, 0.94);
+      color: var(--amber);
+    }
+
+    .status-sold {
+      background: rgba(28, 26, 23, 0.78);
+      color: #F6F4EF;
+    }
+
+    .photo-count-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #FFF;
+      background: rgba(28, 26, 23, 0.56);
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-body {
+      padding: 16px 18px 15px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .meta-tag.mine {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-now {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .price-now .yen {
+      font-size: 13px;
+      font-weight: 600;
+      margin-right: 1px;
+    }
+
+    .price-free {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--sage);
+    }
+
+    .price-orig {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #F1EDE5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .seller-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .seller-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #E8E2D5;
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seller-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .want-heat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .want-heat.has-wants {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* Compact adjustments for 2-column mode on mobile */
+    @media (max-width: 680px) {
+      .gallery-grid.mode-double .card-body {
+        padding: 10px 11px 11px;
+        gap: 5px;
+      }
+      .gallery-grid.mode-double .card-title {
+        font-size: 13.5px;
+        -webkit-line-clamp: 1;
+      }
+      .gallery-grid.mode-double .card-desc {
+        display: none;
+      }
+      .gallery-grid.mode-double .price-now {
+        font-size: 16px;
+      }
+      .gallery-grid.mode-double .media-badges-top {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+      }
+      .gallery-grid.mode-double .status-pill {
+        padding: 2px 7px;
+        font-size: 10.5px;
+      }
+      .gallery-grid.mode-double .card-footer {
+        padding-top: 7px;
+        font-size: 11px;
+      }
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-icon {
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+    }
+
+    .empty-state h3 {
+      margin: 0 0 6px;
+      font-family: var(--serif);
+      font-size: 17px;
+      color: var(--ink);
+    }
+
+    .empty-state p {
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      color: var(--ink-muted);
+    }
+
+    /* ===== Modals & Bottom Sheets ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(24, 22, 19, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 680px) {
+      .modal-backdrop {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .modal-panel {
+        max-width: 100%;
+        max-height: 92vh;
+        border-radius: 20px 20px 0 0;
+      }
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--border);
+      color: var(--ink);
+    }
+
+    .modal-scroll {
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      flex: 1;
+    }
+
+    .modal-footer-bar {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ===== Detail Modal Specifics ===== */
+    .detail-gallery {
+      position: relative;
+      background: #1C1A17;
+      aspect-ratio: 4 / 3;
+      max-height: 400px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-gallery img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: zoom-in;
+      background: #22201D;
+    }
+
+    .gallery-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .gallery-nav-btn.prev { left: 12px; }
+    .gallery-nav-btn.next { right: 12px; }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(28, 26, 23, 0.48);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .gallery-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.45);
+      transition: all 0.16s ease;
+    }
+
+    .gallery-dot.active {
+      background: #FFF;
+      width: 18px;
+      border-radius: 999px;
+    }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(28, 26, 23, 0.55);
+      pointer-events: none;
+    }
+
+    .detail-content {
+      padding: 18px 20px 24px;
+    }
+
+    .detail-price-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .detail-title {
+      margin: 0 0 10px;
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.4;
+      color: var(--ink);
+    }
+
+    .detail-desc {
+      margin: 12px 0 16px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    .detail-seller-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .detail-seller-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .detail-seller-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #F6F4EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Owner Control Panel inside Detail */
+    .owner-panel {
+      background: #FCF8F2;
+      border: 1px solid #EBDAC3;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .owner-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .owner-status-seg {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active-available {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFF;
+    }
+
+    .seg-btn.active-reserved {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #FFF;
+    }
+
+    .seg-btn.active-sold {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFF;
+    }
+
+    .owner-ops {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mini-outline {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .btn-mini-danger {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(184, 66, 59, 0.3);
+      background: var(--danger-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--danger);
+    }
+
+    /* Public Wants / Comments Section */
+    .wants-section {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+
+    .wants-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .wants-title span {
+      font-size: 12px;
+      font-weight: 400;
+      color: var(--ink-muted);
+    }
+
+    .want-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .want-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid #EFECE4;
+    }
+
+    .want-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 12.5px;
+    }
+
+    .want-buyer-name {
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .want-time {
+      color: var(--ink-muted);
+      font-size: 11.5px;
+    }
+
+    .want-note {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      margin: 0 0 6px;
+    }
+
+    .want-contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: #FFF;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #EFECE4;
+    }
+
+    .want-contact-row.visible-to-seller {
+      background: var(--sage-soft);
+      border-color: rgba(75, 107, 87, 0.25);
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    .btn-copy-inline {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage);
+      color: #FFF;
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+
+    /* Inline Want Form */
+    .want-form-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid rgba(184, 93, 59, 0.22);
+      display: none;
+    }
+
+    .want-form-box.open {
+      display: block;
+    }
+
+    /* ===== Form Styles (Publish & Want) ===== */
+    .form-body {
+      padding: 18px 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field-label small {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-input:focus, .field-textarea:focus {
+      border-color: var(--ink);
+    }
+
+    .field-textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Pill Selector inside Form */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-opt {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .pill-opt.selected {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #FFF;
+      font-weight: 500;
+    }
+
+    /* Photo Upload Grid */
+    .photo-uploader-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-cover-tag {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      background: rgba(28, 26, 23, 0.72);
+      color: #FFF;
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(28, 26, 23, 0.72);
+      color: #FFF;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-add-box {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .photo-add-box:hover {
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+
+    .seller-card-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qr-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .qr-thumb {
+      width: 56px;
+      height: 56px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      object-fit: cover;
+      background: #FFF;
+      flex-shrink: 0;
+    }
+
+    /* Contact Modal */
+    .contact-sheet-body {
+      padding: 22px 20px 26px;
+      text-align: center;
+    }
+
+    .contact-wx-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+
+    .contact-wx-id {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      word-break: break-all;
+    }
+
+    .contact-qr-wrap {
+      margin: 16px auto 0;
+      padding: 14px;
+      background: #FFF;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      max-width: 240px;
+    }
+
+    .contact-qr-wrap img {
+      width: 100%;
+      border-radius: 8px;
+    }
+
+    .contact-qr-tip {
+      margin: 10px 0 0;
+      font-size: 12.5px;
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 14, 12, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      object-fit: contain;
+      border-radius: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 300;
+      background: rgba(28, 26, 23, 0.92);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Floating Quick Publish Button on Mobile */
+    .fab-publish {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      .fab-publish {
+        position: fixed;
+        right: 16px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 35;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #FFF;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(28, 26, 23, 0.28);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group" onclick="resetHomeFilter()" style="cursor:pointer;">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="3"></rect>
+            <path d="M9 12h6"></path>
+            <path d="M12 9v6"></path>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-title">拾物集</h1>
+          <span class="brand-sub">闲置好物画廊 · 免注册随手发布</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="syncBadge" class="sync-badge demo" title="数据同步状态">
+          <span class="sync-dot"></span>
+          <span id="syncText">本地体验模式</span>
+        </div>
+        <div class="header-actions-right">
+          <button id="btnMyItems" class="btn-ghost" type="button" onclick="toggleMyItemsView()">
+            我的发布 <span id="myCountPill" class="count-pill">0</span>
+          </button>
+          <button class="btn-primary" type="button" onclick="openPublishModal()">
+            <span>+ 发布闲置</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Gallery Area -->
+  <main class="main-wrap">
+    <!-- Toolbar -->
+    <section class="gallery-toolbar">
+      <div class="toolbar-top">
+        <div class="gallery-meta">
+          <span class="gallery-meta-title">在展好物</span>
+          <span id="galleryStats" class="gallery-stats">在售 0 件 · 已出 0 件</span>
+        </div>
+        <div class="toolbar-controls">
+          <div class="search-box">
+            <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="searchInput" type="search" placeholder="搜索好物名称、描述..." oninput="onSearchInput(this.value)" />
+          </div>
+          <button id="btnOnlyAvailable" class="toggle-pill" type="button" onclick="toggleOnlyAvailable()">
+            仅看在售
+          </button>
+          <div class="view-switch" role="group" aria-label="视图切换">
+            <button id="viewSingleBtn" class="active" type="button" onclick="setViewMode('single')">大图</button>
+            <button id="viewDoubleBtn" type="button" onclick="setViewMode('double')">双列</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Chips -->
+      <div id="catScroll" class="cat-scroll" role="tablist" aria-label="商品分类"></div>
+    </section>
+
+    <!-- My Items Banner -->
+    <div id="myBanner" class="my-banner">
+      <div class="my-banner-text">
+        <strong>正在查看「我发布的闲置」</strong>
+        <small>点开任意商品即可一键切换「在售 / 已预订 / 已出」、查看买家留下的微信号，或编辑下架。</small>
+      </div>
+      <div class="my-banner-actions">
+        <button class="btn-ghost" type="button" onclick="exportMyItemsCSV()">导出清单 CSV</button>
+        <button class="btn-ghost" type="button" onclick="toggleMyItemsView()">返回全部</button>
+      </div>
+    </div>
+
+    <!-- Gallery Grid -->
+    <section id="galleryGrid" class="gallery-grid mode-single" aria-live="polite"></section>
+  </main>
+
+  <!-- Mobile Floating Publish Button -->
+  <button class="fab-publish" type="button" onclick="openPublishModal()">+ 发布闲置</button>
+
+  <!-- ===== Item Detail Modal ===== -->
+  <div id="detailModal" class="modal-backdrop" onclick="onBackdropClick(event, 'detailModal')">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <div class="modal-header">
+        <h2 id="detailModalTitle" class="modal-title">好物详情</h2>
+        <button class="modal-close" type="button" onclick="closeModal('detailModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="detailModalBody" class="modal-scroll"></div>
+      <div id="detailModalFooter" class="modal-footer-bar"></div>
+    </div>
+  </div>
+
+  <!-- ===== Publish / Edit Modal ===== -->
+  <div id="publishModal" class="modal-backdrop" onclick="onBackdropClick(event, 'publishModal')">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+      <div class="modal-header">
+        <h2 id="publishModalTitle" class="modal-title">发布闲置好物</h2>
+        <button class="modal-close" type="button" onclick="closeModal('publishModal')" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-scroll">
+        <form id="publishForm" class="form-body" onsubmit="submitPublishForm(event)">
+          <!-- Photos -->
+          <div class="field-group">
+            <label class="field-label">
+              <span>实物照片 <span style="color:var(--accent);">*</span></span>
+              <small>最多 3 张，自动压缩，首张为封面</small>
+            </label>
+            <div id="photoUploaderGrid" class="photo-uploader-grid"></div>
+            <input id="photoFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handlePhotoFiles(event)" />
+          </div>
+
+          <!-- Title -->
+          <div class="field-group">
+            <label class="field-label" for="fTitle">
+              <span>物品名称 <span style="color:var(--accent);">*</span></span>
+              <small>简短清晰，更容易被搜到</small>
+            </label>
+            <input id="fTitle" class="field-input" type="text" maxlength="40" required placeholder="例如：MUJI 无印良品实木床头灯" />
+          </div>
+
+          <!-- Price & Original Price -->
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="fPrice">
+                <span>出手价 (元)</span>
+                <small>0 为免费送</small>
+              </label>
+              <input id="fPrice" class="field-input" type="number" min="0" step="any" placeholder="0 表示免费送" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fOrigPrice">
+                <span>原价 (选填)</span>
+              </label>
+              <input id="fOrigPrice" class="field-input" type="number" min="0" step="any" placeholder="例如：399" />
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="field-group">
+            <label class="field-label">分类</label>
+            <div id="catPillsForm" class="pill-group"></div>
+          </div>
+
+          <!-- Condition -->
+          <div class="field-group">
+            <label class="field-label">成色</label>
+            <div id="condPillsForm" class="pill-group"></div>
+          </div>
+
+          <!-- Description -->
+          <div class="field-group">
+            <label class="field-label" for="fDesc">
+              <span>好物故事 / 细节说明</span>
+              <small>选填</small>
+            </label>
+            <textarea id="fDesc" class="field-textarea" maxlength="300" placeholder="说说入手时间、使用情况、自提或邮寄方式..."></textarea>
+          </div>
+
+          <!-- Seller Contact Info (Auto-remembered) -->
+          <div class="seller-card-box">
+            <div class="field-label" style="margin-bottom:-4px;">
+              <span>卖家联系方式 <span style="color:var(--accent);">*</span></span>
+              <small style="color:var(--sage);">本机自动记住，下次发布免重填</small>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="fSellerName" style="font-weight:500;">你的称呼</label>
+                <input id="fSellerName" class="field-input" type="text" maxlength="16" required placeholder="如：林小姐 / 3栋陈先生" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fSellerWechat" style="font-weight:500;">微信号或手机号</label>
+                <input id="fSellerWechat" class="field-input" type="text" maxlength="36" required placeholder="方便买家复制加你" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" style="font-weight:500;">
+                <span>微信二维码（选填，推荐）</span>
+                <small>买家可在微信内长按识别直加</small>
+              </label>
+              <div class="qr-upload-row">
+                <img id="qrPreviewThumb" class="qr-thumb" alt="二维码预览" style="display:none;" />
+                <button type="button" class="btn-ghost" onclick="document.getElementById('qrFileInput').click()">
+                  <span id="qrUploadBtnText">上传微信二维码</span>
+                </button>
+                <button id="qrClearBtn" type="button" class="btn-ghost" style="display:none;color:var(--danger);" onclick="clearSellerQr()">移除</button>
+              </div>
+              <input id="qrFileInput" type="file" accept="image/*" style="display:none;" onchange="handleQrFile(event)" />
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer-bar">
+        <button class="btn-ghost" type="button" style="flex:0 0 auto;padding:10px 18px;" onclick="closeModal('publishModal')">取消</button>
+        <button id="publishSubmitBtn" class="btn-accent" type="button" style="flex:1;" onclick="document.getElementById('publishForm').requestSubmit()">
+          立即发布到画廊
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Contact Seller Modal ===== -->
+  <div id="contactModal" class="modal-backdrop" onclick="onBackdropClick(event, 'contactModal')">
+    <div class="modal-panel" style="max-width:400px;" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+      <div class="modal-header">
+        <h2 id="contactModalTitle" class="modal-title">联系卖家</h2>
+        <button class="modal-close" type="button" onclick="closeModal('contactModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="contactModalBody" class="modal-scroll contact-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Fullscreen Lightbox ===== -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="大图预览" />
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Local CloudBase SDK (async, with official CDN fallback per Playbook Stage 3) -->
+  <script>
+    window.__cbFallbackLoaded = false;
+    function loadCloudBaseFallback() {
+      if (window.__cbFallbackLoaded || window.cloudbase) return;
+      window.__cbFallbackLoaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://static.cloudbase.net/cloudbase-js-sdk/3.11.3/cloudbase.full.js';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+  </script>
+  <script src="./cloudbase.full.js" async onerror="loadCloudBaseFallback()"></script>
+
+  <script>
+    /* =========================================================================
+       1. 配置区：腾讯云开发 CloudBase（填入 envId 后自动切换云端多人实时共享）
+       ========================================================================= */
+    const CLOUDBASE_CONFIG = {
+      envId: '',              // 例如：'shiwuji-xxxx'，留空时自动运行「本地体验模式」
+      itemsCollection: 'flea_items',
+      wantsCollection: 'flea_wants'
+    };
+
+    const CATEGORIES = ['全部', '家居日用', '数码家电', '服饰包袋', '图书文创', '母婴童趣', '其他'];
+    const ITEM_CATEGORIES = CATEGORIES.slice(1);
+    const CONDITIONS = ['全新', '99新', '95新', '9成新', '实用良品'];
+    const STATUS_MAP = {
+      available: { label: '在售', cls: 'status-available' },
+      reserved:  { label: '已预订', cls: 'status-reserved' },
+      sold:      { label: '已出', cls: 'status-sold' }
+    };
+
+    /* Local Storage Keys */
+    const LS_KEYS = {
+      DEMO_ITEMS: 'shiwuji_demo_items_v1',
+      DEMO_WANTS: 'shiwuji_demo_wants_v1',
+      MY_ITEM_IDS: 'shiwuji_my_item_ids_v1',
+      MY_WANT_IDS: 'shiwuji_my_want_ids_v1',
+      SELLER_PROFILE: 'shiwuji_seller_profile_v1',
+      BUYER_PROFILE: 'shiwuji_buyer_profile_v1',
+      VIEW_MODE: 'shiwuji_view_mode_v1'
+    };
+
+    /* App State */
+    const state = {
+      items: [],
+      wants: [],
+      category: '全部',
+      search: '',
+      onlyAvailable: false,
+      onlyMine: false,
+      viewMode: localStorage.getItem(LS_KEYS.VIEW_MODE) || 'single',
+      currentUid: '',
+      cloudReady: false,
+      cloudMode: Boolean(CLOUDBASE_CONFIG.envId),
+      detailItemId: null,
+      detailPhotoIdx: 0,
+      editingItemId: null,
+      formPhotos: [],
+      formCategory: '家居日用',
+      formCondition: '95新',
+      formSellerQr: ''
+    };
+
+    /* CloudBase Singletons */
+    let cbApp = null;
+    let cbAuth = null;
+    let cbDb = null;
+
+    /* =========================================================================
+       2. 极简美学内置示例卡片（无外链、0ms 首屏可见，仅用于本地体验模式）
+       ========================================================================= */
+    function makeEditorialSvgDataUrl(bg, accent, title, sub, iconSvg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#EDE8DE"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#g)"/>
+        <circle cx="400" cy="255" r="128" fill="${accent}" opacity="0.12"/>
+        <circle cx="400" cy="255" r="88" fill="#FFFFFF" opacity="0.72"/>
+        <g transform="translate(352,207)" stroke="${accent}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${iconSvg}</g>
+        <text x="400" y="445" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#1C1A17" letter-spacing="4">${title}</text>
+        <text x="400" y="482" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#78736A" letter-spacing="2">${sub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function getSeedDemoItems() {
+      const now = Date.now();
+      return [
+        {
+          _id: 'demo_item_1',
+          title: 'MUJI 无印良品胡桃木氛围床头灯',
+          price: 168,
+          origPrice: 398,
+          category: '家居日用',
+          condition: '99新',
+          status: 'available',
+          desc: '去年年底购入，暖光三档调光，几乎没怎么用过。原装电源线齐全，搬家断舍离，附近自提或顺丰到付均可。',
+          photos: [
+            makeEditorialSvgDataUrl('#F2ECE1', '#B85D3B', 'WARM LAMP', '家居日用 · 示例实物图', '<path d="M24 64h48"/><path d="M48 64V44"/><path d="M28 44h40l-8-26H36z"/><path d="M36 74h24"/>')
+          ],
+          sellerName: '林小姐',
+          sellerWechat: 'lin_atelier88',
+          sellerQr: '',
+          createdAt: now - 1000 * 60 * 35,
+          updatedAt: now - 1000 * 60 * 35
+        },
+        {
+          _id: 'demo_item_2',
+          title: '富士 Instax mini 11 拍立得（含剩余相纸 12 张）',
+          price: 290,
+          origPrice: 629,
+          category: '数码家电',
+          condition: '95新',
+          status: 'available',
+          desc: '奶油白机身，成色很新无划痕，附送半透明保护壳和机内剩余未拍完的相纸，适合周末出游记录。',
+          photos: [
+            makeEditorialSvgDataUrl('#EAECE6', '#4B6B57', 'INSTAX MINI', '数码家电 · 示例实物图', '<rect x="14" y="24" width="68" height="48" rx="10"/><circle cx="48" cy="48" r="14"/><circle cx="68" cy="34" r="3"/>')
+          ],
+          sellerName: '3栋陈先生',
+          sellerWechat: 'chen_photo03',
+          sellerQr: '',
+          createdAt: now - 1000 * 60 * 60 * 3,
+          updatedAt: now - 1000 * 60 * 60 * 3
+        },
+        {
+          _id: 'demo_item_3',
+          title: '全新未拆封手冲咖啡滤杯套装（陶瓷 V60 + 分享壶）',
+          price: 85,
+          origPrice: 189,
+          category: '家居日用',
+          condition: '全新',
+          status: 'reserved',
+          desc: '公司活动伴手礼多出来一套，全新原盒未拆，釉面质感很好，送一包 100 张滤纸。',
+          photos: [
+            makeEditorialSvgDataUrl('#F4EDE6', '#9E6B43', 'POUR OVER', '全新余品 · 示例实物图', '<path d="M22 28h40v28a18 18 0 0 1-18 18H40a18 18 0 0 1-18-18V28z"/><path d="M62 34h8a8 8 0 0 1 0 16h-8"/><path d="M28 18c2-4 6-4 8 0"/><path d="M44 18c2-4 6-4 8 0"/>')
+          ],
+          sellerName: '周周',
+          sellerWechat: 'zhou_coffee2026',
+          sellerQr: '',
+          createdAt: now - 1000 * 60 * 60 * 14,
+          updatedAt: now - 1000 * 60 * 60 * 5
+        },
+        {
+          _id: 'demo_item_4',
+          title: '《设计中的设计》+《日日器物》两本精装书打包送',
+          price: 0,
+          origPrice: 128,
+          category: '图书文创',
+          condition: '9成新',
+          status: 'available',
+          desc: '书柜清理，两本都保存得很干净无笔记折痕，免费送给同样喜欢阅读的邻居朋友，自提优先。',
+          photos: [
+            makeEditorialSvgDataUrl('#ECEAE4', '#5A6475', 'BOOKS · FREE', '免费赠送 · 示例实物图', '<path d="M20 22h22a8 8 0 0 1 6 3 8 8 0 0 1 6-3h22v50H54a8 8 0 0 0-6 3 8 8 0 0 0-6-3H20V22z"/><path d="M48 25v50"/>')
+          ],
+          sellerName: '阿南',
+          sellerWechat: 'anan_reads',
+          sellerQr: '',
+          createdAt: now - 1000 * 60 * 60 * 28,
+          updatedAt: now - 1000 * 60 * 60 * 28
+        }
+      ];
+    }
+
+    function getSeedDemoWants() {
+      const now = Date.now();
+      return [
+        {
+          _id: 'demo_want_1',
+          itemId: 'demo_item_1',
+          buyerName: '小苏',
+          buyerContact: 'su_13800138000',
+          note: '很喜欢这款床头灯，周末下午方便自提吗？',
+          createdAt: now - 1000 * 60 * 18
+        },
+        {
+          _id: 'demo_want_2',
+          itemId: 'demo_item_3',
+          buyerName: '5栋王女士',
+          buyerContact: 'wang_wx992',
+          note: '已加微信，今晚下班来拿~',
+          createdAt: now - 1000 * 60 * 60 * 4
+        }
+      ];
+    }
+
+    /* =========================================================================
+       3. 工具函数：身份记忆、打码、时间、图片压缩、复制
+       ========================================================================= */
+    function getMyItemIds() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.MY_ITEM_IDS) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMyItemId(id) {
+      const ids = getMyItemIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(LS_KEYS.MY_ITEM_IDS, JSON.stringify(ids));
+      }
+    }
+
+    function removeMyItemId(id) {
+      const ids = getMyItemIds().filter(x => x !== id);
+      localStorage.setItem(LS_KEYS.MY_ITEM_IDS, JSON.stringify(ids));
+    }
+
+    function getMyWantIds() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.MY_WANT_IDS) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMyWantId(id) {
+      const ids = getMyWantIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(LS_KEYS.MY_WANT_IDS, JSON.stringify(ids));
+      }
+    }
+
+    function isMyItem(item) {
+      if (!item) return false;
+      if (state.currentUid && item._openid && item._openid === state.currentUid) return true;
+      return getMyItemIds().includes(item._id);
+    }
+
+    function isMyWant(want) {
+      if (!want) return false;
+      if (state.currentUid && want._openid && want._openid === state.currentUid) return true;
+      return getMyWantIds().includes(want._id);
+    }
+
+    function maskContact(str) {
+      const s = String(str || '').trim();
+      if (!s) return '***';
+      if (s.length <= 4) return s[0] + '***';
+      return s.slice(0, 2) + '***' + s.slice(-2);
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return '刚刚';
+      const diff = Math.max(0, Date.now() - Number(ts));
+      const min = Math.floor(diff / 60000);
+      if (min < 1) return '刚刚';
+      if (min < 60) return min + '分钟前';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + '小时前';
+      const day = Math.floor(hr / 24);
+      if (day < 7) return day + '天前';
+      const d = new Date(Number(ts));
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, successMsg) {
+      const val = String(text || '').trim();
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => {
+          showToast(successMsg || '已复制：' + val);
+        }).catch(() => fallbackCopy(val, successMsg));
+      } else {
+        fallbackCopy(val, successMsg);
+      }
+    }
+
+    function fallbackCopy(val, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已复制：' + val);
+      } catch {
+        showToast('请长按手动复制：' + val);
+      }
+      document.body.removeChild(ta);
+    }
+
+    /* Canvas 压缩（Playbook 规范：最长边 960px，JPEG 质量 0.72） */
+    function compressImageFile(file, maxSide = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析图片失败'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setSyncStatus(type, text) {
+      const badge = document.getElementById('syncBadge');
+      const label = document.getElementById('syncText');
+      badge.className = 'sync-badge ' + type;
+      label.textContent = text;
+    }
+
+    /* =========================================================================
+       4. 腾讯云开发 CloudBase 接入（单例 + 匿名登录 + 分页拉取）
+       ========================================================================= */
+    function waitForCloudBaseSdk(timeoutMs = 25000) {
+      return new Promise((resolve, reject) => {
+        if (window.cloudbase) return resolve(window.cloudbase);
+        const start = Date.now();
+        const fallbackTimer = setTimeout(() => {
+          if (!window.cloudbase) loadCloudBaseFallback();
+        }, 6000);
+        const timer = setInterval(() => {
+          if (window.cloudbase) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            resolve(window.cloudbase);
+          } else if (Date.now() - start >= timeoutMs) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            reject(new Error('CloudBase SDK 加载超时'));
+          }
+        }, 120);
+      });
+    }
+
+    async function ensureCloudBase() {
+      if (!CLOUDBASE_CONFIG.envId) return false;
+      if (cbDb && state.cloudReady) return true;
+      const sdk = await waitForCloudBaseSdk(25000);
+      if (!cbApp) {
+        cbApp = sdk.init({ env: CLOUDBASE_CONFIG.envId });
+      }
+      if (!cbAuth) {
+        cbAuth = cbApp.auth({ persistence: 'local' });
+      }
+      let loginState = await cbAuth.getLoginState();
+      if (!loginState) {
+        if (typeof cbAuth.signInAnonymously === 'function') {
+          await cbAuth.signInAnonymously();
+        } else if (typeof cbAuth.anonymousAuthProvider === 'function') {
+          await cbAuth.anonymousAuthProvider().signIn();
+        }
+        loginState = await cbAuth.getLoginState();
+      }
+      state.currentUid = (loginState && loginState.user && loginState.user.uid) || '';
+      if (!cbDb) {
+        cbDb = cbApp.database();
+      }
+      state.cloudReady = true;
+      return true;
+    }
+
+    async function fetchAllCollection(colName, pageSize) {
+      const col = cbDb.collection(colName);
+      const all = [];
+      let offset = 0;
+      while (true) {
+        const res = await col.skip(offset).limit(pageSize).get();
+        const batch = (res && res.data) || [];
+        all.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+      return all;
+    }
+
+    async function loadCloudData() {
+      setSyncStatus('loading', '同步云端好物...');
+      try {
+        await ensureCloudBase();
+        const [items, wants] = await Promise.all([
+          fetchAllCollection(CLOUDBASE_CONFIG.itemsCollection, 20),
+          fetchAllCollection(CLOUDBASE_CONFIG.wantsCollection, 100)
+        ]);
+        state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        setSyncStatus('online', '云端实时同步');
+        renderAll();
+      } catch (err) {
+        console.error('[CloudBase]', err);
+        setSyncStatus('error', '云端连接异常');
+        showToast('云端加载失败，请检查网络或配置');
+      }
+    }
+
+    /* Demo Mode Local Persistence */
+    function loadDemoData() {
+      try {
+        const savedItems = localStorage.getItem(LS_KEYS.DEMO_ITEMS);
+        const savedWants = localStorage.getItem(LS_KEYS.DEMO_WANTS);
+        state.items = savedItems ? JSON.parse(savedItems) : getSeedDemoItems();
+        state.wants = savedWants ? JSON.parse(savedWants) : getSeedDemoWants();
+      } catch {
+        state.items = getSeedDemoItems();
+        state.wants = getSeedDemoWants();
+      }
+      setSyncStatus('demo', '本地体验模式');
+    }
+
+    function persistDemoData() {
+      try {
+        localStorage.setItem(LS_KEYS.DEMO_ITEMS, JSON.stringify(state.items));
+        localStorage.setItem(LS_KEYS.DEMO_WANTS, JSON.stringify(state.wants));
+      } catch (e) {
+        showToast('本地缓存空间不足，建议配置腾讯云开发存储');
+      }
+    }
+
+    /* =========================================================================
+       5. 渲染逻辑（0ms 同步首屏渲染）
+       ========================================================================= */
+    function getWantsForItem(itemId) {
+      return state.wants
+        .filter(w => w.itemId === itemId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return state.items.filter(item => {
+        if (state.onlyMine && !isMyItem(item)) return false;
+        if (state.onlyAvailable && item.status !== 'available') return false;
+        if (!state.onlyMine && state.category !== '全部' && item.category !== state.category) return false;
+        if (q) {
+          const hay = `${item.title || ''} ${item.desc || ''} ${item.category || ''} ${item.sellerName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        // 在售/已预订优先，已出排后，同状态按发布时间倒序
+        const rank = s => (s === 'sold' ? 1 : 0);
+        const diff = rank(a.status) - rank(b.status);
+        if (diff !== 0) return diff;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('catScroll');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-chip ${state.category === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function renderHeaderCounts() {
+      const myCount = state.items.filter(isMyItem).length;
+      document.getElementById('myCountPill').textContent = myCount;
+      document.getElementById('btnMyItems').classList.toggle('active', state.onlyMine);
+      document.getElementById('myBanner').classList.toggle('show', state.onlyMine);
+
+      const availCount = state.items.filter(i => i.status === 'available').length;
+      const soldCount = state.items.filter(i => i.status === 'sold').length;
+      document.getElementById('galleryStats').textContent = `在售 ${availCount} 件 · 已出 ${soldCount} 件`;
+
+      document.getElementById('btnOnlyAvailable').classList.toggle('active', state.onlyAvailable);
+      document.getElementById('viewSingleBtn').classList.toggle('active', state.viewMode === 'single');
+      document.getElementById('viewDoubleBtn').classList.toggle('active', state.viewMode === 'double');
+      const grid = document.getElementById('galleryGrid');
+      grid.className = 'gallery-grid ' + (state.viewMode === 'double' ? 'mode-double' : 'mode-single');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const list = getFilteredItems();
+
+      if (list.length === 0) {
+        const emptyTitle = state.onlyMine ? '你还没有发布过闲置好物' : '暂时没有找到符合条件的好物';
+        const emptyDesc = state.onlyMine
+          ? '拍几张实物照片，20 秒即可上架展示给朋友和邻居。'
+          : '试试切换其他分类，或者成为第一个发布好物的人吧。';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </div>
+            <h3>${emptyTitle}</h3>
+            <p>${emptyDesc}</p>
+            <button class="btn-primary" type="button" onclick="openPublishModal()">+ 立即发布一件</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const st = STATUS_MAP[item.status] || STATUS_MAP.available;
+        const cover = (item.photos && item.photos[0]) || '';
+        const photoCount = (item.photos && item.photos.length) || 0;
+        const wantsCount = getWantsForItem(item._id).length;
+        const mine = isMyItem(item);
+        const priceNum = Number(item.price || 0);
+        const origNum = Number(item.origPrice || 0);
+        const priceHtml = priceNum > 0
+          ? `<span class="price-now"><span class="yen">¥</span>${priceNum}</span>`
+          : `<span class="price-free">免费送</span>`;
+        const origHtml = origNum > priceNum
+          ? `<span class="price-orig">¥${origNum}</span>`
+          : '';
+        const avatarChar = (item.sellerName || '友').trim().charAt(0);
+
+        return `
+          <article class="item-card ${item.status === 'sold' ? 'is-sold' : ''}" onclick="openDetailModal('${escapeHtml(item._id)}')">
+            <div class="card-media">
+              <img src="${cover}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              <div class="media-badges-top">
+                <span class="status-pill ${st.cls}">${st.label}</span>
+                ${photoCount > 1 ? `<span class="photo-count-badge">1/${photoCount}</span>` : ''}
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-tags">
+                <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
+                <span class="meta-tag">${escapeHtml(item.category || '其他')}</span>
+                ${mine ? '<span class="meta-tag mine">我发布的</span>' : ''}
+              </div>
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              ${item.desc ? `<p class="card-desc">${escapeHtml(item.desc)}</p>` : ''}
+              <div class="card-price-row">
+                ${priceHtml}
+                ${origHtml}
+              </div>
+              <div class="card-footer">
+                <div class="seller-mini">
+                  <span class="seller-avatar">${escapeHtml(avatarChar)}</span>
+                  <span class="seller-name-text">${escapeHtml(item.sellerName || '热心群友')} · ${formatRelativeTime(item.createdAt)}</span>
+                </div>
+                <span class="want-heat ${wantsCount > 0 ? 'has-wants' : ''}">
+                  ♡ ${wantsCount > 0 ? wantsCount + '人想要' : '想要'}
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderHeaderCounts();
+      renderGallery();
+      if (state.detailItemId && document.getElementById('detailModal').classList.contains('open')) {
+        renderDetailModalContent();
+      }
+    }
+
+    /* =========================================================================
+       6. 筛选与视图交互
+       ========================================================================= */
+    function selectCategory(cat) {
+      state.category = cat;
+      state.onlyMine = false;
+      renderAll();
+    }
+
+    function onSearchInput(val) {
+      state.search = val;
+      renderGallery();
+    }
+
+    function toggleOnlyAvailable() {
+      state.onlyAvailable = !state.onlyAvailable;
+      renderAll();
+    }
+
+    function toggleMyItemsView() {
+      state.onlyMine = !state.onlyMine;
+      renderAll();
+    }
+
+    function resetHomeFilter() {
+      state.category = '全部';
+      state.onlyMine = false;
+      state.onlyAvailable = false;
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      localStorage.setItem(LS_KEYS.VIEW_MODE, mode);
+      renderHeaderCounts();
+    }
+
+    /* =========================================================================
+       7. 商品详情弹窗（含卖家一键管理 + 公开留言热度 + 买家隐私打码）
+       ========================================================================= */
+    function openDetailModal(itemId) {
+      state.detailItemId = itemId;
+      state.detailPhotoIdx = 0;
+      renderDetailModalContent();
+      document.getElementById('detailModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderDetailModalContent() {
+      const item = state.items.find(i => i._id === state.detailItemId);
+      if (!item) {
+        closeModal('detailModal');
+        return;
+      }
+
+      const photos = (item.photos && item.photos.length) ? item.photos : [];
+      if (state.detailPhotoIdx >= photos.length) state.detailPhotoIdx = 0;
+      const curPhoto = photos[state.detailPhotoIdx] || '';
+      const st = STATUS_MAP[item.status] || STATUS_MAP.available;
+      const mine = isMyItem(item);
+      const wants = getWantsForItem(item._id);
+      const priceNum = Number(item.price || 0);
+      const origNum = Number(item.origPrice || 0);
+      const buyerSaved = getSavedBuyerProfile();
+
+      const galleryHtml = `
+        <div class="detail-gallery">
+          <img src="${curPhoto}" alt="${escapeHtml(item.title)}" onclick="openLightbox('${curPhoto.replace(/'/g, "\\'")}')" />
+          ${photos.length > 1 ? `
+            <button type="button" class="gallery-nav-btn prev" onclick="stepDetailPhoto(-1)" aria-label="上一张">‹</button>
+            <button type="button" class="gallery-nav-btn next" onclick="stepDetailPhoto(1)" aria-label="下一张">›</button>
+            <div class="gallery-dots">
+              ${photos.map((_, idx) => `<span class="gallery-dot ${idx === state.detailPhotoIdx ? 'active' : ''}" onclick="jumpDetailPhoto(${idx})"></span>`).join('')}
+            </div>
+          ` : ''}
+          <span class="zoom-hint">点击放大原图</span>
+        </div>
+      `;
+
+      const ownerPanelHtml = mine ? `
+        <div class="owner-panel">
+          <div class="owner-panel-head">
+            <span>我的商品管理</span>
+            <span style="font-size:11.5px;color:var(--ink-muted);font-weight:400;">一键切换状态实时生效</span>
+          </div>
+          <div class="owner-status-seg">
+            <button type="button" class="seg-btn ${item.status === 'available' ? 'active-available' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'available')">在售</button>
+            <button type="button" class="seg-btn ${item.status === 'reserved' ? 'active-reserved' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'reserved')">已预订</button>
+            <button type="button" class="seg-btn ${item.status === 'sold' ? 'active-sold' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'sold')">已出</button>
+          </div>
+          <div class="owner-ops">
+            <button type="button" class="btn-mini-outline" onclick="openEditItem('${escapeHtml(item._id)}')">编辑信息</button>
+            <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">下架删除</button>
+          </div>
+        </div>
+      ` : '';
+
+      const wantsHtml = wants.length === 0
+        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">还没有人留言，喜欢的话可以直接联系卖家，或点下方「我想要」留联系方式~</p>`
+        : `<div class="want-list">
+            ${wants.map(w => {
+              const canSeeContact = mine || isMyWant(w);
+              const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅卖家可见）`;
+              return `
+                <div class="want-item">
+                  <div class="want-item-head">
+                    <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心买家')}</span>
+                    <span class="want-time">${formatRelativeTime(w.createdAt)}</span>
+                  </div>
+                  ${w.note ? `<p class="want-note">${escapeHtml(w.note)}</p>` : ''}
+                  <div class="want-contact-row ${canSeeContact ? 'visible-to-seller' : ''}">
+                    <span>联系方式：${contactDisplay}</span>
+                    ${canSeeContact ? `<button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制买家联系方式')">复制</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+
+      document.getElementById('detailModalBody').innerHTML = `
+        ${galleryHtml}
+        <div class="detail-content">
+          <div class="detail-price-line">
+            <div class="card-price-row" style="margin:0;">
+              ${priceNum > 0
+                ? `<span class="price-now" style="font-size:24px;"><span class="yen">¥</span>${priceNum}</span>`
+                : `<span class="price-free" style="font-size:20px;">免费送</span>`}
+              ${origNum > priceNum ? `<span class="price-orig" style="font-size:13.5px;">原价 ¥${origNum}</span>` : ''}
+            </div>
+            <span class="status-pill ${st.cls}" style="border:1px solid var(--border);">${st.label}</span>
+          </div>
+
+          <h3 class="detail-title">${escapeHtml(item.title)}</h3>
+
+          <div class="card-tags">
+            <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
+            <span class="meta-tag">${escapeHtml(item.category || '其他')}</span>
+            <span class="meta-tag">发布于 ${formatRelativeTime(item.createdAt)}</span>
+          </div>
+
+          <p class="detail-desc">${escapeHtml(item.desc || '卖家很佛系，暂未填写更多描述，可直接联系咨询细节。')}</p>
+
+          <div class="detail-seller-bar">
+            <div class="detail-seller-info">
+              <div class="detail-seller-avatar">${escapeHtml((item.sellerName || '友').charAt(0))}</div>
+              <div>
+                <div style="font-weight:600;font-size:14px;">${escapeHtml(item.sellerName || '热心群友')}</div>
+                <div style="font-size:12px;color:var(--ink-muted);">微信：${escapeHtml(item.sellerWechat || '见联系弹窗')}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost" onclick="openContactModal('${escapeHtml(item._id)}')">查看微信/码</button>
+          </div>
+
+          ${ownerPanelHtml}
+
+          <!-- Inline Want Form -->
+          <div id="wantFormBox" class="want-form-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14px;color:var(--accent);">我想要 · 留联系方式锁单</strong>
+              <button type="button" style="font-size:12px;color:var(--ink-muted);" onclick="toggleWantForm(false)">收起</button>
+            </div>
+            <form onsubmit="submitWantForm(event, '${escapeHtml(item._id)}')" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="field-row-2">
+                <input id="wBuyerName" class="field-input" type="text" maxlength="16" required placeholder="你的称呼（如：小李）" value="${escapeHtml(buyerSaved.name || '')}" />
+                <input id="wBuyerContact" class="field-input" type="text" maxlength="36" required placeholder="微信号或手机号" value="${escapeHtml(buyerSaved.contact || '')}" />
+              </div>
+              <input id="wBuyerNote" class="field-input" type="text" maxlength="120" placeholder="一句话留言（如：想要，周末方便自提~）" />
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="font-size:11.5px;color:var(--ink-secondary);">留言公开展示热度，联系方式仅卖家可见</span>
+                <button id="wantSubmitBtn" type="submit" class="btn-accent" style="padding:8px 18px;font-size:13px;">提交意向</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="wants-section">
+            <h4 class="wants-title">
+              <span>想要留言 (${wants.length})</span>
+              <span>联系方式已做隐私保护</span>
+            </h4>
+            ${wantsHtml}
+          </div>
+        </div>
+      `;
+
+      const isSold = item.status === 'sold';
+      document.getElementById('detailModalFooter').innerHTML = `
+        <button type="button" class="btn-ghost" style="flex:1;justify-content:center;padding:11px 12px;font-size:14px;" onclick="openContactModal('${escapeHtml(item._id)}')">
+          联系卖家（微信/码）
+        </button>
+        <button type="button" class="btn-accent" style="flex:1.15;padding:11px 12px;font-size:14px;${isSold ? 'opacity:0.55;' : ''}" onclick="${isSold ? "showToast('这件好物已经出掉啦')" : 'toggleWantForm(true)'}">
+          ${isSold ? '已出 · 逛逛其他' : '我想要 · 留联系方式'}
+        </button>
+      `;
+    }
+
+    function stepDetailPhoto(delta) {
+      const item = state.items.find(i => i._id === state.detailItemId);
+      if (!item || !item.photos || item.photos.length <= 1) return;
+      state.detailPhotoIdx = (state.detailPhotoIdx + delta + item.photos.length) % item.photos.length;
+      renderDetailModalContent();
+    }
+
+    function jumpDetailPhoto(idx) {
+      state.detailPhotoIdx = idx;
+      renderDetailModalContent();
+    }
+
+    function toggleWantForm(open) {
+      const box = document.getElementById('wantFormBox');
+      if (!box) return;
+      box.classList.toggle('open', open);
+      if (open) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = document.getElementById('wBuyerName');
+        if (input && !input.value) input.focus();
+      }
+    }
+
+    /* =========================================================================
+       8. 联系卖家弹窗（一键复制微信号 + 微信二维码长按识别）
+       ========================================================================= */
+    function openContactModal(itemId) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item) return;
+      const wx = item.sellerWechat || '未填写';
+      document.getElementById('contactModalBody').innerHTML = `
+        <div style="font-size:14px;color:var(--ink-secondary);">卖家：<strong>${escapeHtml(item.sellerName || '热心群友')}</strong></div>
+        <div class="contact-wx-box">
+          <div>
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:2px;">微信号 / 联系方式</div>
+            <div class="contact-wx-id">${escapeHtml(wx)}</div>
+          </div>
+          <button type="button" class="btn-primary" onclick="copyText('${escapeHtml(wx)}', '微信号已复制，去微信粘贴添加好友吧')">一键复制</button>
+        </div>
+        ${item.sellerQr ? `
+          <div class="contact-qr-wrap">
+            <img src="${item.sellerQr}" alt="卖家微信二维码" />
+            <p class="contact-qr-tip">微信内可直接长按二维码识别添加</p>
+          </div>
+        ` : `
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-muted);">卖家暂未上传二维码，点击上方「一键复制」微信号直接加好友即可。</p>
+        `}
+      `;
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    /* =========================================================================
+       9. 提交「我想要」留言锁单
+       ========================================================================= */
+    function getSavedBuyerProfile() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.BUYER_PROFILE) || '{}'); }
+      catch { return {}; }
+    }
+
+    async function submitWantForm(e, itemId) {
+      e.preventDefault();
+      const buyerName = document.getElementById('wBuyerName').value.trim();
+      const buyerContact = document.getElementById('wBuyerContact').value.trim();
+      const note = document.getElementById('wBuyerNote').value.trim() || '很喜欢这件好物，想咨询一下~';
+      if (!buyerName || !buyerContact) {
+        showToast('请填写称呼和联系方式');
+        return;
+      }
+
+      localStorage.setItem(LS_KEYS.BUYER_PROFILE, JSON.stringify({ name: buyerName, contact: buyerContact }));
+
+      const btn = document.getElementById('wantSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      const wantId = 'want_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const record = {
+        _id: wantId,
+        itemId,
+        buyerName,
+        buyerContact,
+        note,
+        createdAt: Date.now()
+      };
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          const { _id, ...payload } = record;
+          await cbDb.collection(CLOUDBASE_CONFIG.wantsCollection).doc(_id).set(payload);
+        }
+        state.wants.unshift(record);
+        saveMyWantId(wantId);
+        if (!state.cloudMode) persistDemoData();
+        renderAll();
+        toggleWantForm(false);
+        showToast('已提交想要意向，卖家能看到你的联系方式啦');
+      } catch (err) {
+        console.error(err);
+        showToast('提交失败，请稍后重试');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '提交意向';
+      }
+    }
+
+    /* =========================================================================
+       10. 发布与编辑商品弹窗（零门槛极速发品 + 卖家资料自动记忆）
+       ========================================================================= */
+    function getSavedSellerProfile() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.SELLER_PROFILE) || '{}'); }
+      catch { return {}; }
+    }
+
+    function openPublishModal() {
+      state.editingItemId = null;
+      state.formPhotos = [];
+      state.formCategory = '家居日用';
+      state.formCondition = '95新';
+
+      const saved = getSavedSellerProfile();
+      state.formSellerQr = saved.qr || '';
+
+      document.getElementById('publishModalTitle').textContent = '发布闲置好物';
+      document.getElementById('publishSubmitBtn').textContent = '立即发布到画廊';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fOrigPrice').value = '';
+      document.getElementById('fDesc').value = '';
+      document.getElementById('fSellerName').value = saved.name || '';
+      document.getElementById('fSellerWechat').value = saved.wechat || '';
+
+      renderPublishFormWidgets();
+      document.getElementById('publishModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditItem(itemId) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item) return;
+      closeModal('detailModal');
+
+      state.editingItemId = item._id;
+      state.formPhotos = [...(item.photos || [])];
+      state.formCategory = item.category || '家居日用';
+      state.formCondition = item.condition || '95新';
+      state.formSellerQr = item.sellerQr || '';
+
+      document.getElementById('publishModalTitle').textContent = '编辑好物信息';
+      document.getElementById('publishSubmitBtn').textContent = '保存修改';
+      document.getElementById('fTitle').value = item.title || '';
+      document.getElementById('fPrice').value = item.price ?? '';
+      document.getElementById('fOrigPrice').value = item.origPrice || '';
+      document.getElementById('fDesc').value = item.desc || '';
+      document.getElementById('fSellerName').value = item.sellerName || '';
+      document.getElementById('fSellerWechat').value = item.sellerWechat || '';
+
+      renderPublishFormWidgets();
+      document.getElementById('publishModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderPublishFormWidgets() {
+      // Photo Slots
+      const grid = document.getElementById('photoUploaderGrid');
+      const slotsHtml = state.formPhotos.map((src, idx) => `
+        <div class="photo-slot">
+          <img src="${src}" alt="商品图 ${idx + 1}" />
+          ${idx === 0 ? '<span class="photo-cover-tag">封面</span>' : ''}
+          <button type="button" class="photo-remove-btn" onclick="removeFormPhoto(${idx})" aria-label="删除照片">×</button>
+        </div>
+      `).join('');
+      const addHtml = state.formPhotos.length < 3 ? `
+        <div class="photo-add-box" onclick="document.getElementById('photoFileInput').click()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>添加照片 (${state.formPhotos.length}/3)</span>
+        </div>
+      ` : '';
+      grid.innerHTML = slotsHtml + addHtml;
+
+      // Category Pills
+      document.getElementById('catPillsForm').innerHTML = ITEM_CATEGORIES.map(c => `
+        <button type="button" class="pill-opt ${state.formCategory === c ? 'selected' : ''}" onclick="setFormCategory('${c}')">${c}</button>
+      `).join('');
+
+      // Condition Pills
+      document.getElementById('condPillsForm').innerHTML = CONDITIONS.map(c => `
+        <button type="button" class="pill-opt ${state.formCondition === c ? 'selected' : ''}" onclick="setFormCondition('${c}')">${c}</button>
+      `).join('');
+
+      // QR preview
+      const qrThumb = document.getElementById('qrPreviewThumb');
+      const qrBtnText = document.getElementById('qrUploadBtnText');
+      const qrClearBtn = document.getElementById('qrClearBtn');
+      if (state.formSellerQr) {
+        qrThumb.src = state.formSellerQr;
+        qrThumb.style.display = 'block';
+        qrBtnText.textContent = '更换二维码';
+        qrClearBtn.style.display = 'inline-flex';
+      } else {
+        qrThumb.style.display = 'none';
+        qrBtnText.textContent = '上传微信二维码';
+        qrClearBtn.style.display = 'none';
+      }
+    }
+
+    function setFormCategory(c) {
+      state.formCategory = c;
+      renderPublishFormWidgets();
+    }
+
+    function setFormCondition(c) {
+      state.formCondition = c;
+      renderPublishFormWidgets();
+    }
+
+    function removeFormPhoto(idx) {
+      state.formPhotos.splice(idx, 1);
+      renderPublishFormWidgets();
+    }
+
+    async function handlePhotoFiles(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      const remain = 3 - state.formPhotos.length;
+      const toProcess = files.slice(0, remain);
+      showToast('正在压缩照片...');
+      for (const file of toProcess) {
+        try {
+          const dataUrl = await compressImageFile(file, 960, 0.72);
+          state.formPhotos.push(dataUrl);
+        } catch (err) {
+          console.error(err);
+          showToast('有一张照片处理失败，请重试');
+        }
+      }
+      renderPublishFormWidgets();
+      showToast(`已添加 ${toProcess.length} 张照片`);
+    }
+
+    async function handleQrFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.formSellerQr = await compressImageFile(file, 480, 0.78);
+        renderPublishFormWidgets();
+        showToast('微信二维码已就绪');
+      } catch {
+        showToast('二维码读取失败，请重试');
+      }
+    }
+
+    function clearSellerQr() {
+      state.formSellerQr = '';
+      renderPublishFormWidgets();
+    }
+
+    async function submitPublishForm(e) {
+      e.preventDefault();
+      if (state.formPhotos.length === 0) {
+        showToast('请至少上传 1 张实物照片');
+        return;
+      }
+      const title = document.getElementById('fTitle').value.trim();
+      const priceRaw = document.getElementById('fPrice').value.trim();
+      const origRaw = document.getElementById('fOrigPrice').value.trim();
+      const desc = document.getElementById('fDesc').value.trim();
+      const sellerName = document.getElementById('fSellerName').value.trim();
+      const sellerWechat = document.getElementById('fSellerWechat').value.trim();
+
+      if (!title) return showToast('请填写物品名称');
+      if (!sellerName || !sellerWechat) return showToast('请填写你的称呼和微信号');
+
+      const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
+      const origPrice = origRaw === '' ? 0 : Math.max(0, Number(origRaw));
+
+      // 自动记忆卖家联系方式与二维码，下次免填
+      localStorage.setItem(LS_KEYS.SELLER_PROFILE, JSON.stringify({
+        name: sellerName,
+        wechat: sellerWechat,
+        qr: state.formSellerQr
+      }));
+
+      const btn = document.getElementById('publishSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '发布中...';
+
+      const now = Date.now();
+      const isEdit = Boolean(state.editingItemId);
+      const existing = isEdit ? state.items.find(i => i._id === state.editingItemId) : null;
+      const itemId = isEdit ? state.editingItemId : ('item_' + now + '_' + Math.random().toString(36).slice(2, 7));
+
+      const record = {
+        _id: itemId,
+        title,
+        price,
+        origPrice,
+        category: state.formCategory,
+        condition: state.formCondition,
+        status: existing ? existing.status : 'available',
+        desc,
+        photos: [...state.formPhotos],
+        sellerName,
+        sellerWechat,
+        sellerQr: state.formSellerQr,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now
+      };
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          const { _id, ...payload } = record;
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).set(payload);
+        }
+        if (isEdit) {
+          const idx = state.items.findIndex(i => i._id === itemId);
+          if (idx >= 0) state.items[idx] = { ...state.items[idx], ...record };
+        } else {
+          state.items.unshift(record);
+          saveMyItemId(itemId);
+        }
+        if (!state.cloudMode) persistDemoData();
+
+        closeModal('publishModal');
+        renderAll();
+        showToast(isEdit ? '修改已保存' : '发布成功！已展示在画廊首页');
+      } catch (err) {
+        console.error(err);
+        showToast('发布失败，请检查网络或 CloudBase 集合权限');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isEdit ? '保存修改' : '立即发布到画廊';
+      }
+    }
+
+    /* =========================================================================
+       11. 卖家快捷操作：改状态、下架删除、CSV 导出
+       ========================================================================= */
+    async function updateItemStatus(itemId, newStatus) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item || item.status === newStatus) return;
+
+      const prevStatus = item.status;
+      item.status = newStatus;
+      item.updatedAt = Date.now();
+      renderAll();
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).update({
+            status: newStatus,
+            updatedAt: item.updatedAt
+          });
+        } else {
+          persistDemoData();
+        }
+        showToast('已更新状态为「' + STATUS_MAP[newStatus].label + '」');
+      } catch (err) {
+        item.status = prevStatus;
+        renderAll();
+        console.error(err);
+        showToast('状态更新失败，请稍后重试');
+      }
+    }
+
+    async function deleteItem(itemId) {
+      if (!confirm('确定要下架并删除这件商品吗？删除后无法恢复。')) return;
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).remove();
+        }
+        state.items = state.items.filter(i => i._id !== itemId);
+        removeMyItemId(itemId);
+        if (!state.cloudMode) persistDemoData();
+        closeModal('detailModal');
+        renderAll();
+        showToast('已下架删除');
+      } catch (err) {
+        console.error(err);
+        showToast('删除失败，请稍后重试');
+      }
+    }
+
+    function exportMyItemsCSV() {
+      const myItems = state.items.filter(isMyItem);
+      if (!myItems.length) {
+        showToast('你还没有发布过商品');
+        return;
+      }
+      const rows = [
+        ['商品名称', '分类', '成色', '售价(元)', '原价(元)', '状态', '想要人数', '意向买家联系方式', '发布时间']
+      ];
+      for (const item of myItems) {
+        const wants = getWantsForItem(item._id);
+        const contacts = wants.map(w => `${w.buyerName}(${w.buyerContact}):${w.note}`).join(' | ');
+        rows.push([
+          item.title,
+          item.category,
+          item.condition,
+          item.price,
+          item.origPrice || '',
+          (STATUS_MAP[item.status] || STATUS_MAP.available).label,
+          wants.length,
+          contacts,
+          new Date(item.createdAt || Date.now()).toLocaleString('zh-CN')
+        ]);
+      }
+      const csvBody = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `拾物集_我的发布_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 CSV 清单（Excel 可直接打开）');
+    }
+
+    /* =========================================================================
+       12. 弹窗与 Lightbox 控制
+       ========================================================================= */
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      const anyOpen = document.querySelector('.modal-backdrop.open');
+      if (!anyOpen) document.body.style.overflow = '';
+    }
+
+    function onBackdropClick(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('lightbox').classList.contains('open')) {
+          closeLightbox();
+        } else if (document.getElementById('contactModal').classList.contains('open')) {
+          closeModal('contactModal');
+        } else if (document.getElementById('publishModal').classList.contains('open')) {
+          closeModal('publishModal');
+        } else if (document.getElementById('detailModal').classList.contains('open')) {
+          closeModal('detailModal');
+        }
+      }
+    });
+
+    /* =========================================================================
+       13. 初始化：0ms 同步渲染首屏，再异步拉取云端数据
+       ========================================================================= */
+    (function init() {
+      if (!state.cloudMode) {
+        loadDemoData();
+      }
+      // 同步首屏渲染，绝不阻塞交互
+      renderAll();
+
+      if (state.cloudMode) {
+        loadCloudData();
+      }
+    })();
+  </script>
+</body>
+</html>

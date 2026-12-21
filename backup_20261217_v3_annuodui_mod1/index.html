@@ -1,0 +1,4568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="format-detection" content="telephone=no" />
+  <title>安诺兑 · 好物托付 · 熟人好货 · 巧手相助</title>
+  <style>
+    :root {
+      --bg: #F6F4EF;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #E8E3D9;
+      --border-strong: #D6CFC2;
+      --ink: #1C1A17;
+      --ink-secondary: #5C574F;
+      --ink-muted: #8E887E;
+      --accent: #B85D3B;
+      --accent-hover: #9F4C2E;
+      --accent-soft: #F7ECE6;
+      --sage: #4B6B57;
+      --sage-soft: #EBF2ED;
+      --ochre: #9B6E34;
+      --ochre-soft: #F8F0E3;
+      --slate: #394E66;
+      --slate-soft: #EDF2F7;
+      --amber: #B27A2B;
+      --amber-soft: #F9F1E2;
+      --danger: #B8423B;
+      --danger-soft: #FBECEB;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-card: 0 2px 14px rgba(28, 26, 23, 0.045);
+      --shadow-float: 0 14px 40px rgba(28, 26, 23, 0.14);
+      --serif: "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    /* ===== Sticky Top Header ===== */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(246, 244, 239, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 13px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #F6F4EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(28, 26, 23, 0.14);
+    }
+
+    .brand-text {
+      display: flex;
+      align-items: baseline;
+      gap: 9px;
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .sync-badge.online .sync-dot { background: var(--sage); }
+    .sync-badge.demo .sync-dot { background: var(--amber); }
+    .sync-badge.loading .sync-dot {
+      background: var(--accent);
+      animation: pulse 1.2s ease-in-out infinite;
+    }
+    .sync-badge.error .sync-dot { background: var(--danger); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--border-strong);
+      background: #FFFDF9;
+    }
+
+    .btn-ghost.active {
+      background: var(--ink);
+      color: #F6F4EF;
+      border-color: var(--ink);
+    }
+
+    .btn-ghost .count-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-ghost.active .count-pill {
+      background: rgba(255, 255, 255, 0.22);
+      color: #FFF;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--ink);
+      transition: transform 0.12s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover { background: #33302B; }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-accent {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+      background: var(--accent);
+      transition: transform 0.12s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-accent:hover { background: var(--accent-hover); }
+    .btn-accent:active { transform: scale(0.97); }
+
+    /* ===== Mobile 2-Row Header (Playbook Stage 2) ===== */
+    @media (max-width: 680px) {
+      .header-inner {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 9px;
+        padding: 10px 14px;
+      }
+      .brand-group { width: 100%; }
+      .brand-mark { width: 30px; height: 30px; border-radius: 8px; font-size: 15px; }
+      .brand-title { font-size: 17.5px; }
+      .brand-sub { font-size: 12px; }
+      .header-actions {
+        width: 100%;
+        justify-content: space-between;
+        gap: 7px;
+      }
+      .header-actions-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .btn-ghost { padding: 6px 10px; font-size: 12.5px; }
+      .btn-primary { padding: 6px 12px; font-size: 12.5px; }
+      .sync-badge { padding: 4px 9px; font-size: 11.5px; }
+    }
+
+    @media (min-width: 681px) {
+      .header-actions-right { display: contents; }
+    }
+
+    /* ===== Main Container ===== */
+    .main-wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 24px 20px 88px;
+    }
+
+    @media (max-width: 680px) {
+      .main-wrap {
+        padding: 16px 14px 90px;
+      }
+    }
+
+    /* =========================================================================
+       HOME LOBBY: 独立「三扇门」首屏入口画廊
+       ========================================================================= */
+    .lobby-hero {
+      text-align: center;
+      max-width: 640px;
+      margin: 12px auto 30px;
+    }
+
+    .lobby-seal {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      letter-spacing: 0.06em;
+      margin-bottom: 14px;
+    }
+
+    .lobby-seal .seal-stamp {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #FFF;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .lobby-headline {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+
+    .lobby-desc {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    @media (max-width: 680px) {
+      .lobby-hero {
+        text-align: left;
+        margin: 4px 0 18px;
+      }
+      .lobby-headline {
+        font-size: 23px;
+      }
+      .lobby-desc {
+        font-size: 13.5px;
+      }
+    }
+
+    .doors-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px;
+    }
+
+    @media (max-width: 860px) {
+      .doors-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .door-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+      overflow: hidden;
+      text-align: left;
+    }
+
+    .door-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 5px;
+    }
+
+    .door-card.door-idle::before { background: var(--accent); }
+    .door-card.door-goods::before { background: var(--sage); }
+    .door-card.door-skills::before { background: var(--ochre); }
+
+    .door-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 36px rgba(28, 26, 23, 0.09);
+      border-color: var(--border-strong);
+    }
+
+    .door-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .door-num {
+      font-family: var(--serif);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--ink-muted);
+    }
+
+    .door-status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .door-idle .door-status-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .door-goods .door-status-badge {
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+
+    .door-skills .door-status-badge {
+      background: var(--ochre-soft);
+      color: var(--ochre);
+    }
+
+    .door-arch-visual {
+      height: 112px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .door-idle .door-arch-visual {
+      background: linear-gradient(135deg, #FBF2EC 0%, #F4E6DC 100%);
+      color: var(--accent);
+    }
+
+    .door-goods .door-arch-visual {
+      background: linear-gradient(135deg, #EFF6F1 0%, #E1EEE5 100%);
+      color: var(--sage);
+    }
+
+    .door-skills .door-arch-visual {
+      background: linear-gradient(135deg, #FAF3E8 0%, #F1E5D0 100%);
+      color: var(--ochre);
+    }
+
+    .door-visual-text {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .door-visual-kicker {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0.78;
+      font-weight: 600;
+    }
+
+    .door-visual-name {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.06em;
+    }
+
+    .door-icon-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.84);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(28, 26, 23, 0.06);
+      flex-shrink: 0;
+    }
+
+    .door-subtitle {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .door-desc {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+      margin: -6px 0 0;
+    }
+
+    .door-examples {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .door-example-chip {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--bg);
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .door-cta {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid #F1EDE5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .door-idle .door-cta { color: var(--accent); }
+    .door-goods .door-cta { color: var(--sage); }
+    .door-skills .door-cta { color: var(--ochre); }
+
+    .door-cta-arrow {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.18s ease;
+    }
+
+    .door-card:hover .door-cta-arrow {
+      transform: translateX(4px);
+    }
+
+    .lobby-footer-note {
+      margin-top: 28px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      line-height: 1.7;
+    }
+
+    /* =========================================================================
+       SUB-MODULE TOP NAVIGATION STRIP (返回大厅 + 3大专区快捷切换)
+       ========================================================================= */
+    .module-nav-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .back-lobby-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      transition: all 0.15s ease;
+    }
+
+    .back-lobby-btn:hover {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+    }
+
+    .module-tabs {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .module-tab-btn {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .module-tab-btn.active-idle {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    .module-tab-btn.active-goods {
+      background: var(--sage);
+      color: #FFF;
+    }
+
+    .module-tab-btn.active-skills {
+      background: var(--ochre);
+      color: #FFF;
+    }
+
+    /* ===== Coming Soon Preview Panel (Modules 2 & 3) ===== */
+    .coming-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 44px 26px;
+      text-align: center;
+      max-width: 640px;
+      margin: 18px auto 0;
+      box-shadow: var(--shadow-card);
+    }
+
+    .coming-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .coming-panel h2 {
+      margin: 0 0 10px;
+      font-family: var(--serif);
+      font-size: 24px;
+      color: var(--ink);
+    }
+
+    .coming-panel p {
+      margin: 0 auto 22px;
+      max-width: 480px;
+      font-size: 14.5px;
+      color: var(--ink-secondary);
+      line-height: 1.7;
+    }
+
+    .coming-roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 0 auto 26px;
+      max-width: 520px;
+      text-align: left;
+    }
+
+    @media (max-width: 600px) {
+      .coming-roadmap { grid-template-columns: 1fr; }
+    }
+
+    .roadmap-box {
+      padding: 12px 13px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .roadmap-box strong {
+      display: block;
+      font-size: 13px;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+
+    .roadmap-box span {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    /* =========================================================================
+       MODULE 1: 闲置转手（个人闲置 + 企业/设备）
+       ========================================================================= */
+    .gallery-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-bottom: 20px;
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-meta {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .gallery-meta-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: 0.04em;
+    }
+
+    .gallery-stats {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 240px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 250px;
+      min-width: 135px;
+    }
+
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 12px 0 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 13px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.16s ease;
+    }
+
+    .search-box input:focus { border-color: var(--ink-secondary); }
+    .search-box input::placeholder { color: var(--ink-muted); }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-muted);
+      pointer-events: none;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-pill.active {
+      background: var(--sage-soft);
+      border-color: rgba(75, 107, 87, 0.35);
+      color: var(--sage);
+      font-weight: 600;
+    }
+
+    .view-switch {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .view-switch button {
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      transition: all 0.15s ease;
+    }
+
+    .view-switch button.active {
+      background: var(--ink);
+      color: #FFF;
+      font-weight: 500;
+    }
+
+    /* Owner Type Filter Row (个人闲置 / 企业设备) */
+    .filter-rows-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .owner-type-seg {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    .owner-type-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .owner-type-btn.active {
+      background: var(--ink);
+      color: #FFF;
+    }
+
+    .owner-type-btn.active-enterprise {
+      background: var(--slate);
+      color: #FFF;
+    }
+
+    /* Category Scroll Row */
+    .cat-scroll {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .cat-scroll::-webkit-scrollbar { display: none; }
+
+    .cat-chip {
+      flex-shrink: 0;
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .cat-chip:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: var(--ink);
+    }
+
+    .cat-chip.active {
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 600;
+      border-color: var(--border-strong);
+      box-shadow: 0 1px 4px rgba(28, 26, 23, 0.05);
+    }
+
+    /* My Items Banner */
+    .my-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .my-banner.show { display: flex; }
+
+    .my-banner-text { font-size: 13.5px; color: var(--ink); }
+    .my-banner-text small { display: block; font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+    .my-banner-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* ===== Gallery Grid ===== */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    @media (min-width: 960px) {
+      .gallery-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 26px;
+      }
+      .gallery-grid.mode-single {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .toolbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .search-box { max-width: none; }
+      .gallery-grid.mode-single {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+      .gallery-grid.mode-double {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+    }
+
+    /* ===== Gallery Item Card ===== */
+    .item-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .item-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgba(28, 26, 23, 0.08);
+      border-color: var(--border-strong);
+    }
+
+    .card-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #EDE9E0;
+      overflow: hidden;
+    }
+
+    .gallery-grid.mode-double .card-media { aspect-ratio: 1 / 1; }
+
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .item-card:hover .card-media img { transform: scale(1.03); }
+    .item-card.is-sold .card-media img { filter: grayscale(0.45) brightness(0.92); }
+
+    .media-badges-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .status-available { background: rgba(255, 255, 255, 0.92); color: var(--sage); }
+    .status-reserved { background: rgba(249, 241, 226, 0.94); color: var(--amber); }
+    .status-sold { background: rgba(28, 26, 23, 0.78); color: #F6F4EF; }
+
+    .photo-count-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: #FFF;
+      background: rgba(28, 26, 23, 0.56);
+      backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .card-body {
+      padding: 15px 17px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .card-tags {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .meta-tag {
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+      background: var(--bg);
+      padding: 2px 8px;
+      border-radius: 5px;
+    }
+
+    .meta-tag.tag-enterprise {
+      background: var(--slate-soft);
+      color: var(--slate);
+      font-weight: 600;
+    }
+
+    .meta-tag.tag-personal {
+      background: #F4EFE6;
+      color: #705D44;
+      font-weight: 500;
+    }
+
+    .meta-tag.tag-qty {
+      background: var(--amber-soft);
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .meta-tag.mine {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .card-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-now {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .price-now .yen { font-size: 13px; font-weight: 600; margin-right: 1px; }
+    .price-unit { font-size: 12px; font-weight: 500; color: var(--ink-secondary); margin-left: 2px; }
+    .price-free { font-size: 16px; font-weight: 700; color: var(--sage); }
+    .price-orig { font-size: 12.5px; color: var(--ink-muted); text-decoration: line-through; }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid #F1EDE5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .seller-mini {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .seller-avatar {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #E8E2D5;
+      color: var(--ink-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .seller-avatar.enterprise {
+      background: var(--slate-soft);
+      color: var(--slate);
+    }
+
+    .seller-name-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .want-heat {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .want-heat.has-wants { color: var(--accent); font-weight: 500; }
+
+    @media (max-width: 680px) {
+      .gallery-grid.mode-double .card-body { padding: 10px 11px 11px; gap: 5px; }
+      .gallery-grid.mode-double .card-title { font-size: 13.5px; -webkit-line-clamp: 1; }
+      .gallery-grid.mode-double .card-desc { display: none; }
+      .gallery-grid.mode-double .price-now { font-size: 16px; }
+      .gallery-grid.mode-double .media-badges-top { top: 8px; left: 8px; right: 8px; }
+      .gallery-grid.mode-double .status-pill { padding: 2px 7px; font-size: 10.5px; }
+      .gallery-grid.mode-double .card-footer { padding-top: 7px; font-size: 11px; }
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+    }
+
+    .empty-icon {
+      width: 50px;
+      height: 50px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-muted);
+    }
+
+    .empty-state h3 { margin: 0 0 6px; font-family: var(--serif); font-size: 17px; color: var(--ink); }
+    .empty-state p { margin: 0 0 18px; font-size: 13.5px; color: var(--ink-muted); }
+
+    /* ===== Modals & Bottom Sheets ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(24, 22, 19, 0.52);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: modalIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @media (max-width: 680px) {
+      .modal-backdrop { align-items: flex-end; padding: 0; }
+      .modal-panel { max-width: 100%; max-height: 92vh; border-radius: 20px 20px 0 0; }
+    }
+
+    .modal-header {
+      padding: 15px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .modal-title { margin: 0; font-family: var(--serif); font-size: 17px; font-weight: 700; color: var(--ink); }
+
+    .modal-close {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover { background: var(--border); color: var(--ink); }
+
+    .modal-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; }
+
+    .modal-footer-bar {
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    /* ===== Detail Modal Specifics ===== */
+    .detail-gallery {
+      position: relative;
+      background: #1C1A17;
+      aspect-ratio: 4 / 3;
+      max-height: 400px;
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .detail-gallery img { width: 100%; height: 100%; object-fit: contain; cursor: zoom-in; background: #22201D; }
+
+    .gallery-nav-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.86);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+    }
+
+    .gallery-nav-btn.prev { left: 12px; }
+    .gallery-nav-btn.next { right: 12px; }
+
+    .gallery-dots {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      background: rgba(28, 26, 23, 0.48);
+      padding: 5px 9px;
+      border-radius: 999px;
+    }
+
+    .gallery-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255, 255, 255, 0.45); transition: all 0.16s ease; }
+    .gallery-dot.active { background: #FFF; width: 18px; border-radius: 999px; }
+
+    .zoom-hint {
+      position: absolute;
+      bottom: 12px;
+      right: 12px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+      background: rgba(28, 26, 23, 0.55);
+      pointer-events: none;
+    }
+
+    .detail-content { padding: 18px 20px 24px; }
+
+    .detail-price-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .detail-title { margin: 0 0 10px; font-size: 19px; font-weight: 700; line-height: 1.4; color: var(--ink); }
+    .detail-desc { margin: 12px 0 16px; font-size: 14.5px; color: var(--ink-secondary); line-height: 1.7; white-space: pre-wrap; }
+
+    .detail-seller-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      margin-bottom: 16px;
+    }
+
+    .detail-seller-info { display: flex; align-items: center; gap: 10px; }
+
+    .detail-seller-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--ink);
+      color: #F6F4EF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Owner Control Panel inside Detail */
+    .owner-panel {
+      background: #FCF8F2;
+      border: 1px solid #EBDAC3;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .owner-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .owner-status-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+
+    .seg-btn {
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active-available { background: var(--sage); border-color: var(--sage); color: #FFF; }
+    .seg-btn.active-reserved { background: var(--amber); border-color: var(--amber); color: #FFF; }
+    .seg-btn.active-sold { background: var(--ink); border-color: var(--ink); color: #FFF; }
+
+    .owner-ops { display: flex; gap: 8px; }
+
+    .btn-mini-outline {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .btn-mini-danger {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(184, 66, 59, 0.3);
+      background: var(--danger-soft);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--danger);
+    }
+
+    /* Public Wants / Comments Section */
+    .wants-section { border-top: 1px solid var(--border); padding-top: 16px; }
+    .wants-title { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .wants-title span { font-size: 12px; font-weight: 400; color: var(--ink-muted); }
+    .want-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .want-item {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid #EFECE4;
+    }
+
+    .want-item-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; font-size: 12.5px; }
+    .want-buyer-name { font-weight: 600; color: var(--ink); }
+    .want-time { color: var(--ink-muted); font-size: 11.5px; }
+    .want-note { font-size: 13.5px; color: var(--ink-secondary); margin: 0 0 6px; }
+
+    .want-contact-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+      background: #FFF;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid #EFECE4;
+    }
+
+    .want-contact-row.visible-to-seller {
+      background: var(--sage-soft);
+      border-color: rgba(75, 107, 87, 0.25);
+      color: var(--sage);
+      font-weight: 500;
+    }
+
+    .btn-copy-inline { padding: 2px 8px; border-radius: 999px; background: var(--sage); color: #FFF; font-size: 11.5px; font-weight: 500; }
+
+    /* Inline Want Form */
+    .want-form-box {
+      margin-top: 14px;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid rgba(184, 93, 59, 0.22);
+      display: none;
+    }
+
+    .want-form-box.open { display: block; }
+
+    /* ===== Form Styles ===== */
+    .form-body { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 15px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
+    .field-label { font-size: 13px; font-weight: 600; color: var(--ink); display: flex; align-items: center; justify-content: space-between; }
+    .field-label small { font-weight: 400; font-size: 12px; color: var(--ink-muted); }
+
+    .field-input, .field-textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field-input:focus, .field-textarea:focus { border-color: var(--ink); }
+    .field-textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
+    .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Role Switch in Publish Form (个人闲置 / 企业设备) */
+    .role-switch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .role-card-opt {
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-strong);
+      background: #FFF;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .role-card-opt strong { display: block; font-size: 14px; color: var(--ink); margin-bottom: 2px; }
+    .role-card-opt span { display: block; font-size: 11.5px; color: var(--ink-muted); }
+
+    .role-card-opt.selected-personal {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .role-card-opt.selected-enterprise {
+      border-color: var(--slate);
+      background: var(--slate-soft);
+    }
+
+    .enterprise-qty-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--slate-soft);
+      border: 1px solid rgba(57, 78, 102, 0.2);
+      display: none;
+    }
+
+    .enterprise-qty-box.show { display: block; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .pill-opt {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: #FFF;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      transition: all 0.14s ease;
+    }
+
+    .pill-opt.selected { background: var(--ink); border-color: var(--ink); color: #FFF; font-weight: 500; }
+
+    /* Photo Upload Grid */
+    .photo-uploader-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .photo-slot {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .photo-slot img { width: 100%; height: 100%; object-fit: cover; }
+
+    .photo-cover-tag {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 10.5px;
+      background: rgba(28, 26, 23, 0.72);
+      color: #FFF;
+    }
+
+    .photo-remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: rgba(28, 26, 23, 0.72);
+      color: #FFF;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .photo-add-box {
+      aspect-ratio: 1 / 1;
+      border-radius: var(--radius-sm);
+      border: 1.5px dashed var(--border-strong);
+      background: var(--surface-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .photo-add-box:hover { border-color: var(--ink); color: var(--ink); }
+
+    .seller-card-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .qr-upload-row { display: flex; align-items: center; gap: 12px; }
+    .qr-thumb { width: 56px; height: 56px; border-radius: 8px; border: 1px solid var(--border-strong); object-fit: cover; background: #FFF; flex-shrink: 0; }
+
+    /* Contact Modal */
+    .contact-sheet-body { padding: 22px 20px 26px; text-align: center; }
+
+    .contact-wx-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border-strong);
+      margin: 14px 0 18px;
+      text-align: left;
+    }
+
+    .contact-wx-id { font-size: 16px; font-weight: 700; color: var(--ink); word-break: break-all; }
+    .contact-qr-wrap { margin: 16px auto 0; padding: 14px; background: #FFF; border: 1px solid var(--border); border-radius: var(--radius-md); max-width: 240px; }
+    .contact-qr-wrap img { width: 100%; border-radius: 8px; }
+    .contact-qr-tip { margin: 10px 0 0; font-size: 12.5px; color: var(--sage); font-weight: 500; }
+
+    /* Lightbox & Toast */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(15, 14, 12, 0.94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      cursor: zoom-out;
+    }
+
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; object-fit: contain; border-radius: 6px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 32px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 300;
+      background: rgba(28, 26, 23, 0.92);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      max-width: 90vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Floating Quick Publish Button on Mobile (only inside active idle module) */
+    .fab-publish { display: none; }
+
+    @media (max-width: 680px) {
+      .fab-publish.visible {
+        position: fixed;
+        right: 16px;
+        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+        z-index: 35;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #FFF;
+        font-size: 14px;
+        font-weight: 600;
+        box-shadow: 0 8px 24px rgba(28, 26, 23, 0.28);
+      }
+    }
+
+    .hidden-view { display: none !important; }
+
+    /* ===== Escrow (委托收款 & 48h 担保结算台) Styles ===== */
+    .meta-tag.tag-escrow {
+      background: #E9F5EE;
+      color: #2E6B47;
+      font-weight: 600;
+      border: 1px solid rgba(46, 107, 71, 0.22);
+    }
+
+    .escrow-opt-box {
+      padding: 14px 15px;
+      border-radius: var(--radius-md);
+      background: #F4F9F5;
+      border: 1.5px solid rgba(75, 107, 87, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .escrow-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .escrow-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #2B593F;
+    }
+
+    .escrow-switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #D0CCC3;
+      position: relative;
+      transition: background 0.18s ease;
+      flex-shrink: 0;
+    }
+
+    .escrow-switch::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #FFF;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease;
+    }
+
+    .escrow-switch.on { background: var(--sage); }
+    .escrow-switch.on::after { transform: translateX(20px); }
+
+    .escrow-tip-text {
+      margin: 0;
+      font-size: 12.5px;
+      color: #466352;
+      line-height: 1.6;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px dashed rgba(75, 107, 87, 0.28);
+    }
+
+    .escrow-deposit-config {
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 4px;
+    }
+
+    .escrow-deposit-config.show { display: flex; }
+
+    .escrow-banner-card {
+      padding: 13px 15px;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #F1F8F3 0%, #FAF8F2 100%);
+      border: 1px solid rgba(75, 107, 87, 0.28);
+      margin-bottom: 16px;
+    }
+
+    .escrow-banner-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #2B593F;
+    }
+
+    .escrow-banner-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .escrow-order-box {
+      margin-top: 10px;
+      padding: 12px 13px;
+      border-radius: 10px;
+      background: #FFF;
+      border: 1px solid var(--border-strong);
+    }
+
+    .escrow-order-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .escrow-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #EAE6DC;
+      overflow: hidden;
+      margin: 8px 0;
+    }
+
+    .escrow-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--sage);
+      transition: width 0.3s ease;
+    }
+
+    .escrow-btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      flex-wrap: wrap;
+    }
+
+    .deposit-amount-hero {
+      padding: 16px;
+      border-radius: var(--radius-md);
+      background: #F4F9F5;
+      border: 1px solid rgba(75, 107, 87, 0.25);
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .deposit-amount-hero .big-num {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--sage);
+      font-variant-numeric: tabular-nums;
+      margin: 4px 0;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .admin-tabs::-webkit-scrollbar { display: none; }
+
+    .admin-tab {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      background: var(--bg);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .admin-tab.active {
+      background: var(--ink);
+      color: #FFF;
+      border-color: var(--ink);
+      font-weight: 600;
+    }
+
+    .admin-order-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-order-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .admin-order-meta {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .admin-qr-box {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #FCF9F3;
+      border: 1px solid #EBDAC3;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sticky Top Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand-group" onclick="navigateTo('lobby')" style="cursor:pointer;">
+        <div class="brand-mark" aria-hidden="true">诺</div>
+        <div class="brand-text">
+          <h1 class="brand-title">安诺兑</h1>
+          <span class="brand-sub">安心守诺 · 实在兑现</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="syncBadge" class="sync-badge demo" title="数据同步状态">
+          <span class="sync-dot"></span>
+          <span id="syncText">本地体验模式</span>
+        </div>
+        <div id="moduleHeaderActions" class="header-actions-right hidden-view">
+          <button id="btnAdminDesk" class="btn-ghost" type="button" onclick="openAdminDeskModal()" title="管理员代收押金与48小时结算台">
+            🛡️ 结算台 <span id="escrowPendingPill" class="count-pill" style="display:none;">0</span>
+          </button>
+          <button id="btnMyItems" class="btn-ghost" type="button" onclick="toggleMyItemsView()">
+            我的 <span id="myCountPill" class="count-pill">0</span>
+          </button>
+          <button class="btn-primary" type="button" onclick="openPublishModal()">
+            <span>+ 托付好物</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+
+    <!-- =======================================================================
+         VIEW A: 独立「三扇门」首屏入口大厅
+         ======================================================================= -->
+    <section id="viewLobby">
+      <div class="lobby-hero">
+        <div class="lobby-seal">
+          <span class="seal-stamp">诚信为先</span>
+          <span>免注册 · 微信直连 · 熟人同城放心看</span>
+        </div>
+        <h2 class="lobby-headline">推开哪扇门，各取所需</h2>
+        <p class="lobby-desc">不管是曾陪伴过自己的物件、公司换下来的设备，还是身边熟人一手卖的实在好货、同城靠谱的巧手师傅——这里按需分门别类，明码实价，一眼看明白。</p>
+      </div>
+
+      <div class="doors-grid">
+        <!-- Door 01: 好物托付 -->
+        <article class="door-card door-idle" onclick="navigateTo('idle')">
+          <div class="door-top-row">
+            <span class="door-num">DOOR 01</span>
+            <span id="doorIdleBadge" class="door-status-badge">在售 0 件</span>
+          </div>
+          <div class="door-arch-visual">
+            <div class="door-visual-text">
+              <span class="door-visual-kicker">PASS IT ON</span>
+              <span class="door-visual-name">好物托付</span>
+            </div>
+            <div class="door-icon-circle" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="5.5" cy="17.5" r="3.5"></circle>
+                <circle cx="18.5" cy="17.5" r="3.5"></circle>
+                <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"></path>
+              </svg>
+            </div>
+          </div>
+          <h3 class="door-subtitle">个人旧物 · 企业设备实诚托付</h3>
+          <p class="door-desc">曾用心陪伴过自己的物件、公司换下来的可靠设备，不忍蒙尘浪费，实诚标价托付给下一个需要它的人。</p>
+          <div class="door-examples">
+            <span class="door-example-chip">自行车</span>
+            <span class="door-example-chip">家电家具</span>
+            <span class="door-example-chip">企业设备/批量出</span>
+          </div>
+          <div class="door-cta">
+            <span>进入好物托付</span>
+            <span class="door-cta-arrow">→</span>
+          </div>
+        </article>
+
+        <!-- Door 02: 熟人好货 -->
+        <article class="door-card door-goods" onclick="navigateTo('goods')">
+          <div class="door-top-row">
+            <span class="door-num">DOOR 02</span>
+            <span class="door-status-badge">第二期规划中</span>
+          </div>
+          <div class="door-arch-visual">
+            <div class="door-visual-text">
+              <span class="door-visual-kicker">TRUSTED GOODS</span>
+              <span class="door-visual-name">熟人好货</span>
+            </div>
+            <div class="door-icon-circle" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <path d="M16 10a4 4 0 0 1-8 0"></path>
+              </svg>
+            </div>
+          </div>
+          <h3 class="door-subtitle">身边熟人 · 一手实在好货</h3>
+          <p class="door-desc">微信好友与邻里自产、自营或一手直供的实在商品——自家种的菜、手作特产、日用百货、厂价好物，熟人知根知底放心买。</p>
+          <div class="door-examples">
+            <span class="door-example-chip">农产鲜货</span>
+            <span class="door-example-chip">手作特产</span>
+            <span class="door-example-chip">自营百货</span>
+          </div>
+          <div class="door-cta">
+            <span>查看专区规划</span>
+            <span class="door-cta-arrow">→</span>
+          </div>
+        </article>
+
+        <!-- Door 03: 巧手相助 -->
+        <article class="door-card door-skills" onclick="navigateTo('skills')">
+          <div class="door-top-row">
+            <span class="door-num">DOOR 03</span>
+            <span class="door-status-badge">第三期规划中</span>
+          </div>
+          <div class="door-arch-visual">
+            <div class="door-visual-text">
+              <span class="door-visual-kicker">SKILLED HANDS</span>
+              <span class="door-visual-name">巧手相助</span>
+            </div>
+            <div class="door-icon-circle" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path>
+              </svg>
+            </div>
+          </div>
+          <h3 class="door-subtitle">同城师傅 · 真手艺实在价</h3>
+          <p class="door-desc">有真本事、靠手艺吃饭的同城师傅与行家，明码亮出擅长项目与参考收费，家里有活要干，直接找身边靠得住的人。</p>
+          <div class="door-examples">
+            <span class="door-example-chip">水电维修</span>
+            <span class="door-example-chip">家电清洗</span>
+            <span class="door-example-chip">技能帮办</span>
+          </div>
+          <div class="door-cta">
+            <span>查看专区规划</span>
+            <span class="door-cta-arrow">→</span>
+          </div>
+        </article>
+      </div>
+
+      <p class="lobby-footer-note">
+        安诺兑公约：安心托付、一诺千金、实在兑现。<br />
+        点选任意一扇门即可进入对应专区，无需注册账号。
+      </p>
+    </section>
+
+    <!-- =======================================================================
+         VIEW B: 模块一 · 闲置转手（个人闲置 + 企业/设备）
+         ======================================================================= -->
+    <section id="viewIdle" class="hidden-view">
+      <!-- Top Back + Quick Switch -->
+      <div class="module-nav-strip">
+        <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
+        <div class="module-tabs" role="tablist" aria-label="切换三大专区">
+          <button type="button" class="module-tab-btn active-idle" onclick="navigateTo('idle')">好物托付</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">熟人好货</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('skills')">巧手相助</button>
+        </div>
+      </div>
+
+      <!-- Toolbar -->
+      <div class="gallery-toolbar">
+        <div class="toolbar-top">
+          <div class="gallery-meta">
+            <span class="gallery-meta-title">好物托付专区</span>
+            <span id="galleryStats" class="gallery-stats">在售 0 件 · 已出 0 件</span>
+          </div>
+          <div class="toolbar-controls">
+            <div class="search-box">
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <input id="searchInput" type="search" placeholder="搜自行车、设备、好物..." oninput="onSearchInput(this.value)" />
+            </div>
+            <button id="btnOnlyAvailable" class="toggle-pill" type="button" onclick="toggleOnlyAvailable()">仅看在售</button>
+            <div class="view-switch" role="group" aria-label="视图切换">
+              <button id="viewSingleBtn" class="active" type="button" onclick="setViewMode('single')">大图</button>
+              <button id="viewDoubleBtn" type="button" onclick="setViewMode('double')">双列</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Owner Type Switch + Category Chips -->
+        <div class="filter-rows-wrap">
+          <div class="owner-type-seg" role="group" aria-label="发布来源筛选">
+            <button id="otAll" type="button" class="owner-type-btn active" onclick="setOwnerTypeFilter('all')">全部来源</button>
+            <button id="otPersonal" type="button" class="owner-type-btn" onclick="setOwnerTypeFilter('personal')">个人闲置</button>
+            <button id="otEnterprise" type="button" class="owner-type-btn" onclick="setOwnerTypeFilter('enterprise')">企业/设备</button>
+          </div>
+          <div id="catScroll" class="cat-scroll" role="tablist" aria-label="商品分类"></div>
+        </div>
+      </div>
+
+      <!-- My Items Banner -->
+      <div id="myBanner" class="my-banner">
+        <div class="my-banner-text">
+          <strong>正在查看「我发布的闲置」</strong>
+          <small>点开任意商品即可一键切换「在售 / 已预订 / 已出」、查看买家留下的微信号，或编辑下架。</small>
+        </div>
+        <div class="my-banner-actions">
+          <button class="btn-ghost" type="button" onclick="exportMyItemsCSV()">导出清单 CSV</button>
+          <button class="btn-ghost" type="button" onclick="toggleMyItemsView()">返回全部</button>
+        </div>
+      </div>
+
+      <!-- Gallery Grid -->
+      <div id="galleryGrid" class="gallery-grid mode-single" aria-live="polite"></div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW C: 模块二 · 自家好货（预览占位，下一步细化）
+         ======================================================================= -->
+    <section id="viewGoods" class="hidden-view">
+      <div class="module-nav-strip">
+        <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
+        <div class="module-tabs">
+          <button type="button" class="module-tab-btn" onclick="navigateTo('idle')">好物托付</button>
+          <button type="button" class="module-tab-btn active-goods" onclick="navigateTo('goods')">熟人好货</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('skills')">巧手相助</button>
+        </div>
+      </div>
+
+      <div class="coming-panel">
+        <span class="coming-badge" style="background:var(--sage-soft);color:var(--sage);">第二扇门 · 待共同打磨</span>
+        <h2>熟人好货 · 身边一手实在货</h2>
+        <p>专为微信好友、同城邻里与小微商户打造：不限品类，不管是自家菜园鲜菜、手工特产，还是自营百货、茶饮日用与厂价余单，都能在这里长期上架、明码标价、熟人放心买。</p>
+        <div class="coming-roadmap">
+          <div class="roadmap-box">
+            <strong>灵活规格与库存</strong>
+            <span>按斤/按份/按件标价，支持持续补货与批次上新</span>
+          </div>
+          <div class="roadmap-box">
+            <strong>同城自提与配送</strong>
+            <span>清晰标注自提点、同城配送或顺路捎带方式</span>
+          </div>
+          <div class="roadmap-box">
+            <strong>熟人复购直聊</strong>
+            <span>告别刷屏式群消息，常驻橱窗随时查看随时下单</span>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="navigateTo('idle')">先去逛「好物托付」专区</button>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         VIEW D: 模块三 · 便民手艺（预览占位，下一步细化）
+         ======================================================================= -->
+    <section id="viewSkills" class="hidden-view">
+      <div class="module-nav-strip">
+        <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
+        <div class="module-tabs">
+          <button type="button" class="module-tab-btn" onclick="navigateTo('idle')">好物托付</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">熟人好货</button>
+          <button type="button" class="module-tab-btn active-skills" onclick="navigateTo('skills')">巧手相助</button>
+        </div>
+      </div>
+
+      <div class="coming-panel">
+        <span class="coming-badge" style="background:var(--ochre-soft);color:var(--ochre);">第三扇门 · 待共同打磨</span>
+        <h2>巧手相助 · 同城靠谱手艺人</h2>
+        <p>把群里的「便民小广告」做成干净体面的手艺人名片墙：水电维修、家电清洗、木工装修改造、家教陪练等，明码参考价、服务片区一目了然，家里有活要干直接找身边靠得住的人。</p>
+        <div class="coming-roadmap">
+          <div class="roadmap-box">
+            <strong>手艺人名片卡</strong>
+            <span>擅长项目、从业经验、实拍完工案例图</span>
+          </div>
+          <div class="roadmap-box">
+            <strong>参考收费与片区</strong>
+            <span>上门费/按次/按小时透明标示，覆盖小区一目了然</span>
+          </div>
+          <div class="roadmap-box">
+            <strong>一键拨号/加微信</strong>
+            <span>急修直接联系，也可留单预约上门时间</span>
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="navigateTo('idle')">先去逛「好物托付」专区</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Floating Publish Button (Only visible in Module 1) -->
+  <button id="fabPublish" class="fab-publish" type="button" onclick="openPublishModal()">+ 托付好物</button>
+
+  <!-- ===== Item Detail Modal ===== -->
+  <div id="detailModal" class="modal-backdrop" onclick="onBackdropClick(event, 'detailModal')">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+      <div class="modal-header">
+        <h2 id="detailModalTitle" class="modal-title">好物详情</h2>
+        <button class="modal-close" type="button" onclick="closeModal('detailModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="detailModalBody" class="modal-scroll"></div>
+      <div id="detailModalFooter" class="modal-footer-bar"></div>
+    </div>
+  </div>
+
+  <!-- ===== Publish / Edit Modal (Module 1: 个人闲置 / 企业设备) ===== -->
+  <div id="publishModal" class="modal-backdrop" onclick="onBackdropClick(event, 'publishModal')">
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
+      <div class="modal-header">
+        <h2 id="publishModalTitle" class="modal-title">托付一件好物</h2>
+        <button class="modal-close" type="button" onclick="closeModal('publishModal')" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-scroll">
+        <form id="publishForm" class="form-body" onsubmit="submitPublishForm(event)">
+          <!-- Photos -->
+          <div class="field-group">
+            <label class="field-label">
+              <span>实物照片 <span style="color:var(--accent);">*</span></span>
+              <small>最多 3 张，自动压缩，首张为封面</small>
+            </label>
+            <div id="photoUploaderGrid" class="photo-uploader-grid"></div>
+            <input id="photoFileInput" type="file" accept="image/*" multiple style="display:none;" onchange="handlePhotoFiles(event)" />
+          </div>
+
+          <!-- Owner Type Switch (个人闲置 / 企业设备) -->
+          <div class="field-group">
+            <label class="field-label">
+              <span>发布身份 <span style="color:var(--accent);">*</span></span>
+              <small>企业设备可填写剩余数量</small>
+            </label>
+            <div class="role-switch-grid">
+              <button id="roleOptPersonal" type="button" class="role-card-opt selected-personal" onclick="setFormOwnerType('personal')">
+                <strong>个人闲置</strong>
+                <span>自行车、家电、日用旧物等</span>
+              </button>
+              <button id="roleOptEnterprise" type="button" class="role-card-opt" onclick="setFormOwnerType('enterprise')">
+                <strong>企业 / 设备</strong>
+                <span>办公设备、商用机具、批量余料</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Enterprise Quantity & Unit (Shown only when Enterprise is selected) -->
+          <div id="enterpriseQtyBox" class="enterprise-qty-box">
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="fQuantity" style="color:var(--slate);">剩余数量</label>
+                <input id="fQuantity" class="field-input" type="number" min="1" step="1" value="1" placeholder="例如：6" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fUnit" style="color:var(--slate);">计价/库存单位</label>
+                <input id="fUnit" class="field-input" type="text" maxlength="6" value="台" placeholder="台 / 件 / 套 / 批" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Title -->
+          <div class="field-group">
+            <label class="field-label" for="fTitle">
+              <span>物品名称 <span style="color:var(--accent);">*</span></span>
+              <small>简短直白，方便搜索</small>
+            </label>
+            <input id="fTitle" class="field-input" type="text" maxlength="44" required placeholder="例如：捷安特山地自行车 / 戴尔24寸办公显示器" />
+          </div>
+
+          <!-- Price & Original Price -->
+          <div class="field-row-2">
+            <div class="field-group">
+              <label class="field-label" for="fPrice">
+                <span id="priceLabelText">出手价 (元)</span>
+                <small>0 为免费送</small>
+              </label>
+              <input id="fPrice" class="field-input" type="number" min="0" step="any" placeholder="0 表示免费送" oninput="updateFormEscrowPreview()" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fOrigPrice">
+                <span>原价 / 购入价 (选填)</span>
+              </label>
+              <input id="fOrigPrice" class="field-input" type="number" min="0" step="any" placeholder="例如：1598" />
+            </div>
+          </div>
+
+          <!-- Category -->
+          <div class="field-group">
+            <label class="field-label">分类</label>
+            <div id="catPillsForm" class="pill-group"></div>
+          </div>
+
+          <!-- Condition -->
+          <div class="field-group">
+            <label class="field-label">成色</label>
+            <div id="condPillsForm" class="pill-group"></div>
+          </div>
+
+          <!-- Description -->
+          <div class="field-group">
+            <label class="field-label" for="fDesc">
+              <span>实诚说明（使用情况 / 取货方式）</span>
+              <small>选填</small>
+            </label>
+            <textarea id="fDesc" class="field-textarea" maxlength="300" placeholder="如实说说购入时间、有无瑕疵、支持自提或邮寄..."></textarea>
+          </div>
+
+          <!-- Optional Escrow Service (委托收款 · 2日内无理由退货) -->
+          <div class="escrow-opt-box">
+            <div class="escrow-toggle-row" onclick="toggleFormEscrow()">
+              <div class="escrow-toggle-left">
+                <span>🛡️ 委托收款（支持 2 日内无理由退货 · 可选）</span>
+              </div>
+              <div id="formEscrowSwitch" class="escrow-switch" role="switch" aria-checked="false"></div>
+            </div>
+            <p class="escrow-tip-text">
+              💡 <strong>温馨提示：</strong>为保证买卖双方利益，等真正达到交易目的（买家收货且满 48 小时无退货）时再结款项，期间暂由平台管理员代收保管押金。此项为可选项，不开启则由买卖双方直接交易。<br />
+              📌 <strong>限额与费用：</strong>限 <strong id="escrowLimitHintText">¥10000</strong> 以下交易；50 元以下收固定托管费 <strong>¥1</strong>，50 元以上按 <strong>2%</strong> 提取结算费给管理员（结款时自动扣除）。
+            </p>
+            <div id="escrowDepositConfig" class="escrow-deposit-config">
+              <div class="field-label" style="color:#2B593F;font-size:12.5px;">买家需支付的担保押金方式</div>
+              <div id="depositModePills" class="pill-group"></div>
+              <div id="customDepositWrap" style="display:none;">
+                <input id="fDepositCustom" class="field-input" type="number" min="1" step="any" placeholder="请输入自定义押金金额（元）" oninput="updateFormEscrowPreview()" />
+              </div>
+              <div id="formEscrowFeePreview" style="font-size:12px;color:#2B593F;background:#FFF;padding:7px 10px;border-radius:7px;border:1px solid rgba(75,107,87,0.22);"></div>
+            </div>
+          </div>
+
+          <!-- Seller Contact Info (Auto-remembered) -->
+          <div class="seller-card-box">
+            <div class="field-label" style="margin-bottom:-4px;">
+              <span>卖家联系方式 <span style="color:var(--accent);">*</span></span>
+              <small style="color:var(--sage);">本机自动记住，下次发布免重填</small>
+            </div>
+            <div class="field-row-2">
+              <div class="field-group">
+                <label class="field-label" for="fSellerName" style="font-weight:500;">你的称呼 / 企业简称</label>
+                <input id="fSellerName" class="field-input" type="text" maxlength="18" required placeholder="如：林小姐 / 宏达汽修" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="fSellerWechat" style="font-weight:500;">微信号或手机号</label>
+                <input id="fSellerWechat" class="field-input" type="text" maxlength="36" required placeholder="方便买家复制联系" />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" style="font-weight:500;">
+                <span>微信二维码（选填，推荐）</span>
+                <small>买家可在微信内长按识别直加</small>
+              </label>
+              <div class="qr-upload-row">
+                <img id="qrPreviewThumb" class="qr-thumb" alt="二维码预览" style="display:none;" />
+                <button type="button" class="btn-ghost" onclick="document.getElementById('qrFileInput').click()">
+                  <span id="qrUploadBtnText">上传微信二维码</span>
+                </button>
+                <button id="qrClearBtn" type="button" class="btn-ghost" style="display:none;color:var(--danger);" onclick="clearSellerQr()">移除</button>
+              </div>
+              <input id="qrFileInput" type="file" accept="image/*" style="display:none;" onchange="handleQrFile(event)" />
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer-bar">
+        <button class="btn-ghost" type="button" style="flex:0 0 auto;padding:10px 18px;" onclick="closeModal('publishModal')">取消</button>
+        <button id="publishSubmitBtn" class="btn-accent" type="button" style="flex:1;" onclick="document.getElementById('publishForm').requestSubmit()">
+          立即发布到好物托付
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Contact Seller Modal ===== -->
+  <div id="contactModal" class="modal-backdrop" onclick="onBackdropClick(event, 'contactModal')">
+    <div class="modal-panel" style="max-width:400px;" role="dialog" aria-modal="true" aria-labelledby="contactModalTitle">
+      <div class="modal-header">
+        <h2 id="contactModalTitle" class="modal-title">联系卖家</h2>
+        <button class="modal-close" type="button" onclick="closeModal('contactModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="contactModalBody" class="modal-scroll contact-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- ===== Escrow Deposit Payment Modal (买家付押金下单) ===== -->
+  <div id="escrowPayModal" class="modal-backdrop" onclick="onBackdropClick(event, 'escrowPayModal')">
+    <div class="modal-panel" style="max-width:460px;" role="dialog" aria-modal="true" aria-labelledby="escrowPayModalTitle">
+      <div class="modal-header">
+        <h2 id="escrowPayModalTitle" class="modal-title">🛡️ 委托收款 · 付押金担保</h2>
+        <button class="modal-close" type="button" onclick="closeModal('escrowPayModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="escrowPayModalBody" class="modal-scroll" style="padding:18px 20px 22px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== Admin Settlement Desk Modal (管理员代收与 48h 结算台) ===== -->
+  <div id="adminDeskModal" class="modal-backdrop" onclick="onBackdropClick(event, 'adminDeskModal')">
+    <div class="modal-panel" style="max-width:640px;" role="dialog" aria-modal="true" aria-labelledby="adminDeskModalTitle">
+      <div class="modal-header">
+        <h2 id="adminDeskModalTitle" class="modal-title">🛡️ 安诺兑 · 担保结算台</h2>
+        <button class="modal-close" type="button" onclick="closeModal('adminDeskModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="adminDeskBody" class="modal-scroll" style="padding:18px 20px 24px;"></div>
+    </div>
+  </div>
+
+  <!-- ===== Fullscreen Lightbox ===== -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="大图预览" />
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Local CloudBase SDK (async, with official CDN fallback per Playbook Stage 3) -->
+  <script>
+    window.__cbFallbackLoaded = false;
+    function loadCloudBaseFallback() {
+      if (window.__cbFallbackLoaded || window.cloudbase) return;
+      window.__cbFallbackLoaded = true;
+      var s = document.createElement('script');
+      s.src = 'https://static.cloudbase.net/cloudbase-js-sdk/3.11.3/cloudbase.full.js';
+      s.async = true;
+      document.head.appendChild(s);
+    }
+  </script>
+  <script src="./cloudbase.full.js" async onerror="loadCloudBaseFallback()"></script>
+
+  <script>
+    /* =========================================================================
+       1. 配置区：腾讯云开发 CloudBase（填入 envId 后自动切换云端多人实时共享）
+       ========================================================================= */
+    const CLOUDBASE_CONFIG = {
+      envId: '',              // 填入云开发环境 ID 后自动联网；留空时运行「本地体验模式」
+      itemsCollection: 'flea_items',
+      wantsCollection: 'flea_wants',
+      escrowCollection: 'flea_escrow'
+    };
+
+    const ADMIN_DEFAULTS = {
+      passcode: '8888',       // 管理员结算台默认口令（上线前可修改）
+      name: '安诺兑管理员',
+      wechat: 'annuodui_admin',
+      qr: '',
+      maxEscrowAmount: 10000  // 委托收款最高交易金额上限（元，可在结算台修改）
+    };
+
+    const DEPOSIT_MODES = [
+      { key: 'full', label: '全款担保 (100%)' },
+      { key: 'ratio30', label: '30% 定金担保' },
+      { key: 'custom', label: '自定义押金' }
+    ];
+
+    const ESCROW_HOURS = 48;
+    const ESCROW_MS = ESCROW_HOURS * 3600 * 1000;
+
+    const CATEGORIES = ['全部', '出行代步', '企业设备', '家居日用', '数码家电', '办公桌椅', '图书文创', '其他'];
+    const ITEM_CATEGORIES = CATEGORIES.slice(1);
+    const CONDITIONS = ['全新', '99新', '95新', '9成新', '8成新', '实用良品'];
+    const STATUS_MAP = {
+      available: { label: '在售', cls: 'status-available' },
+      reserved:  { label: '已预订', cls: 'status-reserved' },
+      sold:      { label: '已出', cls: 'status-sold' }
+    };
+
+    const LS_KEYS = {
+      DEMO_ITEMS: 'shichengpu_idle_items_v3',
+      DEMO_WANTS: 'shichengpu_idle_wants_v3',
+      DEMO_ESCROWS: 'shichengpu_escrows_v3',
+      ADMIN_CONFIG: 'shichengpu_admin_cfg_v3',
+      MY_ITEM_IDS: 'shichengpu_my_item_ids_v2',
+      MY_WANT_IDS: 'shichengpu_my_want_ids_v2',
+      MY_ESCROW_IDS: 'shichengpu_my_escrow_ids_v3',
+      SELLER_PROFILE: 'shichengpu_seller_profile_v2',
+      BUYER_PROFILE: 'shichengpu_buyer_profile_v2',
+      VIEW_MODE: 'shichengpu_view_mode_v2'
+    };
+
+    /* App State */
+    const state = {
+      activeView: 'lobby',        // 'lobby' | 'idle' | 'goods' | 'skills'
+      items: [],
+      wants: [],
+      escrows: [],
+      ownerTypeFilter: 'all',     // 'all' | 'personal' | 'enterprise'
+      category: '全部',
+      search: '',
+      onlyAvailable: false,
+      onlyMine: false,
+      viewMode: localStorage.getItem(LS_KEYS.VIEW_MODE) || 'single',
+      currentUid: '',
+      cloudReady: false,
+      cloudMode: Boolean(CLOUDBASE_CONFIG.envId),
+      detailItemId: null,
+      detailPhotoIdx: 0,
+      editingItemId: null,
+      formPhotos: [],
+      formOwnerType: 'personal',  // 'personal' | 'enterprise'
+      formCategory: '出行代步',
+      formCondition: '95新',
+      formSellerQr: '',
+      formEscrowEnabled: false,
+      formDepositMode: 'full',    // 'full' | 'ratio30' | 'custom'
+      escrowPayItemId: null,
+      escrowProofPhoto: '',
+      adminUnlocked: sessionStorage.getItem('shichengpu_admin_ok') === '1',
+      adminTab: 'action'          // 'action' | 'holding' | 'done'
+    };
+
+    let cbApp = null;
+    let cbAuth = null;
+    let cbDb = null;
+
+    /* =========================================================================
+       2. 极简美学内置示例（涵盖个人闲置与企业设备，0ms 首屏渲染）
+       ========================================================================= */
+    function makeEditorialSvgDataUrl(bg, accent, title, sub, iconSvg) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#EDE8DE"/>
+          </linearGradient>
+        </defs>
+        <rect width="800" height="600" fill="url(#g)"/>
+        <circle cx="400" cy="255" r="128" fill="${accent}" opacity="0.12"/>
+        <circle cx="400" cy="255" r="88" fill="#FFFFFF" opacity="0.76"/>
+        <g transform="translate(352,207)" stroke="${accent}" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${iconSvg}</g>
+        <text x="400" y="445" text-anchor="middle" font-family="Georgia, serif" font-size="28" fill="#1C1A17" letter-spacing="4">${title}</text>
+        <text x="400" y="482" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#78736A" letter-spacing="2">${sub}</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function getSeedDemoItems() {
+      const now = Date.now();
+      return [
+        {
+          _id: 'demo_idle_1',
+          ownerType: 'personal',
+          quantity: 1,
+          unit: '辆',
+          title: '捷安特 ATX 777 山地自行车（骑行顺滑，实诚低价转）',
+          price: 380,
+          origPrice: 1598,
+          category: '出行代步',
+          condition: '8成新',
+          status: 'available',
+          desc: '平时上下班短途骑行，现在换电驴闲置在家。刹车变速都正常，胎纹还很深，车架有轻微正常使用划痕，如实告知。小区东门自提。',
+          photos: [
+            makeEditorialSvgDataUrl('#F3ECE2', '#B85D3B', 'GIANT ATX', '个人闲置 · 出行代步', '<circle cx="22" cy="64" r="14"/><circle cx="74" cy="64" r="14"/><path d="M22 64l18-28h24l10 28M40 36l12 28M34 26h14"/>')
+          ],
+          sellerName: '3栋陈先生',
+          sellerWechat: 'chen_bike03',
+          sellerQr: '',
+          escrowEnabled: true,
+          depositMode: 'full',
+          depositCustom: 0,
+          createdAt: now - 1000 * 60 * 28,
+          updatedAt: now - 1000 * 60 * 28
+        },
+        {
+          _id: 'demo_idle_2',
+          ownerType: 'enterprise',
+          quantity: 6,
+          unit: '台',
+          title: '公司办公升级换代：戴尔 24 寸 IPS 显示器（成色极好）',
+          price: 260,
+          origPrice: 899,
+          category: '企业设备',
+          condition: '95新',
+          status: 'available',
+          desc: '设计部统一换 4K 屏，原 6 台戴尔 P2419H 1080P 旋转升降显示器全部低价清出。无坏点无暗斑，配电源线和 HDMI 线，单买或打包都行，打包更优惠。',
+          photos: [
+            makeEditorialSvgDataUrl('#E8EEF4', '#394E66', 'DELL 24" × 6', '企业/设备 · 可单买可打包', '<rect x="14" y="18" width="68" height="46" rx="4"/><path d="M36 78h24M48 64v14"/>')
+          ],
+          sellerName: '星辰设计工作室',
+          sellerWechat: 'xingchen_admin',
+          sellerQr: '',
+          escrowEnabled: true,
+          depositMode: 'ratio30',
+          depositCustom: 0,
+          createdAt: now - 1000 * 60 * 60 * 2,
+          updatedAt: now - 1000 * 60 * 60 * 2
+        },
+        {
+          _id: 'demo_idle_3',
+          ownerType: 'personal',
+          quantity: 1,
+          unit: '件',
+          title: 'MUJI 无印良品胡桃木氛围床头灯',
+          price: 168,
+          origPrice: 398,
+          category: '家居日用',
+          condition: '99新',
+          status: 'reserved',
+          desc: '暖光三档触控调光，几乎没怎么用过，原装电源线齐全。搬家断舍离，附近自提或快递均可。',
+          photos: [
+            makeEditorialSvgDataUrl('#F4EDE6', '#9B6E34', 'WARM LAMP', '个人闲置 · 家居日用', '<path d="M24 64h48"/><path d="M48 64V44"/><path d="M28 44h40l-8-26H36z"/><path d="M36 74h24"/>')
+          ],
+          sellerName: '林小姐',
+          sellerWechat: 'lin_home88',
+          sellerQr: '',
+          escrowEnabled: true,
+          depositMode: 'full',
+          depositCustom: 0,
+          createdAt: now - 1000 * 60 * 60 * 9,
+          updatedAt: now - 1000 * 60 * 60 * 3
+        },
+        {
+          _id: 'demo_idle_4',
+          ownerType: 'enterprise',
+          quantity: 1,
+          unit: '台',
+          title: '商用不锈钢双门保鲜冷柜（餐饮店搬迁急出）',
+          price: 950,
+          origPrice: 3200,
+          category: '企业设备',
+          condition: '9成新',
+          status: 'available',
+          desc: '门店调整停用，去年刚买用了一年不到，制冷快、压缩机声音小，内部已彻底清洁消毒。现场通电试机满意再拉走。',
+          photos: [
+            makeEditorialSvgDataUrl('#EAEFE9', '#4B6B57', 'COMMERCIAL FRIDGE', '企业/设备 · 现场试机', '<rect x="24" y="14" width="48" height="68" rx="5"/><path d="M24 44h48M34 26v10M34 52v14"/>')
+          ],
+          sellerName: '老周私房菜馆',
+          sellerWechat: 'zhou_kitchen66',
+          sellerQr: '',
+          escrowEnabled: false,
+          depositMode: 'full',
+          depositCustom: 0,
+          createdAt: now - 1000 * 60 * 60 * 20,
+          updatedAt: now - 1000 * 60 * 60 * 20
+        }
+      ];
+    }
+
+    function getSeedDemoWants() {
+      const now = Date.now();
+      return [
+        {
+          _id: 'demo_want_1',
+          itemId: 'demo_idle_1',
+          buyerName: '小苏',
+          buyerContact: 'su_13800138000',
+          note: '请问自行车身高 172 骑合适吗？周末可以去试骑自提~',
+          createdAt: now - 1000 * 60 * 14
+        },
+        {
+          _id: 'demo_want_2',
+          itemId: 'demo_idle_2',
+          buyerName: '科技园小赵',
+          buyerContact: 'zhao_it2026',
+          note: '想拿 2 台戴尔显示器，明天中午可以去公司自提！',
+          createdAt: now - 1000 * 60 * 50
+        }
+      ];
+    }
+
+    function getSeedDemoEscrows() {
+      const now = Date.now();
+      const confirmedAt = now - 1000 * 60 * 60 * 6; // 6 hours ago -> 42h remaining
+      const feeInfo = calcEscrowFee(168);
+      return [
+        {
+          _id: 'escrow_demo_1',
+          orderNo: 'SC20261217-01',
+          itemId: 'demo_idle_3',
+          itemTitle: 'MUJI 无印良品胡桃木氛围床头灯',
+          amount: 168,
+          fee: feeInfo.fee,
+          sellerNet: feeInfo.sellerNet,
+          feeRuleLabel: feeInfo.ruleLabel,
+          sellerName: '林小姐',
+          sellerWechat: 'lin_home88',
+          buyerName: '6栋刘女士',
+          buyerContact: 'liu_wx602',
+          payNote: '微信已转账 168 元给管理员，备注：床头灯押金',
+          proofPhoto: '',
+          status: 'holding',
+          createdAt: confirmedAt - 1000 * 60 * 20,
+          confirmedAt,
+          expireAt: confirmedAt + ESCROW_MS,
+          settledAt: null,
+          returnReason: ''
+        }
+      ];
+    }
+
+    function calcEscrowFee(amount) {
+      const amt = Math.max(0, Number(amount || 0));
+      if (amt <= 0) return { amount: 0, fee: 0, sellerNet: 0, ruleLabel: '无费用' };
+      let fee = 0;
+      let ruleLabel = '';
+      if (amt <= 50) {
+        fee = Math.min(amt, 1);
+        ruleLabel = '固定托管费 ¥1';
+      } else {
+        fee = Math.round(amt * 0.02 * 100) / 100;
+        ruleLabel = '2% 结算费';
+      }
+      const sellerNet = Math.max(0, Math.round((amt - fee) * 100) / 100);
+      return { amount: amt, fee, sellerNet, ruleLabel };
+    }
+
+    function getEscrowMaxLimit() {
+      const cfg = getAdminConfig();
+      const lim = Number(cfg.maxEscrowAmount);
+      return Number.isFinite(lim) && lim > 0 ? lim : 10000;
+    }
+
+    function formatYuan(n) {
+      const num = Math.round(Number(n || 0) * 100) / 100;
+      return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/0$/, '');
+    }
+
+    function getAdminConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_KEYS.ADMIN_CONFIG) || '{}');
+        return { ...ADMIN_DEFAULTS, ...saved };
+      } catch {
+        return { ...ADMIN_DEFAULTS };
+      }
+    }
+
+    function getMyEscrowIds() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.MY_ESCROW_IDS) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMyEscrowId(id) {
+      const ids = getMyEscrowIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(LS_KEYS.MY_ESCROW_IDS, JSON.stringify(ids));
+      }
+    }
+
+    function isMyEscrow(order) {
+      if (!order) return false;
+      if (state.currentUid && order._openid && order._openid === state.currentUid) return true;
+      return getMyEscrowIds().includes(order._id);
+    }
+
+    function calcDepositAmount(item) {
+      const price = Number(item && item.price || 0);
+      if (!item || !item.escrowEnabled || price <= 0) return 0;
+      if (item.depositMode === 'ratio30') return Math.max(1, Math.round(price * 0.3));
+      if (item.depositMode === 'custom') return Math.max(1, Number(item.depositCustom || price));
+      return price;
+    }
+
+    function getDepositLabel(item) {
+      const amt = calcDepositAmount(item);
+      if (item.depositMode === 'ratio30') return `30% 押金 ¥${amt}`;
+      if (item.depositMode === 'custom') return `约定押金 ¥${amt}`;
+      return `全款押金 ¥${amt}`;
+    }
+
+    function getEffectiveEscrowStatus(order) {
+      if (!order) return '';
+      if (order.status === 'holding' && order.expireAt && Date.now() >= order.expireAt) {
+        return 'ready_to_settle';
+      }
+      return order.status;
+    }
+
+    function formatCountdown(expireAt) {
+      const rem = Math.max(0, Number(expireAt || 0) - Date.now());
+      if (rem <= 0) return '已满 48 小时';
+      const totalMins = Math.floor(rem / 60000);
+      const hrs = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return `剩余 ${hrs} 小时 ${mins} 分`;
+    }
+
+    function getLatestEscrowForItem(itemId) {
+      return state.escrows
+        .filter(e => e.itemId === itemId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))[0] || null;
+    }
+
+    /* =========================================================================
+       3. 工具函数
+       ========================================================================= */
+    function getMyItemIds() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.MY_ITEM_IDS) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMyItemId(id) {
+      const ids = getMyItemIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(LS_KEYS.MY_ITEM_IDS, JSON.stringify(ids));
+      }
+    }
+
+    function removeMyItemId(id) {
+      const ids = getMyItemIds().filter(x => x !== id);
+      localStorage.setItem(LS_KEYS.MY_ITEM_IDS, JSON.stringify(ids));
+    }
+
+    function getMyWantIds() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.MY_WANT_IDS) || '[]'); }
+      catch { return []; }
+    }
+
+    function saveMyWantId(id) {
+      const ids = getMyWantIds();
+      if (!ids.includes(id)) {
+        ids.push(id);
+        localStorage.setItem(LS_KEYS.MY_WANT_IDS, JSON.stringify(ids));
+      }
+    }
+
+    function isMyItem(item) {
+      if (!item) return false;
+      if (state.currentUid && item._openid && item._openid === state.currentUid) return true;
+      return getMyItemIds().includes(item._id);
+    }
+
+    function isMyWant(want) {
+      if (!want) return false;
+      if (state.currentUid && want._openid && want._openid === state.currentUid) return true;
+      return getMyWantIds().includes(want._id);
+    }
+
+    function maskContact(str) {
+      const s = String(str || '').trim();
+      if (!s) return '***';
+      if (s.length <= 4) return s[0] + '***';
+      return s.slice(0, 2) + '***' + s.slice(-2);
+    }
+
+    function formatRelativeTime(ts) {
+      if (!ts) return '刚刚';
+      const diff = Math.max(0, Date.now() - Number(ts));
+      const min = Math.floor(diff / 60000);
+      if (min < 1) return '刚刚';
+      if (min < 60) return min + '分钟前';
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return hr + '小时前';
+      const day = Math.floor(hr / 24);
+      if (day < 7) return day + '天前';
+      const d = new Date(Number(ts));
+      return `${d.getMonth() + 1}月${d.getDate()}日`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function copyText(text, successMsg) {
+      const val = String(text || '').trim();
+      if (!val) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(val).then(() => {
+          showToast(successMsg || '已复制：' + val);
+        }).catch(() => fallbackCopy(val, successMsg));
+      } else {
+        fallbackCopy(val, successMsg);
+      }
+    }
+
+    function fallbackCopy(val, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || '已复制：' + val);
+      } catch {
+        showToast('请长按手动复制：' + val);
+      }
+      document.body.removeChild(ta);
+    }
+
+    function compressImageFile(file, maxSide = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('读取图片失败'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('解析图片失败'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function setSyncStatus(type, text) {
+      const badge = document.getElementById('syncBadge');
+      const label = document.getElementById('syncText');
+      badge.className = 'sync-badge ' + type;
+      label.textContent = text;
+    }
+
+    /* =========================================================================
+       4. 视图路由（三扇门大厅 <-> 三大独立专区）
+       ========================================================================= */
+    function navigateTo(view) {
+      state.activeView = view;
+      document.getElementById('viewLobby').classList.toggle('hidden-view', view !== 'lobby');
+      document.getElementById('viewIdle').classList.toggle('hidden-view', view !== 'idle');
+      document.getElementById('viewGoods').classList.toggle('hidden-view', view !== 'goods');
+      document.getElementById('viewSkills').classList.toggle('hidden-view', view !== 'skills');
+
+      // Show idle publish & my-items controls only when inside Module 1
+      const inIdle = view === 'idle';
+      document.getElementById('moduleHeaderActions').classList.toggle('hidden-view', !inIdle);
+      document.getElementById('fabPublish').classList.toggle('visible', inIdle);
+
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderAll();
+    }
+
+    /* =========================================================================
+       5. 腾讯云开发 CloudBase 接入
+       ========================================================================= */
+    function waitForCloudBaseSdk(timeoutMs = 25000) {
+      return new Promise((resolve, reject) => {
+        if (window.cloudbase) return resolve(window.cloudbase);
+        const start = Date.now();
+        const fallbackTimer = setTimeout(() => {
+          if (!window.cloudbase) loadCloudBaseFallback();
+        }, 6000);
+        const timer = setInterval(() => {
+          if (window.cloudbase) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            resolve(window.cloudbase);
+          } else if (Date.now() - start >= timeoutMs) {
+            clearInterval(timer);
+            clearTimeout(fallbackTimer);
+            reject(new Error('CloudBase SDK 加载超时'));
+          }
+        }, 120);
+      });
+    }
+
+    async function ensureCloudBase() {
+      if (!CLOUDBASE_CONFIG.envId) return false;
+      if (cbDb && state.cloudReady) return true;
+      const sdk = await waitForCloudBaseSdk(25000);
+      if (!cbApp) cbApp = sdk.init({ env: CLOUDBASE_CONFIG.envId });
+      if (!cbAuth) cbAuth = cbApp.auth({ persistence: 'local' });
+      let loginState = await cbAuth.getLoginState();
+      if (!loginState) {
+        if (typeof cbAuth.signInAnonymously === 'function') {
+          await cbAuth.signInAnonymously();
+        } else if (typeof cbAuth.anonymousAuthProvider === 'function') {
+          await cbAuth.anonymousAuthProvider().signIn();
+        }
+        loginState = await cbAuth.getLoginState();
+      }
+      state.currentUid = (loginState && loginState.user && loginState.user.uid) || '';
+      if (!cbDb) cbDb = cbApp.database();
+      state.cloudReady = true;
+      return true;
+    }
+
+    async function fetchAllCollection(colName, pageSize) {
+      const col = cbDb.collection(colName);
+      const all = [];
+      let offset = 0;
+      while (true) {
+        const res = await col.skip(offset).limit(pageSize).get();
+        const batch = (res && res.data) || [];
+        all.push(...batch);
+        if (batch.length < pageSize) break;
+        offset += pageSize;
+      }
+      return all;
+    }
+
+    async function loadCloudData() {
+      setSyncStatus('loading', '同步云端数据...');
+      try {
+        await ensureCloudBase();
+        const [items, wants, escrows] = await Promise.all([
+          fetchAllCollection(CLOUDBASE_CONFIG.itemsCollection, 20),
+          fetchAllCollection(CLOUDBASE_CONFIG.wantsCollection, 100),
+          fetchAllCollection(CLOUDBASE_CONFIG.escrowCollection, 100).catch(() => [])
+        ]);
+        state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.escrows = escrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        setSyncStatus('online', '云端实时同步');
+        renderAll();
+      } catch (err) {
+        console.error('[CloudBase]', err);
+        setSyncStatus('error', '云端连接异常');
+        showToast('云端加载失败，请检查网络或配置');
+      }
+    }
+
+    function loadDemoData() {
+      try {
+        const savedItems = localStorage.getItem(LS_KEYS.DEMO_ITEMS);
+        const savedWants = localStorage.getItem(LS_KEYS.DEMO_WANTS);
+        const savedEscrows = localStorage.getItem(LS_KEYS.DEMO_ESCROWS);
+        state.items = savedItems ? JSON.parse(savedItems) : getSeedDemoItems();
+        state.wants = savedWants ? JSON.parse(savedWants) : getSeedDemoWants();
+        state.escrows = savedEscrows ? JSON.parse(savedEscrows) : getSeedDemoEscrows();
+      } catch {
+        state.items = getSeedDemoItems();
+        state.wants = getSeedDemoWants();
+        state.escrows = getSeedDemoEscrows();
+      }
+      setSyncStatus('demo', '本地体验模式');
+    }
+
+    function persistDemoData() {
+      try {
+        localStorage.setItem(LS_KEYS.DEMO_ITEMS, JSON.stringify(state.items));
+        localStorage.setItem(LS_KEYS.DEMO_WANTS, JSON.stringify(state.wants));
+        localStorage.setItem(LS_KEYS.DEMO_ESCROWS, JSON.stringify(state.escrows));
+      } catch {
+        showToast('本地缓存空间不足，建议配置腾讯云开发存储');
+      }
+    }
+
+    /* =========================================================================
+       6. 渲染逻辑（大厅实时计数 + 模块一闲置画廊）
+       ========================================================================= */
+    function getWantsForItem(itemId) {
+      return state.wants
+        .filter(w => w.itemId === itemId)
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    function getFilteredItems() {
+      const q = state.search.trim().toLowerCase();
+      return state.items.filter(item => {
+        if (state.onlyMine && !isMyItem(item)) return false;
+        if (state.onlyAvailable && item.status !== 'available') return false;
+        if (!state.onlyMine && state.ownerTypeFilter !== 'all') {
+          const t = item.ownerType || 'personal';
+          if (t !== state.ownerTypeFilter) return false;
+        }
+        if (!state.onlyMine && state.category !== '全部' && item.category !== state.category) return false;
+        if (q) {
+          const hay = `${item.title || ''} ${item.desc || ''} ${item.category || ''} ${item.sellerName || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const rank = s => (s === 'sold' ? 1 : 0);
+        const diff = rank(a.status) - rank(b.status);
+        if (diff !== 0) return diff;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('catScroll');
+      wrap.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-chip ${state.category === cat ? 'active' : ''}" onclick="selectCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function renderCountsAndControls() {
+      const availCount = state.items.filter(i => i.status === 'available').length;
+      const soldCount = state.items.filter(i => i.status === 'sold').length;
+      const myCount = state.items.filter(isMyItem).length;
+
+      // Lobby Door 01 live count
+      document.getElementById('doorIdleBadge').textContent = `在售 ${availCount} 件`;
+
+      // Module 1 controls
+      document.getElementById('myCountPill').textContent = myCount;
+      const actionableEscrows = state.escrows.filter(e => {
+        const st = getEffectiveEscrowStatus(e);
+        return st === 'pending_confirm' || st === 'ready_to_settle' || st === 'return_requested';
+      }).length;
+      const pendingPill = document.getElementById('escrowPendingPill');
+      if (pendingPill) {
+        pendingPill.textContent = actionableEscrows;
+        pendingPill.style.display = actionableEscrows > 0 ? 'inline-flex' : 'none';
+      }
+      document.getElementById('btnMyItems').classList.toggle('active', state.onlyMine);
+      document.getElementById('myBanner').classList.toggle('show', state.onlyMine);
+      document.getElementById('galleryStats').textContent = `在售 ${availCount} 件 · 已出 ${soldCount} 件`;
+
+      document.getElementById('btnOnlyAvailable').classList.toggle('active', state.onlyAvailable);
+      document.getElementById('viewSingleBtn').classList.toggle('active', state.viewMode === 'single');
+      document.getElementById('viewDoubleBtn').classList.toggle('active', state.viewMode === 'double');
+
+      document.getElementById('otAll').className = 'owner-type-btn' + (state.ownerTypeFilter === 'all' ? ' active' : '');
+      document.getElementById('otPersonal').className = 'owner-type-btn' + (state.ownerTypeFilter === 'personal' ? ' active' : '');
+      document.getElementById('otEnterprise').className = 'owner-type-btn' + (state.ownerTypeFilter === 'enterprise' ? ' active-enterprise' : '');
+
+      const grid = document.getElementById('galleryGrid');
+      grid.className = 'gallery-grid ' + (state.viewMode === 'double' ? 'mode-double' : 'mode-single');
+    }
+
+    function renderGallery() {
+      const grid = document.getElementById('galleryGrid');
+      const list = getFilteredItems();
+
+      if (list.length === 0) {
+        const emptyTitle = state.onlyMine ? '你还没有发布过闲置好物' : '暂时没有找到符合条件的闲置';
+        const emptyDesc = state.onlyMine
+          ? '拍几张实物照片，20 秒即可上架展示给朋友和邻居。'
+          : '试试切换「全部来源」或其他分类，或者发布你的第一件闲置吧。';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="3"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+            </div>
+            <h3>${emptyTitle}</h3>
+            <p>${emptyDesc}</p>
+            <button class="btn-primary" type="button" onclick="openPublishModal()">+ 立即发布一件</button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = list.map(item => {
+        const st = STATUS_MAP[item.status] || STATUS_MAP.available;
+        const cover = (item.photos && item.photos[0]) || '';
+        const photoCount = (item.photos && item.photos.length) || 0;
+        const wantsCount = getWantsForItem(item._id).length;
+        const mine = isMyItem(item);
+        const isEnt = item.ownerType === 'enterprise';
+        const qty = Number(item.quantity || 1);
+        const unit = (item.unit || '台').trim();
+        const priceNum = Number(item.price || 0);
+        const origNum = Number(item.origPrice || 0);
+
+        const priceHtml = priceNum > 0
+          ? `<span class="price-now"><span class="yen">¥</span>${priceNum}</span>${isEnt && unit ? `<span class="price-unit">/ ${escapeHtml(unit)}</span>` : ''}`
+          : `<span class="price-free">免费送</span>`;
+        const origHtml = origNum > priceNum ? `<span class="price-orig">¥${origNum}</span>` : '';
+        const avatarChar = (item.sellerName || '友').trim().charAt(0);
+
+        return `
+          <article class="item-card ${item.status === 'sold' ? 'is-sold' : ''}" onclick="openDetailModal('${escapeHtml(item._id)}')">
+            <div class="card-media">
+              <img src="${cover}" alt="${escapeHtml(item.title)}" loading="lazy" />
+              <div class="media-badges-top">
+                <span class="status-pill ${st.cls}">${st.label}</span>
+                ${photoCount > 1 ? `<span class="photo-count-badge">1/${photoCount}</span>` : ''}
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="card-tags">
+                ${isEnt
+                  ? `<span class="meta-tag tag-enterprise">企业/设备</span>`
+                  : `<span class="meta-tag tag-personal">个人闲置</span>`}
+                ${item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 委托收款·2日可退</span>` : ''}
+                ${isEnt && qty > 1 ? `<span class="meta-tag tag-qty">余 ${qty} ${escapeHtml(unit)}</span>` : ''}
+                <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
+                <span class="meta-tag">${escapeHtml(item.category || '其他')}</span>
+                ${mine ? '<span class="meta-tag mine">我发布的</span>' : ''}
+              </div>
+              <h3 class="card-title">${escapeHtml(item.title)}</h3>
+              ${item.desc ? `<p class="card-desc">${escapeHtml(item.desc)}</p>` : ''}
+              <div class="card-price-row">
+                ${priceHtml}
+                ${origHtml}
+              </div>
+              <div class="card-footer">
+                <div class="seller-mini">
+                  <span class="seller-avatar ${isEnt ? 'enterprise' : ''}">${escapeHtml(avatarChar)}</span>
+                  <span class="seller-name-text">${escapeHtml(item.sellerName || '热心群友')} · ${formatRelativeTime(item.createdAt)}</span>
+                </div>
+                <span class="want-heat ${wantsCount > 0 ? 'has-wants' : ''}">
+                  ♡ ${wantsCount > 0 ? wantsCount + '人想要' : '想要'}
+                </span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderCategories();
+      renderCountsAndControls();
+      if (state.activeView === 'idle') {
+        renderGallery();
+      }
+      if (state.detailItemId && document.getElementById('detailModal').classList.contains('open')) {
+        renderDetailModalContent();
+      }
+      if (document.getElementById('adminDeskModal').classList.contains('open')) {
+        renderAdminDeskContent();
+      }
+    }
+
+    /* =========================================================================
+       7. 筛选与视图交互
+       ========================================================================= */
+    function setOwnerTypeFilter(type) {
+      state.ownerTypeFilter = type;
+      state.onlyMine = false;
+      renderAll();
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      state.onlyMine = false;
+      renderAll();
+    }
+
+    function onSearchInput(val) {
+      state.search = val;
+      renderGallery();
+    }
+
+    function toggleOnlyAvailable() {
+      state.onlyAvailable = !state.onlyAvailable;
+      renderAll();
+    }
+
+    function toggleMyItemsView() {
+      state.onlyMine = !state.onlyMine;
+      renderAll();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      localStorage.setItem(LS_KEYS.VIEW_MODE, mode);
+      renderCountsAndControls();
+    }
+
+    /* =========================================================================
+       8. 商品详情弹窗（含企业数量、卖家管理、公开留言隐私打码）
+       ========================================================================= */
+    function openDetailModal(itemId) {
+      state.detailItemId = itemId;
+      state.detailPhotoIdx = 0;
+      renderDetailModalContent();
+      document.getElementById('detailModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function renderDetailModalContent() {
+      const item = state.items.find(i => i._id === state.detailItemId);
+      if (!item) {
+        closeModal('detailModal');
+        return;
+      }
+
+      const photos = (item.photos && item.photos.length) ? item.photos : [];
+      if (state.detailPhotoIdx >= photos.length) state.detailPhotoIdx = 0;
+      const curPhoto = photos[state.detailPhotoIdx] || '';
+      const st = STATUS_MAP[item.status] || STATUS_MAP.available;
+      const mine = isMyItem(item);
+      const isEnt = item.ownerType === 'enterprise';
+      const qty = Number(item.quantity || 1);
+      const unit = (item.unit || '台').trim();
+      const wants = getWantsForItem(item._id);
+      const priceNum = Number(item.price || 0);
+      const origNum = Number(item.origPrice || 0);
+      const buyerSaved = getSavedBuyerProfile();
+      const latestEscrow = getLatestEscrowForItem(item._id);
+      const effEscrowStatus = latestEscrow ? getEffectiveEscrowStatus(latestEscrow) : '';
+      const hasEscrow = Boolean(item.escrowEnabled && priceNum > 0);
+      const depositAmt = calcDepositAmount(item);
+      const maxEscrowLimit = getEscrowMaxLimit();
+      const isEscrowOverLimit = depositAmt > maxEscrowLimit;
+      const feePreview = calcEscrowFee(depositAmt);
+
+      let escrowCardHtml = '';
+      if (hasEscrow) {
+        let orderBoxHtml = '';
+        if (latestEscrow) {
+          const isBuyer = isMyEscrow(latestEscrow);
+          const oFee = latestEscrow.fee != null ? calcEscrowFee(latestEscrow.amount) : calcEscrowFee(latestEscrow.amount);
+          const feeAmt = latestEscrow.fee != null ? latestEscrow.fee : oFee.fee;
+          const netAmt = latestEscrow.sellerNet != null ? latestEscrow.sellerNet : oFee.sellerNet;
+          const statusLabels = {
+            pending_confirm: { text: '已提交押金 · 待管理员核账', color: 'var(--amber)' },
+            holding: { text: `48h 无理由退货保障中（${formatCountdown(latestEscrow.expireAt)}）`, color: 'var(--sage)' },
+            ready_to_settle: { text: '已满 48 小时 / 买家确认 · 待管理员结款给卖家', color: 'var(--accent)' },
+            return_requested: { text: '买家已发起 2 日无理由退货 · 待管理员核实退款', color: 'var(--danger)' },
+            settled: { text: '已完成结算 · 款项已结给卖家', color: 'var(--ink-secondary)' },
+            refunded: { text: '已完成退货 · 押金已退还买家', color: 'var(--ink-secondary)' }
+          };
+          const stInfo = statusLabels[effEscrowStatus] || { text: effEscrowStatus, color: 'var(--ink)' };
+          let progressHtml = '';
+          if (effEscrowStatus === 'holding' && latestEscrow.confirmedAt && latestEscrow.expireAt) {
+            const pct = Math.min(100, Math.max(4, Math.round(((Date.now() - latestEscrow.confirmedAt) / ESCROW_MS) * 100)));
+            progressHtml = `<div class="escrow-progress-track"><div class="escrow-progress-fill" style="width:${pct}%;"></div></div>`;
+          }
+          const buyerActionsHtml = (effEscrowStatus === 'holding' && (isBuyer || !state.cloudMode)) ? `
+            <div class="escrow-btn-row">
+              <button type="button" class="btn-mini-outline" style="color:var(--sage);border-color:rgba(75,107,87,0.4);" onclick="buyerConfirmEarly('${escapeHtml(latestEscrow._id)}')">满意 · 提前确认结款</button>
+              <button type="button" class="btn-mini-danger" onclick="buyerRequestReturn('${escapeHtml(latestEscrow._id)}')">发起 2 日无理由退货</button>
+            </div>
+          ` : '';
+
+          orderBoxHtml = `
+            <div class="escrow-order-box">
+              <div class="escrow-order-status">
+                <span style="color:${stInfo.color};">${stInfo.text}</span>
+                <span style="font-size:11.5px;color:var(--ink-muted);font-weight:400;">单号 ${escapeHtml(latestEscrow.orderNo)}</span>
+              </div>
+              <div style="font-size:12px;color:var(--ink-secondary);">
+                代收押金：<strong>¥${formatYuan(latestEscrow.amount)}</strong> · 托管结算费：¥${formatYuan(feeAmt)} · 实结卖家：<strong>¥${formatYuan(netAmt)}</strong>
+                <div>买家：${escapeHtml(latestEscrow.buyerName)}</div>
+                ${latestEscrow.returnReason ? `<div style="color:var(--danger);margin-top:3px;">退货说明：${escapeHtml(latestEscrow.returnReason)}</div>` : ''}
+              </div>
+              ${progressHtml}
+              ${buyerActionsHtml}
+            </div>
+          `;
+        }
+
+        escrowCardHtml = `
+          <div class="escrow-banner-card">
+            <div class="escrow-banner-head">
+              <span>🛡️ 已开启委托收款 · 支持 2 日无理由退货</span>
+              <span style="font-size:12px;background:#FFF;padding:2px 8px;border-radius:999px;border:1px solid rgba(75,107,87,0.25);">${getDepositLabel(item)}</span>
+            </div>
+            <p class="escrow-banner-desc">
+              为保证买卖双方利益，押金暂由平台管理员代收保管；成交核账后开启 <strong>48 小时保障期</strong>，2 日内不满意可无理由退货退押金，满 48 小时无异议款项自动进入结款给卖家。<br />
+              <span style="color:#2B593F;">托管结算费：<strong>¥${formatYuan(feePreview.fee)}</strong>（${feePreview.ruleLabel}），到期实结卖家 <strong>¥${formatYuan(feePreview.sellerNet)}</strong> · 限 ¥${formatYuan(maxEscrowLimit)} 以下交易。</span>
+              ${isEscrowOverLimit ? `<br /><strong style="color:var(--danger);">当前担保金额超过 ¥${formatYuan(maxEscrowLimit)} 上限，请直接联系卖家线下交易。</strong>` : ''}
+            </p>
+            ${orderBoxHtml}
+          </div>
+        `;
+      }
+
+      const galleryHtml = `
+        <div class="detail-gallery">
+          <img src="${curPhoto}" alt="${escapeHtml(item.title)}" onclick="openLightbox('${curPhoto.replace(/'/g, "\\'")}')" />
+          ${photos.length > 1 ? `
+            <button type="button" class="gallery-nav-btn prev" onclick="stepDetailPhoto(-1)" aria-label="上一张">‹</button>
+            <button type="button" class="gallery-nav-btn next" onclick="stepDetailPhoto(1)" aria-label="下一张">›</button>
+            <div class="gallery-dots">
+              ${photos.map((_, idx) => `<span class="gallery-dot ${idx === state.detailPhotoIdx ? 'active' : ''}" onclick="jumpDetailPhoto(${idx})"></span>`).join('')}
+            </div>
+          ` : ''}
+          <span class="zoom-hint">点击放大原图</span>
+        </div>
+      `;
+
+      const ownerPanelHtml = mine ? `
+        <div class="owner-panel">
+          <div class="owner-panel-head">
+            <span>我的商品管理</span>
+            <span style="font-size:11.5px;color:var(--ink-muted);font-weight:400;">一键切换状态实时生效</span>
+          </div>
+          <div class="owner-status-seg">
+            <button type="button" class="seg-btn ${item.status === 'available' ? 'active-available' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'available')">在售</button>
+            <button type="button" class="seg-btn ${item.status === 'reserved' ? 'active-reserved' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'reserved')">已预订</button>
+            <button type="button" class="seg-btn ${item.status === 'sold' ? 'active-sold' : ''}" onclick="updateItemStatus('${escapeHtml(item._id)}', 'sold')">已出</button>
+          </div>
+          <div class="owner-ops">
+            <button type="button" class="btn-mini-outline" onclick="openEditItem('${escapeHtml(item._id)}')">编辑信息</button>
+            <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">下架删除</button>
+          </div>
+        </div>
+      ` : '';
+
+      const wantsHtml = wants.length === 0
+        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">还没有人留言，喜欢的话可以直接联系卖家，或点下方「我想要」留联系方式~</p>`
+        : `<div class="want-list">
+            ${wants.map(w => {
+              const canSeeContact = mine || isMyWant(w);
+              const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅卖家可见）`;
+              return `
+                <div class="want-item">
+                  <div class="want-item-head">
+                    <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心买家')}</span>
+                    <span class="want-time">${formatRelativeTime(w.createdAt)}</span>
+                  </div>
+                  ${w.note ? `<p class="want-note">${escapeHtml(w.note)}</p>` : ''}
+                  <div class="want-contact-row ${canSeeContact ? 'visible-to-seller' : ''}">
+                    <span>联系方式：${contactDisplay}</span>
+                    ${canSeeContact ? `<button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制买家联系方式')">复制</button>` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>`;
+
+      document.getElementById('detailModalBody').innerHTML = `
+        ${galleryHtml}
+        <div class="detail-content">
+          <div class="detail-price-line">
+            <div class="card-price-row" style="margin:0;">
+              ${priceNum > 0
+                ? `<span class="price-now" style="font-size:24px;"><span class="yen">¥</span>${priceNum}</span>${isEnt && unit ? `<span class="price-unit" style="font-size:13.5px;">/ ${escapeHtml(unit)}</span>` : ''}`
+                : `<span class="price-free" style="font-size:20px;">免费送</span>`}
+              ${origNum > priceNum ? `<span class="price-orig" style="font-size:13.5px;">原价 ¥${origNum}</span>` : ''}
+            </div>
+            <span class="status-pill ${st.cls}" style="border:1px solid var(--border);">${st.label}</span>
+          </div>
+
+          <h3 class="detail-title">${escapeHtml(item.title)}</h3>
+
+          <div class="card-tags">
+            ${isEnt
+              ? `<span class="meta-tag tag-enterprise">企业/设备</span>`
+              : `<span class="meta-tag tag-personal">个人闲置</span>`}
+            ${isEnt ? `<span class="meta-tag tag-qty">剩余 ${qty} ${escapeHtml(unit)}</span>` : ''}
+            <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
+            <span class="meta-tag">${escapeHtml(item.category || '其他')}</span>
+            <span class="meta-tag">发布于 ${formatRelativeTime(item.createdAt)}</span>
+          </div>
+
+          <p class="detail-desc">${escapeHtml(item.desc || '卖家暂未填写更多描述，可直接联系咨询细节。')}</p>
+
+          ${escrowCardHtml}
+
+          <div class="detail-seller-bar">
+            <div class="detail-seller-info">
+              <div class="detail-seller-avatar" style="${isEnt ? 'background:var(--slate);' : ''}">${escapeHtml((item.sellerName || '友').charAt(0))}</div>
+              <div>
+                <div style="font-weight:600;font-size:14px;">${escapeHtml(item.sellerName || '热心群友')}</div>
+                <div style="font-size:12px;color:var(--ink-muted);">微信：${escapeHtml(item.sellerWechat || '见联系弹窗')}</div>
+              </div>
+            </div>
+            <button type="button" class="btn-ghost" onclick="openContactModal('${escapeHtml(item._id)}')">查看微信/码</button>
+          </div>
+
+          ${ownerPanelHtml}
+
+          <div id="wantFormBox" class="want-form-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <strong style="font-size:14px;color:var(--accent);">我想要 · 留联系方式锁单</strong>
+              <button type="button" style="font-size:12px;color:var(--ink-muted);" onclick="toggleWantForm(false)">收起</button>
+            </div>
+            <form onsubmit="submitWantForm(event, '${escapeHtml(item._id)}')" style="display:flex;flex-direction:column;gap:10px;">
+              <div class="field-row-2">
+                <input id="wBuyerName" class="field-input" type="text" maxlength="16" required placeholder="你的称呼（如：小李）" value="${escapeHtml(buyerSaved.name || '')}" />
+                <input id="wBuyerContact" class="field-input" type="text" maxlength="36" required placeholder="微信号或手机号" value="${escapeHtml(buyerSaved.contact || '')}" />
+              </div>
+              <input id="wBuyerNote" class="field-input" type="text" maxlength="120" placeholder="一句话留言（如：想要，周末方便自提~）" />
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <span style="font-size:11.5px;color:var(--ink-secondary);">留言公开展示热度，联系方式仅卖家可见</span>
+                <button id="wantSubmitBtn" type="submit" class="btn-accent" style="padding:8px 18px;font-size:13px;">提交意向</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="wants-section">
+            <h4 class="wants-title">
+              <span>想要留言 (${wants.length})</span>
+              <span>联系方式已做隐私保护</span>
+            </h4>
+            ${wantsHtml}
+          </div>
+        </div>
+      `;
+
+      const isSold = item.status === 'sold';
+      const escrowActive = latestEscrow && !['settled', 'refunded'].includes(effEscrowStatus);
+      document.getElementById('detailModalFooter').innerHTML = `
+        <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="openContactModal('${escapeHtml(item._id)}')">
+          联系卖家
+        </button>
+        ${hasEscrow && !isSold && !escrowActive && !isEscrowOverLimit ? `
+          <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="toggleWantForm(true)">
+            我想要
+          </button>
+          <button type="button" class="btn-accent" style="flex:1.25;padding:11px 10px;font-size:13.5px;background:var(--sage);" onclick="openEscrowPayModal('${escapeHtml(item._id)}')">
+            🛡️ 付押金 ¥${formatYuan(depositAmt)}
+          </button>
+        ` : `
+          <button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;${isSold ? 'opacity:0.55;' : ''}" onclick="${isSold ? "showToast('这件好物已经出掉啦')" : 'toggleWantForm(true)'}">
+            ${isSold ? '已出 · 逛逛其他' : '我想要 · 留联系方式'}
+          </button>
+        `}
+      `;
+    }
+
+    function stepDetailPhoto(delta) {
+      const item = state.items.find(i => i._id === state.detailItemId);
+      if (!item || !item.photos || item.photos.length <= 1) return;
+      state.detailPhotoIdx = (state.detailPhotoIdx + delta + item.photos.length) % item.photos.length;
+      renderDetailModalContent();
+    }
+
+    function jumpDetailPhoto(idx) {
+      state.detailPhotoIdx = idx;
+      renderDetailModalContent();
+    }
+
+    function toggleWantForm(open) {
+      const box = document.getElementById('wantFormBox');
+      if (!box) return;
+      box.classList.toggle('open', open);
+      if (open) {
+        box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const input = document.getElementById('wBuyerName');
+        if (input && !input.value) input.focus();
+      }
+    }
+
+    /* =========================================================================
+       9. 联系卖家弹窗 & 提交「我想要」
+       ========================================================================= */
+    function openContactModal(itemId) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item) return;
+      const wx = item.sellerWechat || '未填写';
+      document.getElementById('contactModalBody').innerHTML = `
+        <div style="font-size:14px;color:var(--ink-secondary);">卖家：<strong>${escapeHtml(item.sellerName || '热心群友')}</strong></div>
+        <div class="contact-wx-box">
+          <div>
+            <div style="font-size:11.5px;color:var(--ink-muted);margin-bottom:2px;">微信号 / 联系方式</div>
+            <div class="contact-wx-id">${escapeHtml(wx)}</div>
+          </div>
+          <button type="button" class="btn-primary" onclick="copyText('${escapeHtml(wx)}', '微信号已复制，去微信粘贴添加好友吧')">一键复制</button>
+        </div>
+        ${item.sellerQr ? `
+          <div class="contact-qr-wrap">
+            <img src="${item.sellerQr}" alt="卖家微信二维码" />
+            <p class="contact-qr-tip">微信内可直接长按二维码识别添加</p>
+          </div>
+        ` : `
+          <p style="margin:6px 0 0;font-size:12.5px;color:var(--ink-muted);">卖家暂未上传二维码，点击上方「一键复制」微信号直接加好友即可。</p>
+        `}
+      `;
+      document.getElementById('contactModal').classList.add('open');
+    }
+
+    function getSavedBuyerProfile() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.BUYER_PROFILE) || '{}'); }
+      catch { return {}; }
+    }
+
+    async function submitWantForm(e, itemId) {
+      e.preventDefault();
+      const buyerName = document.getElementById('wBuyerName').value.trim();
+      const buyerContact = document.getElementById('wBuyerContact').value.trim();
+      const note = document.getElementById('wBuyerNote').value.trim() || '很喜欢这件闲置，想咨询一下~';
+      if (!buyerName || !buyerContact) {
+        showToast('请填写称呼和联系方式');
+        return;
+      }
+
+      localStorage.setItem(LS_KEYS.BUYER_PROFILE, JSON.stringify({ name: buyerName, contact: buyerContact }));
+
+      const btn = document.getElementById('wantSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      const wantId = 'want_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const record = { _id: wantId, itemId, buyerName, buyerContact, note, createdAt: Date.now() };
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          const { _id, ...payload } = record;
+          await cbDb.collection(CLOUDBASE_CONFIG.wantsCollection).doc(_id).set(payload);
+        }
+        state.wants.unshift(record);
+        saveMyWantId(wantId);
+        if (!state.cloudMode) persistDemoData();
+        renderAll();
+        toggleWantForm(false);
+        showToast('已提交想要意向，卖家能看到你的联系方式啦');
+      } catch (err) {
+        console.error(err);
+        showToast('提交失败，请稍后重试');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '提交意向';
+      }
+    }
+
+    /* =========================================================================
+       10. 发布与编辑弹窗（支持个人闲置 / 企业设备与数量）
+       ========================================================================= */
+    function getSavedSellerProfile() {
+      try { return JSON.parse(localStorage.getItem(LS_KEYS.SELLER_PROFILE) || '{}'); }
+      catch { return {}; }
+    }
+
+    function openPublishModal() {
+      state.editingItemId = null;
+      state.formPhotos = [];
+      state.formOwnerType = 'personal';
+      state.formCategory = '出行代步';
+      state.formCondition = '95新';
+      state.formEscrowEnabled = false;
+      state.formDepositMode = 'full';
+
+      const saved = getSavedSellerProfile();
+      state.formSellerQr = saved.qr || '';
+
+      document.getElementById('publishModalTitle').textContent = '托付一件好物';
+      document.getElementById('publishSubmitBtn').textContent = '立即发布到好物托付';
+      document.getElementById('fTitle').value = '';
+      document.getElementById('fPrice').value = '';
+      document.getElementById('fOrigPrice').value = '';
+      document.getElementById('fDepositCustom').value = '';
+      document.getElementById('fQuantity').value = '1';
+      document.getElementById('fUnit').value = '台';
+      document.getElementById('fDesc').value = '';
+      document.getElementById('fSellerName').value = saved.name || '';
+      document.getElementById('fSellerWechat').value = saved.wechat || '';
+
+      renderPublishFormWidgets();
+      document.getElementById('publishModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function openEditItem(itemId) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item) return;
+      closeModal('detailModal');
+
+      state.editingItemId = item._id;
+      state.formPhotos = [...(item.photos || [])];
+      state.formOwnerType = item.ownerType || 'personal';
+      state.formCategory = item.category || '其他';
+      state.formCondition = item.condition || '95新';
+      state.formSellerQr = item.sellerQr || '';
+      state.formEscrowEnabled = Boolean(item.escrowEnabled);
+      state.formDepositMode = item.depositMode || 'full';
+
+      document.getElementById('publishModalTitle').textContent = '编辑闲置信息';
+      document.getElementById('publishSubmitBtn').textContent = '保存修改';
+      document.getElementById('fTitle').value = item.title || '';
+      document.getElementById('fPrice').value = item.price ?? '';
+      document.getElementById('fOrigPrice').value = item.origPrice || '';
+      document.getElementById('fDepositCustom').value = item.depositCustom || '';
+      document.getElementById('fQuantity').value = item.quantity || 1;
+      document.getElementById('fUnit').value = item.unit || '台';
+      document.getElementById('fDesc').value = item.desc || '';
+      document.getElementById('fSellerName').value = item.sellerName || '';
+      document.getElementById('fSellerWechat').value = item.sellerWechat || '';
+
+      renderPublishFormWidgets();
+      document.getElementById('publishModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function setFormOwnerType(type) {
+      state.formOwnerType = type;
+      if (type === 'enterprise' && state.formCategory === '出行代步') {
+        state.formCategory = '企业设备';
+      }
+      renderPublishFormWidgets();
+    }
+
+    function renderPublishFormWidgets() {
+      // Role Switch UI
+      const isEnt = state.formOwnerType === 'enterprise';
+      document.getElementById('roleOptPersonal').className = 'role-card-opt' + (!isEnt ? ' selected-personal' : '');
+      document.getElementById('roleOptEnterprise').className = 'role-card-opt' + (isEnt ? ' selected-enterprise' : '');
+      document.getElementById('enterpriseQtyBox').classList.toggle('show', isEnt);
+      document.getElementById('priceLabelText').textContent = isEnt ? '单价 (元)' : '出手价 (元)';
+
+      // Photo Slots
+      const grid = document.getElementById('photoUploaderGrid');
+      const slotsHtml = state.formPhotos.map((src, idx) => `
+        <div class="photo-slot">
+          <img src="${src}" alt="商品图 ${idx + 1}" />
+          ${idx === 0 ? '<span class="photo-cover-tag">封面</span>' : ''}
+          <button type="button" class="photo-remove-btn" onclick="removeFormPhoto(${idx})" aria-label="删除照片">×</button>
+        </div>
+      `).join('');
+      const addHtml = state.formPhotos.length < 3 ? `
+        <div class="photo-add-box" onclick="document.getElementById('photoFileInput').click()">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+            <circle cx="12" cy="13" r="4"></circle>
+          </svg>
+          <span>添加照片 (${state.formPhotos.length}/3)</span>
+        </div>
+      ` : '';
+      grid.innerHTML = slotsHtml + addHtml;
+
+      document.getElementById('catPillsForm').innerHTML = ITEM_CATEGORIES.map(c => `
+        <button type="button" class="pill-opt ${state.formCategory === c ? 'selected' : ''}" onclick="setFormCategory('${c}')">${c}</button>
+      `).join('');
+
+      document.getElementById('condPillsForm').innerHTML = CONDITIONS.map(c => `
+        <button type="button" class="pill-opt ${state.formCondition === c ? 'selected' : ''}" onclick="setFormCondition('${c}')">${c}</button>
+      `).join('');
+
+      // Escrow Optional Toggle UI
+      const sw = document.getElementById('formEscrowSwitch');
+      if (sw) {
+        sw.classList.toggle('on', state.formEscrowEnabled);
+        sw.setAttribute('aria-checked', String(state.formEscrowEnabled));
+      }
+      const depCfg = document.getElementById('escrowDepositConfig');
+      if (depCfg) depCfg.classList.toggle('show', state.formEscrowEnabled);
+      const depPills = document.getElementById('depositModePills');
+      if (depPills) {
+        depPills.innerHTML = DEPOSIT_MODES.map(m => `
+          <button type="button" class="pill-opt ${state.formDepositMode === m.key ? 'selected' : ''}" onclick="setFormDepositMode('${m.key}')">${m.label}</button>
+        `).join('');
+      }
+      const customWrap = document.getElementById('customDepositWrap');
+      if (customWrap) customWrap.style.display = (state.formEscrowEnabled && state.formDepositMode === 'custom') ? 'block' : 'none';
+      const limitHint = document.getElementById('escrowLimitHintText');
+      if (limitHint) limitHint.textContent = '¥' + formatYuan(getEscrowMaxLimit());
+      updateFormEscrowPreview();
+
+      const qrThumb = document.getElementById('qrPreviewThumb');
+      const qrBtnText = document.getElementById('qrUploadBtnText');
+      const qrClearBtn = document.getElementById('qrClearBtn');
+      if (state.formSellerQr) {
+        qrThumb.src = state.formSellerQr;
+        qrThumb.style.display = 'block';
+        qrBtnText.textContent = '更换二维码';
+        qrClearBtn.style.display = 'inline-flex';
+      } else {
+        qrThumb.style.display = 'none';
+        qrBtnText.textContent = '上传微信二维码';
+        qrClearBtn.style.display = 'none';
+      }
+    }
+
+    function setFormCategory(c) { state.formCategory = c; renderPublishFormWidgets(); }
+    function setFormCondition(c) { state.formCondition = c; renderPublishFormWidgets(); }
+    function toggleFormEscrow() { state.formEscrowEnabled = !state.formEscrowEnabled; renderPublishFormWidgets(); }
+    function setFormDepositMode(m) { state.formDepositMode = m; renderPublishFormWidgets(); }
+
+    function updateFormEscrowPreview() {
+      const box = document.getElementById('formEscrowFeePreview');
+      if (!box) return;
+      if (!state.formEscrowEnabled) {
+        box.style.display = 'none';
+        return;
+      }
+      box.style.display = 'block';
+      const price = Math.max(0, Number(document.getElementById('fPrice')?.value || 0));
+      const customVal = Math.max(0, Number(document.getElementById('fDepositCustom')?.value || 0));
+      const maxLim = getEscrowMaxLimit();
+      if (price <= 0) {
+        box.innerHTML = '请先填写上方出售价格（免费送商品无需开启委托收款）。';
+        return;
+      }
+      const dep = state.formDepositMode === 'ratio30'
+        ? Math.max(1, Math.round(price * 0.3))
+        : (state.formDepositMode === 'custom' ? (customVal || price) : price);
+      if (dep > maxLim) {
+        box.innerHTML = `<span style="color:var(--danger);font-weight:600;">⚠️ 当前担保金额 ¥${formatYuan(dep)} 超过上限 ¥${formatYuan(maxLim)}，请调低押金或关闭委托收款改由双方直接交易。</span>`;
+        return;
+      }
+      const info = calcEscrowFee(dep);
+      box.innerHTML = `预估代收押金 <strong>¥${formatYuan(dep)}</strong> ｜ 托管结算费 <strong>¥${formatYuan(info.fee)}</strong>（${info.ruleLabel}）｜ 满 48h 实结卖家 <strong>¥${formatYuan(info.sellerNet)}</strong>`;
+    }
+    function removeFormPhoto(idx) { state.formPhotos.splice(idx, 1); renderPublishFormWidgets(); }
+
+    async function handlePhotoFiles(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      const toProcess = files.slice(0, 3 - state.formPhotos.length);
+      showToast('正在压缩照片...');
+      for (const file of toProcess) {
+        try {
+          const dataUrl = await compressImageFile(file, 960, 0.72);
+          state.formPhotos.push(dataUrl);
+        } catch (err) {
+          console.error(err);
+          showToast('有一张照片处理失败，请重试');
+        }
+      }
+      renderPublishFormWidgets();
+      showToast(`已添加 ${toProcess.length} 张照片`);
+    }
+
+    async function handleQrFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.formSellerQr = await compressImageFile(file, 480, 0.78);
+        renderPublishFormWidgets();
+        showToast('微信二维码已就绪');
+      } catch {
+        showToast('二维码读取失败，请重试');
+      }
+    }
+
+    function clearSellerQr() { state.formSellerQr = ''; renderPublishFormWidgets(); }
+
+    async function submitPublishForm(e) {
+      e.preventDefault();
+      if (state.formPhotos.length === 0) return showToast('请至少上传 1 张实物照片');
+      const title = document.getElementById('fTitle').value.trim();
+      const priceRaw = document.getElementById('fPrice').value.trim();
+      const origRaw = document.getElementById('fOrigPrice').value.trim();
+      const desc = document.getElementById('fDesc').value.trim();
+      const sellerName = document.getElementById('fSellerName').value.trim();
+      const sellerWechat = document.getElementById('fSellerWechat').value.trim();
+      const isEnt = state.formOwnerType === 'enterprise';
+      const quantity = isEnt ? Math.max(1, parseInt(document.getElementById('fQuantity').value || '1', 10)) : 1;
+      const unit = isEnt ? (document.getElementById('fUnit').value.trim() || '台') : '件';
+
+      if (!title) return showToast('请填写物品名称');
+      if (!sellerName || !sellerWechat) return showToast('请填写你的称呼和微信号');
+
+      const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
+      const origPrice = origRaw === '' ? 0 : Math.max(0, Number(origRaw));
+      const escrowEnabled = state.formEscrowEnabled && price > 0;
+      const depositCustom = state.formDepositMode === 'custom'
+        ? Math.max(1, Number(document.getElementById('fDepositCustom').value || price))
+        : 0;
+      if (escrowEnabled) {
+        const depAmt = state.formDepositMode === 'ratio30'
+          ? Math.max(1, Math.round(price * 0.3))
+          : (state.formDepositMode === 'custom' ? depositCustom : price);
+        const maxLim = getEscrowMaxLimit();
+        if (depAmt > maxLim) {
+          return showToast(`委托收款限 ¥${formatYuan(maxLim)} 以下交易，请调整押金或改由双方直接交易`);
+        }
+      }
+
+      localStorage.setItem(LS_KEYS.SELLER_PROFILE, JSON.stringify({
+        name: sellerName,
+        wechat: sellerWechat,
+        qr: state.formSellerQr
+      }));
+
+      const btn = document.getElementById('publishSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '发布中...';
+
+      const now = Date.now();
+      const isEdit = Boolean(state.editingItemId);
+      const existing = isEdit ? state.items.find(i => i._id === state.editingItemId) : null;
+      const itemId = isEdit ? state.editingItemId : ('item_' + now + '_' + Math.random().toString(36).slice(2, 7));
+
+      const record = {
+        _id: itemId,
+        ownerType: state.formOwnerType,
+        quantity,
+        unit,
+        title,
+        price,
+        origPrice,
+        category: state.formCategory,
+        condition: state.formCondition,
+        status: existing ? existing.status : 'available',
+        desc,
+        photos: [...state.formPhotos],
+        sellerName,
+        sellerWechat,
+        sellerQr: state.formSellerQr,
+        escrowEnabled,
+        depositMode: state.formDepositMode,
+        depositCustom,
+        createdAt: existing ? existing.createdAt : now,
+        updatedAt: now
+      };
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          const { _id, ...payload } = record;
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).set(payload);
+        }
+        if (isEdit) {
+          const idx = state.items.findIndex(i => i._id === itemId);
+          if (idx >= 0) state.items[idx] = { ...state.items[idx], ...record };
+        } else {
+          state.items.unshift(record);
+          saveMyItemId(itemId);
+        }
+        if (!state.cloudMode) persistDemoData();
+
+        closeModal('publishModal');
+        renderAll();
+        showToast(isEdit ? '修改已保存' : '发布成功！已上架到好物托付专区');
+      } catch (err) {
+        console.error(err);
+        showToast('发布失败，请检查网络或 CloudBase 集合权限');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = isEdit ? '保存修改' : '立即发布到好物托付';
+      }
+    }
+
+    /* =========================================================================
+       11. 卖家管理操作与 CSV 导出
+       ========================================================================= */
+    async function updateItemStatus(itemId, newStatus) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item || item.status === newStatus) return;
+
+      const prevStatus = item.status;
+      item.status = newStatus;
+      item.updatedAt = Date.now();
+      renderAll();
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).update({
+            status: newStatus,
+            updatedAt: item.updatedAt
+          });
+        } else {
+          persistDemoData();
+        }
+        showToast('已更新状态为「' + STATUS_MAP[newStatus].label + '」');
+      } catch (err) {
+        item.status = prevStatus;
+        renderAll();
+        console.error(err);
+        showToast('状态更新失败，请稍后重试');
+      }
+    }
+
+    async function deleteItem(itemId) {
+      if (!confirm('确定要下架并删除这件商品吗？删除后无法恢复。')) return;
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).remove();
+        }
+        state.items = state.items.filter(i => i._id !== itemId);
+        removeMyItemId(itemId);
+        if (!state.cloudMode) persistDemoData();
+        closeModal('detailModal');
+        renderAll();
+        showToast('已下架删除');
+      } catch (err) {
+        console.error(err);
+        showToast('删除失败，请稍后重试');
+      }
+    }
+
+    function exportMyItemsCSV() {
+      const myItems = state.items.filter(isMyItem);
+      if (!myItems.length) return showToast('你还没有发布过闲置');
+      const rows = [
+        ['发布身份', '商品名称', '分类', '成色', '剩余数量', '单价(元)', '原价(元)', '状态', '想要人数', '意向买家联系方式', '发布时间']
+      ];
+      for (const item of myItems) {
+        const wants = getWantsForItem(item._id);
+        const contacts = wants.map(w => `${w.buyerName}(${w.buyerContact}):${w.note}`).join(' | ');
+        rows.push([
+          item.ownerType === 'enterprise' ? '企业/设备' : '个人闲置',
+          item.title,
+          item.category,
+          item.condition,
+          `${item.quantity || 1}${item.unit || '件'}`,
+          item.price,
+          item.origPrice || '',
+          (STATUS_MAP[item.status] || STATUS_MAP.available).label,
+          wants.length,
+          contacts,
+          new Date(item.createdAt || Date.now()).toLocaleString('zh-CN')
+        ]);
+      }
+      const csvBody = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `安诺兑_我的托付_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出 CSV 清单（Excel 可直接打开）');
+    }
+
+    /* =========================================================================
+       11.5 委托收款（买家付押金 + 2日无理由退货 + 管理员 48h 担保结算台）
+       ========================================================================= */
+    function openEscrowPayModal(itemId) {
+      const item = state.items.find(i => i._id === itemId);
+      if (!item) return;
+      state.escrowPayItemId = itemId;
+      state.escrowProofPhoto = '';
+      const amt = calcDepositAmount(item);
+      const maxLim = getEscrowMaxLimit();
+      if (amt > maxLim) {
+        return showToast(`当前担保金额 ¥${formatYuan(amt)} 超过 ¥${formatYuan(maxLim)} 上限，请联系卖家直接交易`);
+      }
+      const feeInfo = calcEscrowFee(amt);
+      const adminCfg = getAdminConfig();
+      const buyerSaved = getSavedBuyerProfile();
+
+      document.getElementById('escrowPayModalBody').innerHTML = `
+        <div class="deposit-amount-hero">
+          <div style="font-size:12.5px;color:#2B593F;font-weight:600;">${escapeHtml(item.title)}</div>
+          <div class="big-num">¥${formatYuan(amt)}</div>
+          <div style="font-size:12px;color:var(--ink-secondary);">${getDepositLabel(item)} · 管理员代收保管 · 48h 无理由退货</div>
+          <div style="font-size:11.5px;color:#466352;margin-top:5px;">
+            含托管结算费 ¥${formatYuan(feeInfo.fee)}（${feeInfo.ruleLabel}），满 48h 后实结卖家 ¥${formatYuan(feeInfo.sellerNet)}
+          </div>
+        </div>
+
+        <div class="admin-qr-box" style="text-align:center;">
+          <div style="font-size:13px;font-weight:700;color:var(--ink);">第 1 步：向平台管理员支付押金</div>
+          <div style="font-size:12.5px;color:var(--ink-secondary);">
+            管理员：<strong>${escapeHtml(adminCfg.name)}</strong> · 微信：<strong>${escapeHtml(adminCfg.wechat)}</strong>
+            <button type="button" class="btn-copy-inline" style="margin-left:6px;" onclick="copyText('${escapeHtml(adminCfg.wechat)}', '已复制管理员微信号')">复制微信</button>
+          </div>
+          ${adminCfg.qr ? `
+            <div style="max-width:190px;margin:6px auto 0;">
+              <img src="${adminCfg.qr}" alt="管理员收款码" style="width:100%;border-radius:8px;border:1px solid var(--border);" />
+              <div style="font-size:11.5px;color:var(--sage);margin-top:5px;">微信内长按识别收款码转账 ¥${amt}</div>
+            </div>
+          ` : `
+            <div style="font-size:12px;color:var(--ink-muted);background:#FFF;padding:9px 11px;border-radius:8px;border:1px dashed var(--border-strong);">
+              提示：请复制上方管理员微信号加好友转账 ¥${amt}（管理员可在「🛡️ 结算台」上传微信收款码，上传后此处自动展示长按扫码）。
+            </div>
+          `}
+        </div>
+
+        <form onsubmit="submitEscrowOrder(event)" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="font-size:13px;font-weight:700;color:var(--ink);">第 2 步：登记付款信息，开启 48h 保障</div>
+          <div class="field-row-2">
+            <input id="eBuyerName" class="field-input" type="text" maxlength="16" required placeholder="你的称呼" value="${escapeHtml(buyerSaved.name || '')}" />
+            <input id="eBuyerContact" class="field-input" type="text" maxlength="36" required placeholder="你的微信号/手机号" value="${escapeHtml(buyerSaved.contact || '')}" />
+          </div>
+          <input id="ePayNote" class="field-input" type="text" maxlength="120" required placeholder="转账备注（如：已微信转管理员，备注单号/昵称）" />
+          <div class="qr-upload-row">
+            <img id="eProofThumb" class="qr-thumb" alt="付款截图" style="display:none;" />
+            <button type="button" class="btn-ghost" onclick="document.getElementById('eProofInput').click()">上传转账截图（选填）</button>
+            <input id="eProofInput" type="file" accept="image/*" style="display:none;" onchange="handleEscrowProofFile(event)" />
+          </div>
+          <button id="escrowSubmitBtn" type="submit" class="btn-accent" style="width:100%;background:var(--sage);padding:12px;">
+            我已付押金 ¥${amt}，提交担保单
+          </button>
+        </form>
+      `;
+      document.getElementById('escrowPayModal').classList.add('open');
+    }
+
+    async function handleEscrowProofFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.escrowProofPhoto = await compressImageFile(file, 720, 0.72);
+        const img = document.getElementById('eProofThumb');
+        if (img) { img.src = state.escrowProofPhoto; img.style.display = 'block'; }
+        showToast('转账截图已添加');
+      } catch {
+        showToast('截图读取失败');
+      }
+    }
+
+    async function submitEscrowOrder(e) {
+      e.preventDefault();
+      const item = state.items.find(i => i._id === state.escrowPayItemId);
+      if (!item) return;
+      const buyerName = document.getElementById('eBuyerName').value.trim();
+      const buyerContact = document.getElementById('eBuyerContact').value.trim();
+      const payNote = document.getElementById('ePayNote').value.trim();
+      if (!buyerName || !buyerContact) return showToast('请填写称呼和联系方式');
+
+      localStorage.setItem(LS_KEYS.BUYER_PROFILE, JSON.stringify({ name: buyerName, contact: buyerContact }));
+
+      const btn = document.getElementById('escrowSubmitBtn');
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      const now = Date.now();
+      const d = new Date(now);
+      const orderNo = `SC${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}-${String(Math.floor(10 + Math.random() * 89))}`;
+      const orderId = 'escrow_' + now + '_' + Math.random().toString(36).slice(2, 6);
+      const amt = calcDepositAmount(item);
+      const feeInfo = calcEscrowFee(amt);
+      const record = {
+        _id: orderId,
+        orderNo,
+        itemId: item._id,
+        itemTitle: item.title,
+        amount: amt,
+        fee: feeInfo.fee,
+        sellerNet: feeInfo.sellerNet,
+        feeRuleLabel: feeInfo.ruleLabel,
+        sellerName: item.sellerName,
+        sellerWechat: item.sellerWechat,
+        buyerName,
+        buyerContact,
+        payNote,
+        proofPhoto: state.escrowProofPhoto,
+        status: 'pending_confirm',
+        createdAt: now,
+        confirmedAt: null,
+        expireAt: null,
+        settledAt: null,
+        returnReason: ''
+      };
+
+      try {
+        if (state.cloudMode) {
+          await ensureCloudBase();
+          const { _id, ...payload } = record;
+          await cbDb.collection(CLOUDBASE_CONFIG.escrowCollection).doc(_id).set(payload);
+        }
+        state.escrows.unshift(record);
+        saveMyEscrowId(orderId);
+        if (!state.cloudMode) persistDemoData();
+        closeModal('escrowPayModal');
+        renderAll();
+        showToast('担保单已提交！等待管理员核账后开启 48 小时保障');
+      } catch (err) {
+        console.error(err);
+        showToast('提交失败，请稍后重试');
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function saveEscrowUpdate(order) {
+      if (state.cloudMode) {
+        await ensureCloudBase();
+        const { _id, _openid, ...payload } = order;
+        await cbDb.collection(CLOUDBASE_CONFIG.escrowCollection).doc(_id).set(payload);
+      } else {
+        persistDemoData();
+      }
+    }
+
+    async function buyerConfirmEarly(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      if (!confirm('确认已收到好物且满意？确认后将通知管理员直接结款给卖家。')) return;
+      order.status = 'ready_to_settle';
+      await saveEscrowUpdate(order);
+      renderAll();
+      showToast('已确认满意，管理员将尽快结款给卖家');
+    }
+
+    async function buyerRequestReturn(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      const reason = prompt('发起 2 日无理由退货：请简述退货原因或交接方式（选填）', '验货后不合适，申请 2 日内无理由退货');
+      if (reason === null) return;
+      order.status = 'return_requested';
+      order.returnReason = reason.trim() || '买家申请 2 日无理由退货';
+      await saveEscrowUpdate(order);
+      renderAll();
+      showToast('已发起退货申请，等待管理员核实退回押金');
+    }
+
+    /* ----- Admin Settlement Desk ----- */
+    function openAdminDeskModal() {
+      renderAdminDeskContent();
+      document.getElementById('adminDeskModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function unlockAdminDesk(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPassInput').value.trim();
+      const cfg = getAdminConfig();
+      if (input === cfg.passcode) {
+        state.adminUnlocked = true;
+        sessionStorage.setItem('shichengpu_admin_ok', '1');
+        renderAdminDeskContent();
+        showToast('已进入管理员担保结算台');
+      } else {
+        showToast('管理员口令不正确');
+      }
+    }
+
+    function setAdminTab(tab) {
+      state.adminTab = tab;
+      renderAdminDeskContent();
+    }
+
+    async function handleAdminQrFile(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 480, 0.78);
+        const cfg = getAdminConfig();
+        cfg.qr = dataUrl;
+        localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
+        renderAdminDeskContent();
+        showToast('管理员微信收款码已更新');
+      } catch {
+        showToast('收款码读取失败');
+      }
+    }
+
+    function saveAdminProfile() {
+      const cfg = getAdminConfig();
+      cfg.name = document.getElementById('admNameInput').value.trim() || ADMIN_DEFAULTS.name;
+      cfg.wechat = document.getElementById('admWxInput').value.trim() || ADMIN_DEFAULTS.wechat;
+      const maxLim = Number(document.getElementById('admMaxEscrowInput').value);
+      cfg.maxEscrowAmount = Number.isFinite(maxLim) && maxLim >= 50 ? Math.round(maxLim) : ADMIN_DEFAULTS.maxEscrowAmount;
+      localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
+      renderAll();
+      showToast(`配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）`);
+    }
+
+    async function adminConfirmDeposit(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      const now = Date.now();
+      order.status = 'holding';
+      order.confirmedAt = now;
+      order.expireAt = now + ESCROW_MS;
+      await saveEscrowUpdate(order);
+      // Auto mark item as reserved
+      const item = state.items.find(i => i._id === order.itemId);
+      if (item && item.status === 'available') {
+        await updateItemStatus(item._id, 'reserved');
+      }
+      renderAll();
+      showToast('已确认收到押金，48 小时保障倒计时已开启');
+    }
+
+    async function adminSimulate48h(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      order.expireAt = Date.now() - 1000;
+      await saveEscrowUpdate(order);
+      renderAll();
+      showToast('已模拟满 48 小时，订单已自动进入「待结款给卖家」');
+    }
+
+    async function adminSettleToSeller(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      const feeInfo = calcEscrowFee(order.amount);
+      const fee = order.fee != null ? order.fee : feeInfo.fee;
+      const net = order.sellerNet != null ? order.sellerNet : feeInfo.sellerNet;
+      if (!confirm(`确认已将实结金额 ¥${formatYuan(net)} 微信转给卖家「${order.sellerName}」？（代收 ¥${formatYuan(order.amount)}，留存托管结算费 ¥${formatYuan(fee)}）`)) return;
+      order.fee = fee;
+      order.sellerNet = net;
+      order.status = 'settled';
+      order.settledAt = Date.now();
+      await saveEscrowUpdate(order);
+      const item = state.items.find(i => i._id === order.itemId);
+      if (item && item.status !== 'sold') {
+        await updateItemStatus(item._id, 'sold');
+      }
+      renderAll();
+      showToast(`结款完成！已实结 ¥${formatYuan(net)} 给卖家（托管费 ¥${formatYuan(fee)}）`);
+    }
+
+    async function adminRefundBuyer(orderId) {
+      const order = state.escrows.find(o => o._id === orderId);
+      if (!order) return;
+      if (!confirm(`确认退货无误，并已将押金 ¥${order.amount} 原路退还给买家「${order.buyerName}」？`)) return;
+      order.status = 'refunded';
+      order.settledAt = Date.now();
+      await saveEscrowUpdate(order);
+      const item = state.items.find(i => i._id === order.itemId);
+      if (item && item.status === 'reserved') {
+        await updateItemStatus(item._id, 'available');
+      }
+      renderAll();
+      showToast('押金已退还，商品已自动恢复「在售」');
+    }
+
+    function exportEscrowCSV() {
+      if (!state.escrows.length) return showToast('暂无担保结算记录');
+      const rows = [['担保单号', '商品名称', '代收押金(元)', '托管结算费(元)', '实结卖家(元)', '状态', '买家', '买家联系', '卖家', '卖家微信', '创建时间', '48h到期时间', '退货说明']];
+      for (const o of state.escrows) {
+        const fi = calcEscrowFee(o.amount);
+        const fee = o.fee != null ? o.fee : fi.fee;
+        const net = o.sellerNet != null ? o.sellerNet : fi.sellerNet;
+        rows.push([
+          o.orderNo, o.itemTitle, o.amount, fee, net, getEffectiveEscrowStatus(o),
+          o.buyerName, o.buyerContact, o.sellerName, o.sellerWechat,
+          new Date(o.createdAt).toLocaleString('zh-CN'),
+          o.expireAt ? new Date(o.expireAt).toLocaleString('zh-CN') : '',
+          o.returnReason || ''
+        ]);
+      }
+      const csvBody = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+      const blob = new Blob(['\uFEFF' + csvBody], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `安诺兑_担保结算台账_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出担保结算台账 CSV');
+    }
+
+    function renderAdminDeskContent() {
+      const body = document.getElementById('adminDeskBody');
+      if (!body) return;
+
+      if (!state.adminUnlocked) {
+        body.innerHTML = `
+          <form onsubmit="unlockAdminDesk(event)" style="text-align:center;padding:24px 10px;max-width:340px;margin:0 auto;display:flex;flex-direction:column;gap:14px;">
+            <div style="font-size:32px;">🛡️</div>
+            <div style="font-family:var(--serif);font-size:18px;font-weight:700;">管理员担保结算台</div>
+            <div style="font-size:13px;color:var(--ink-secondary);line-height:1.6;">
+              用于核对买家代收押金、管理 48 小时无理由退货保护期、到期结款给卖家及处理退货退款。
+            </div>
+            <input id="adminPassInput" class="field-input" type="password" placeholder="请输入管理员口令（默认 8888）" required style="text-align:center;" />
+            <button type="submit" class="btn-primary" style="width:100%;padding:11px;">解锁进入结算台</button>
+          </form>
+        `;
+        return;
+      }
+
+      const cfg = getAdminConfig();
+      const actionOrders = state.escrows.filter(o => ['pending_confirm', 'ready_to_settle', 'return_requested'].includes(getEffectiveEscrowStatus(o)));
+      const holdingOrders = state.escrows.filter(o => getEffectiveEscrowStatus(o) === 'holding');
+      const doneOrders = state.escrows.filter(o => ['settled', 'refunded'].includes(getEffectiveEscrowStatus(o)));
+
+      const listMap = { action: actionOrders, holding: holdingOrders, done: doneOrders };
+      const curList = listMap[state.adminTab] || actionOrders;
+
+      const ordersHtml = curList.length === 0
+        ? `<p style="text-align:center;padding:28px 10px;color:var(--ink-muted);font-size:13.5px;">该分类下暂无担保订单</p>`
+        : curList.map(o => {
+          const eff = getEffectiveEscrowStatus(o);
+          const fi = calcEscrowFee(o.amount);
+          const fee = o.fee != null ? o.fee : fi.fee;
+          const net = o.sellerNet != null ? o.sellerNet : fi.sellerNet;
+          let badgeText = '', badgeColor = 'var(--ink)', actionBtns = '';
+          if (eff === 'pending_confirm') {
+            badgeText = '待核账收款';
+            badgeColor = 'var(--amber)';
+            actionBtns = `<button type="button" class="btn-accent" style="padding:7px 14px;font-size:12.5px;background:var(--sage);" onclick="adminConfirmDeposit('${escapeHtml(o._id)}')">确认收到 ¥${formatYuan(o.amount)} · 开启 48h 倒计时</button>`;
+          } else if (eff === 'holding') {
+            badgeText = `48h 保障中（${formatCountdown(o.expireAt)}）`;
+            badgeColor = 'var(--sage)';
+            actionBtns = !state.cloudMode
+              ? `<button type="button" class="btn-ghost" style="font-size:12px;" onclick="adminSimulate48h('${escapeHtml(o._id)}')">⏱ 模拟满 48h（测试结算）</button>`
+              : `<span style="font-size:12px;color:var(--ink-muted);">满 48 小时自动转入待结款</span>`;
+          } else if (eff === 'ready_to_settle') {
+            badgeText = '已满 48h · 待结款给卖家';
+            badgeColor = 'var(--accent)';
+            actionBtns = `
+              <button type="button" class="btn-ghost" style="font-size:12px;" onclick="copyText('${escapeHtml(o.sellerWechat)}', '已复制卖家微信号')">复制卖家微信</button>
+              <button type="button" class="btn-accent" style="padding:7px 14px;font-size:12.5px;" onclick="adminSettleToSeller('${escapeHtml(o._id)}')">确认已结款 ¥${formatYuan(net)} 给卖家（托管费 ¥${formatYuan(fee)}）</button>
+            `;
+          } else if (eff === 'return_requested') {
+            badgeText = '买家申请 2 日无理由退货';
+            badgeColor = 'var(--danger)';
+            actionBtns = `
+              <button type="button" class="btn-ghost" style="font-size:12px;" onclick="copyText('${escapeHtml(o.buyerContact)}', '已复制买家联系方式')">复制买家联系</button>
+              <button type="button" class="btn-mini-danger" style="flex:0 0 auto;padding:7px 14px;" onclick="adminRefundBuyer('${escapeHtml(o._id)}')">确认已退回押金 ¥${formatYuan(o.amount)}</button>
+            `;
+          } else if (eff === 'settled') {
+            badgeText = '已结款给卖家';
+            badgeColor = 'var(--ink-muted)';
+          } else if (eff === 'refunded') {
+            badgeText = '已退还押金给买家';
+            badgeColor = 'var(--ink-muted)';
+          }
+
+          return `
+            <div class="admin-order-card">
+              <div class="admin-order-top">
+                <strong>${escapeHtml(o.orderNo)} · 代收 ¥${formatYuan(o.amount)}</strong>
+                <span style="color:${badgeColor};font-weight:700;">${badgeText}</span>
+              </div>
+              <div class="admin-order-meta">
+                <div><strong>商品：</strong>${escapeHtml(o.itemTitle)}</div>
+                <div style="color:#2B593F;font-weight:600;">费用明细：代收 ¥${formatYuan(o.amount)} ｜ 托管结算费 ¥${formatYuan(fee)}（${fi.ruleLabel}）｜ 实结卖家 ¥${formatYuan(net)}</div>
+                <div><strong>买家：</strong>${escapeHtml(o.buyerName)}（${escapeHtml(o.buyerContact)}）</div>
+                <div><strong>卖家：</strong>${escapeHtml(o.sellerName)}（微信：${escapeHtml(o.sellerWechat)}）</div>
+                ${o.payNote ? `<div><strong>付款备注：</strong>${escapeHtml(o.payNote)}</div>` : ''}
+                ${o.returnReason ? `<div style="color:var(--danger);"><strong>退货说明：</strong>${escapeHtml(o.returnReason)}</div>` : ''}
+                ${o.proofPhoto ? `<div style="margin-top:6px;"><img src="${o.proofPhoto}" alt="凭证" style="width:68px;height:68px;object-fit:cover;border-radius:6px;cursor:zoom-in;" onclick="openLightbox('${o.proofPhoto.replace(/'/g, "\\'")}')" /></div>` : ''}
+              </div>
+              ${actionBtns ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px;">${actionBtns}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+      body.innerHTML = `
+        <div class="admin-qr-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:13.5px;">管理员代收款与限额配置</strong>
+            <button type="button" class="btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="exportEscrowCSV()">导出台账 CSV</button>
+          </div>
+          <div class="field-row-2">
+            <input id="admNameInput" class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(cfg.name)}" placeholder="管理员称呼" />
+            <input id="admWxInput" class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(cfg.wechat)}" placeholder="管理员微信号" />
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="admMaxEscrowInput" style="font-size:12.5px;color:var(--ink-secondary);white-space:nowrap;">委托收款上限 (元)：</label>
+            <input id="admMaxEscrowInput" class="field-input" type="number" min="50" step="100" style="width:130px;padding:6px 10px;font-size:13px;" value="${escapeHtml(getEscrowMaxLimit())}" />
+            <span style="font-size:11.5px;color:var(--ink-muted);">≤50元固定收¥1，＞50元按2%计费</span>
+          </div>
+          <div class="qr-upload-row">
+            ${cfg.qr ? `<img src="${cfg.qr}" class="qr-thumb" alt="收款码" />` : ''}
+            <button type="button" class="btn-ghost" style="font-size:12.5px;" onclick="document.getElementById('admQrInput').click()">${cfg.qr ? '更换收款码' : '上传管理员微信收款码'}</button>
+            <button type="button" class="btn-primary" style="font-size:12.5px;padding:6px 12px;" onclick="saveAdminProfile()">保存配置</button>
+            <input id="admQrInput" type="file" accept="image/*" style="display:none;" onchange="handleAdminQrFile(event)" />
+          </div>
+        </div>
+
+        <div class="admin-tabs">
+          <button type="button" class="admin-tab ${state.adminTab === 'action' ? 'active' : ''}" onclick="setAdminTab('action')">待处理 (${actionOrders.length})</button>
+          <button type="button" class="admin-tab ${state.adminTab === 'holding' ? 'active' : ''}" onclick="setAdminTab('holding')">48h 保障中 (${holdingOrders.length})</button>
+          <button type="button" class="admin-tab ${state.adminTab === 'done' ? 'active' : ''}" onclick="setAdminTab('done')">已结案 (${doneOrders.length})</button>
+        </div>
+
+        ${ordersHtml}
+      `;
+    }
+
+    /* =========================================================================
+       12. 弹窗与 Lightbox 控制
+       ========================================================================= */
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+      if (!document.querySelector('.modal-backdrop.open')) {
+        document.body.style.overflow = '';
+      }
+    }
+
+    function onBackdropClick(e, id) {
+      if (e.target.id === id) closeModal(id);
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (document.getElementById('lightbox').classList.contains('open')) closeLightbox();
+        else if (document.getElementById('contactModal').classList.contains('open')) closeModal('contactModal');
+        else if (document.getElementById('publishModal').classList.contains('open')) closeModal('publishModal');
+        else if (document.getElementById('detailModal').classList.contains('open')) closeModal('detailModal');
+      }
+    });
+
+    /* =========================================================================
+       13. 初始化：0ms 同步渲染首屏「三扇门」大厅
+       ========================================================================= */
+    (function init() {
+      if (!state.cloudMode) loadDemoData();
+      renderAll();
+      if (state.cloudMode) loadCloudData();
+      // 每 30 秒刷新一次 48 小时倒计时状态，满 48 小时自动转入待结款
+      setInterval(() => {
+        if (state.escrows.some(e => e.status === 'holding')) renderAll();
+      }, 30000);
+    })();
+  </script>
+</body>
+</html>
