@@ -3856,6 +3856,38 @@
       return getMyWantIds().includes(want._id);
     }
 
+    function toggleClaimOwnerBox() {
+      const box = document.getElementById('claimOwnerBox');
+      if (!box) return;
+      const show = box.style.display === 'none' || !box.style.display;
+      box.style.display = show ? 'block' : 'none';
+      if (show) {
+        const inp = document.getElementById('claimOwnerInput');
+        if (inp) setTimeout(() => inp.focus(), 50);
+      }
+    }
+
+    function verifyAndClaimOwner(itemId) {
+      const item = state.items.find(x => x._id === itemId);
+      if (!item) return;
+      const inp = document.getElementById('claimOwnerInput');
+      const raw = inp ? inp.value.trim() : '';
+      if (!raw) {
+        showToast('请输入发布时填写的联系方式');
+        return;
+      }
+      const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+      const target = norm(item.contact);
+      if (target && norm(raw) === target) {
+        saveMyItemId(item._id);
+        renderAll();
+        openDetailModal(item._id);
+        showToast('验证通过！已找回管理权限');
+      } else {
+        showToast('联系方式与发布记录不一致，请核对后重试');
+      }
+    }
+
     function maskContact(str) {
       const s = String(str || '').trim();
       if (!s) return '***';
@@ -5374,14 +5406,28 @@
             </div>
           `;
         }
+      } else if (item.contact) {
+        ownerPanelHtml = `
+          <div style="margin:10px 0 6px;display:flex;justify-content:flex-end;">
+            <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 验证找回管理权限</button>
+          </div>
+          <div id="claimOwnerBox" style="display:none;background:#faf8f5;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
+            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">换设备或清缓存后，输入发布时填写的完整联系方式（手机号或微信号）即可找回管理权限：</div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input id="claimOwnerInput" class="field-input" type="text" placeholder="请输入发布时的联系方式" style="flex:1;padding:7px 10px;font-size:13px;" />
+              <button type="button" class="btn-primary" style="padding:7px 14px;font-size:13px;white-space:nowrap;" onclick="verifyAndClaimOwner('${escapeHtml(item._id)}')">验证</button>
+            </div>
+          </div>
+        `;
       }
 
+      const isFreeGift = !isGoods && !isSkills && priceNum === 0;
       const wantsHtml = wants.length === 0
-        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : '还没有人留言，喜欢的话可以直接联系卖家，或点下方「我想要」留联系方式~'}</p>`
+        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : `还没有人留言，喜欢的话可以直接联系${isFreeGift ? '赠送人' : '卖家'}，或点下方「我想要」留联系方式~`}</p>`
         : `<div class="want-list">
             ${wants.map(w => {
               const canSeeContact = mine || isMyWant(w);
-              const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅${isSkills ? '师傅' : '卖家'}可见）`;
+              const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅${isSkills ? '师傅' : (isFreeGift ? '赠送人' : '卖家')}可见）`;
               return `
                 <div class="want-item">
                   <div class="want-item-head">
@@ -5432,7 +5478,7 @@
         `;
       } else {
         moduleSpecificHtml = `
-          <p class="detail-desc">${escapeHtml(item.desc || '卖家暂未填写更多描述，可直接联系咨询细节。')}</p>
+          <p class="detail-desc">${escapeHtml(item.desc || (isFreeGift ? '赠送人暂未填写更多描述，可直接联系咨询细节。' : '卖家暂未填写更多描述，可直接联系咨询细节。'))}</p>
         `;
       }
 
