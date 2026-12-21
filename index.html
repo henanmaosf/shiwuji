@@ -3877,7 +3877,7 @@
         return;
       }
       const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
-      const target = norm(item.contact);
+      const target = norm(item.sellerWechat || item.contact);
       if (target && norm(raw) === target) {
         saveMyItemId(item._id);
         renderAll();
@@ -5406,7 +5406,7 @@
             </div>
           `;
         }
-      } else if (item.contact) {
+      } else if (item.sellerWechat || item.contact) {
         ownerPanelHtml = `
           <div style="margin:10px 0 6px;display:flex;justify-content:flex-end;">
             <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 验证找回管理权限</button>
