@@ -10,12 +10,14 @@
 - **核心代码文件**：
   - 源码：`shiwuji/index.html`（单文件 HTML/CSS/JS，零构建依赖）
   - 部署目录：`shiwuji/dist/`（仅包含 `index.html` 与 `cloudbase.full.js`，每次修改 `shiwuji/index.html` 后需同步复制到 `shiwuji/dist/index.html`）
+  - 云函数 V2：`shiwuji/functions/annuodui-db/`（`index.js`、`package.json`、`gateway-policy.rego`，解决 PG+pgdoc 环境下跨设备/重新登录后的云端写入权限问题）
 - **线上访问地址**：
   `https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
 - **腾讯云开发环境**：
-  - Env ID：`slight-parakeet-d8f9r87y3a5112b6`
+  - Env ID：`slight-parakeet-d8f9r87y3a5112b6`（PostgreSQL + pgdoc 文档型数据库 + 云函数 V2 `Nodejs24.11`）
   - Region：`ap-shanghai`
   - 静态托管路径：`annuodui`
+  - 云函数名：`annuodui-db`（已绑定服务端 `CLOUDBASE_APIKEY` 并配置 OPA 网关策略仅放行匿名用户调用该函数）
 
 ---
 
@@ -33,12 +35,15 @@
 - 子模块顶部：极简导航（`← 返回上页` + `我的` / `+ 发布`），支持手机物理/手势返回键同步（`history.pushState` / `popstate`），全站无横向溢出。
 
 ### 2.2 模块一「好物托付」零元相赠专项规范
+- 录入表单：出手价默认提示 `0表示免费赠送`，非必填（留空默认按 `0` 处理）；出手价为空或 `0` 时默认隐藏「委托收款」，填写大于 `0` 的数值后再显示。
 - 价格为 `0` 元的商品：
   - 列表卡片图片左上角显示 **「免费相赠」**（不显示「在售」），图片下方不显示「零元相赠」。
+  - 赠送方已有成交建档记录时，红色徽章显示 **「❤️ 热心好友 · 免费赠送成功X次」**（仅统计已标记「已出」成交建档的次数）。
   - 详情页状态显示 **「等有缘人领取」**（不显示「在售」）。
   - 详情页隐藏「委托收款」区域。
   - 联系方式标题显示 **「物品赠送方联系方式」**（尊重赠送方，不称「卖家」）。
   - 积分提示文案：`零元相赠，按赠送时的原物价 10:1 获积分`（不显示括号换算说明）。
+- 全站云端写操作（编辑、改状态、调库存、重新上架、删除、意向与担保单）：均已校验云端实际写入条数（`assertCloudWriteOk`），同设备直写失败或被权限拦截时自动降级调用云函数 `annuodui-db` 完成云端写入，杜绝“假保存”。
 
 ### 2.3 积分体系（10:1）与流水查询
 - 零元相赠交易成功时，赠送方按 `原物价 / 10` 获得积分（保留两位小数，四舍五入）。
@@ -123,6 +128,7 @@ tcb login
 ---
 
 ## 5. 修改代码后的标准部署流程
+### 5.1 前端静态托管部署
 ```powershell
 # 1. 同步源码到 dist
 Copy-Item index.html dist\index.html -Force
@@ -130,6 +136,21 @@ Copy-Item index.html dist\index.html -Force
 # 2. 部署到腾讯云开发静态托管
 tcb hosting deploy dist annuodui -e slight-parakeet-d8f9r87y3a5112b6
 ```
+
+### 5.2 云函数 `annuodui-db` 更新与网关策略（仅改动云函数或新建环境时需要）
+```powershell
+# 1. 安装生产依赖（Nodejs24.11 需本地随包上传）
+cd functions\annuodui-db
+npm install --omit=dev
+cd ..\..
+
+# 2. 更新云函数代码（注意用 code update，避免 CLI 3.10.1 fn deploy 已知报错）
+tcb fn code update annuodui-db --dir functions/annuodui-db -e slight-parakeet-d8f9r87y3a5112b6
+
+# 3. 同步 OPA 网关放行策略（允许匿名用户调用 annuodui-db）
+tcb gateway policy set -f functions/annuodui-db/gateway-policy.rego --yes -e slight-parakeet-d8f9r87y3a5112b6
+```
+（详细首次创建与「服务端 API Key」绑定步骤见 `DEPLOY.md`。）
 
 ---
 

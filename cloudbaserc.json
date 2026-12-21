@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.cloudbase.net/cli/cloudbaserc.schema.json",
+  "envId": "slight-parakeet-d8f9r87y3a5112b6",
+  "functionRoot": "./functions",
+  "functions": [
+    {
+      "name": "annuodui-db",
+      "timeout": 10,
+      "runtime": "Nodejs24.11",
+      "handler": "index.main",
+      "installDependency": false
+    }
+  ]
+}

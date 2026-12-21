@@ -2890,7 +2890,7 @@
                 <span id="priceLabelText">出手价 (元)</span>
                 <small id="priceHintText">0 为免费送</small>
               </label>
-              <input id="fPrice" class="field-input" type="number" min="0" step="any" placeholder="0 表示免费送" oninput="updateFormEscrowPreview()" />
+              <input id="fPrice" class="field-input" type="number" min="0" step="any" placeholder="0表示免费赠送" oninput="updateFormEscrowPreview()" />
             </div>
             <div id="origPriceFieldWrap" class="field-group">
               <label class="field-label" for="fOrigPrice">
@@ -3046,6 +3046,13 @@
                 <input id="fSellerWechat" class="field-input" type="text" maxlength="36" required placeholder="方便一键复制联系" />
               </div>
             </div>
+            <div class="field-group" style="margin-top:4px;">
+              <label class="field-label" for="fManagePass" style="font-weight:500;">
+                <span>🔑 商品管理密码 <span style="color:var(--accent);">*</span></span>
+                <small style="color:var(--ink-muted);">仅自己知道、绝不公开，用于跨设备找回管理权限</small>
+              </label>
+              <input id="fManagePass" class="field-input" type="password" minlength="4" maxlength="16" required placeholder="请设置 4~16 位私密管理密码（本机自动记住）" autocomplete="new-password" />
+            </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
               <span style="font-size:11.5px;color:var(--ink-muted);">零元相赠，按赠送时的原物价 10:1 获积分</span>
               <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:12px;white-space:nowrap;" onclick="openMyTxHistoryModal()">📋 查询我的历史交易流水</button>
@@ -3184,7 +3191,8 @@
       envId: 'slight-parakeet-d8f9r87y3a5112b6', // 腾讯云开发环境 ID（自动联网，离线回退本地体验模式）
       itemsCollection: 'flea_items',
       wantsCollection: 'flea_wants',
-      escrowCollection: 'flea_escrow'
+      escrowCollection: 'flea_escrow',
+      writeFunctionName: 'annuodui-db' // 跨设备/重新登录后的云端写入云函数（兜底权限限制）
     };
 
     const ADMIN_DEFAULTS = {
@@ -3867,24 +3875,48 @@
       }
     }
 
+    function getClaimFailKey(itemId) {
+      const d = new Date();
+      const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      return `annuodui_claim_fail_${day}_${itemId}`;
+    }
+
     function verifyAndClaimOwner(itemId) {
       const item = state.items.find(x => x._id === itemId);
       if (!item) return;
+      const failKey = getClaimFailKey(item._id);
+      const failCount = Number(localStorage.getItem(failKey) || '0');
+      if (failCount >= 5) {
+        showToast('今日密码输错已达 5 次上限，请明日再试');
+        return;
+      }
       const inp = document.getElementById('claimOwnerInput');
       const raw = inp ? inp.value.trim() : '';
       if (!raw) {
-        showToast('请输入发布时填写的联系方式');
+        showToast('请输入发布时设置的私密管理密码');
         return;
       }
-      const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
-      const target = norm(item.sellerWechat || item.contact);
-      if (target && norm(raw) === target) {
+      const adminPass = String(getAdminConfig()?.passcode || '').trim();
+      const targetPass = String(item.managePass || '').trim();
+      if (!targetPass && raw !== adminPass) {
+        showToast('该历史商品尚未设置管理密码，请联系管理员协助处理');
+        return;
+      }
+      if ((targetPass && raw === targetPass) || (adminPass && raw === adminPass)) {
+        try { localStorage.removeItem(failKey); } catch {}
         saveMyItemId(item._id);
         renderAll();
         openDetailModal(item._id);
         showToast('验证通过！已找回管理权限');
       } else {
-        showToast('联系方式与发布记录不一致，请核对后重试');
+        const nextFail = failCount + 1;
+        try { localStorage.setItem(failKey, String(nextFail)); } catch {}
+        const left = Math.max(0, 5 - nextFail);
+        if (left === 0) {
+          showToast('密码连续输错 5 次，今日已锁定，请明日再试');
+        } else {
+          showToast(`管理密码错误，今日还可尝试 ${left} 次`);
+        }
       }
     }
 
@@ -4261,6 +4293,76 @@
       if (!cbDb) cbDb = cbApp.database();
       state.cloudReady = true;
       return true;
+    }
+
+    function assertCloudWriteOk(res, op = 'update') {
+      if (res && res.code) {
+        throw new Error(`${res.code}: ${res.message || 'cloud write failed'}`);
+      }
+      if (op === 'update') {
+        const updated = Number(res?.updated ?? res?.stats?.updated ?? -1);
+        if (updated === 0) {
+          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not found');
+        }
+      } else if (op === 'remove') {
+        const deleted = Number(res?.deleted ?? res?.stats?.deleted ?? -1);
+        if (deleted === 0) {
+          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not found');
+        }
+      } else if (op === 'set') {
+        const updated = Number(res?.updated ?? res?.stats?.updated ?? -1);
+        const hasUpsert = Boolean(res?.upsertedId || res?.id || res?._id);
+        if (updated === 0 && !hasUpsert) {
+          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not written');
+        }
+      }
+    }
+
+    function formatCloudWriteError(err, actionLabel = '保存') {
+      const msg = String(err?.message || err?.code || '');
+      if (/CLOUD_WRITE_ZERO|permission|denied|auth/i.test(msg)) {
+        return `${actionLabel}失败：云端权限受限，请确认云函数 ${CLOUDBASE_CONFIG.writeFunctionName} 已部署并开启 API Key`;
+      }
+      return `${actionLabel}失败：${msg ? msg.slice(0, 48) : '请检查网络或云函数配置'}`;
+    }
+
+    async function cloudWriteViaFunction(action, collection, id, data) {
+      await ensureCloudBase();
+      const callRes = await cbApp.callFunction({
+        name: CLOUDBASE_CONFIG.writeFunctionName,
+        data: { action, collection, id, data }
+      });
+      const result = callRes?.result;
+      if (!result || result.ok !== true) {
+        throw new Error(result?.message || result?.code || '云函数写入失败');
+      }
+      assertCloudWriteOk(result, action);
+      return result;
+    }
+
+    async function cloudWriteDoc(action, collection, id, data) {
+      await ensureCloudBase();
+      const docRef = cbDb.collection(collection).doc(id);
+      try {
+        let res;
+        if (action === 'update') {
+          res = await docRef.update(data);
+        } else if (action === 'set') {
+          res = await docRef.set(data);
+        } else if (action === 'remove') {
+          res = await docRef.remove();
+        } else {
+          throw new Error('未知写入操作: ' + action);
+        }
+        assertCloudWriteOk(res, action);
+        return res;
+      } catch (err) {
+        const msg = String(err?.message || err?.code || '');
+        const shouldFallback = CLOUDBASE_CONFIG.writeFunctionName
+          && /CLOUD_WRITE_ZERO|permission|denied|auth|not found/i.test(msg);
+        if (!shouldFallback) throw err;
+        return await cloudWriteViaFunction(action, collection, id, data);
+      }
     }
 
     async function fetchAllCollection(colName, pageSize) {
@@ -4844,7 +4946,7 @@
                 ${isEnt && qty > 1 ? `<span class="meta-tag tag-qty">余 ${qty} ${escapeHtml(unit)}</span>` : ''}
                 ${(() => {
                   const cp = getCharityProfile(item.sellerName, item.sellerWechat);
-                  if (cp.isCharityHero) return `<span class="meta-tag" style="background:#FFF0F0;color:#C0392B;border-color:rgba(192,57,43,0.28);font-weight:700;">❤️ 热心好友 · 零元相赠${cp.freeGiftCount}次</span>`;
+                  if (cp.isCharityHero) return `<span class="meta-tag" style="background:#FFF0F0;color:#C0392B;border-color:rgba(192,57,43,0.28);font-weight:700;">❤️ 热心好友 · 免费赠送成功${cp.freeGiftCount}次</span>`;
                   return '';
                 })()}
                 <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
@@ -5406,15 +5508,15 @@
             </div>
           `;
         }
-      } else if (item.sellerWechat || item.contact) {
+      } else {
         ownerPanelHtml = `
           <div style="margin:10px 0 6px;display:flex;justify-content:flex-end;">
-            <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 验证找回管理权限</button>
+            <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 密码找回管理权限</button>
           </div>
           <div id="claimOwnerBox" style="display:none;background:#faf8f5;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
-            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">换设备或清缓存后，输入发布时填写的完整联系方式（手机号或微信号）即可找回管理权限：</div>
+            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">换设备或清缓存后，输入发布时设置的私密管理密码即可找回管理权限（每日最多可试 5 次）：</div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="claimOwnerInput" class="field-input" type="text" placeholder="请输入发布时的联系方式" style="flex:1;padding:7px 10px;font-size:13px;" />
+              <input id="claimOwnerInput" class="field-input" type="password" placeholder="请输入私密管理密码" autocomplete="off" style="flex:1;padding:7px 10px;font-size:13px;" />
               <button type="button" class="btn-primary" style="padding:7px 14px;font-size:13px;white-space:nowrap;" onclick="verifyAndClaimOwner('${escapeHtml(item._id)}')">验证</button>
             </div>
           </div>
@@ -5559,7 +5661,7 @@
 
       const isSold = !isSkills && (item.status === 'sold' || (isGoods && qty <= 0));
       const isPaused = isSkills && item.status === 'paused';
-      const escrowActive = !isSkills && latestEscrow && !['settled', 'refunded'].includes(effEscrowStatus);
+      const escrowActive = !isSkills && !isGoods && latestEscrow && !['settled', 'refunded'].includes(effEscrowStatus);
 
       document.getElementById('detailModalFooter').innerHTML = `
         <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="openContactModal('${escapeHtml(item._id)}')">
@@ -5663,9 +5765,8 @@
 
       try {
         if (state.cloudMode) {
-          await ensureCloudBase();
           const { _id, ...payload } = record;
-          await cbDb.collection(CLOUDBASE_CONFIG.wantsCollection).doc(_id).set(payload);
+          await cloudWriteDoc('set', CLOUDBASE_CONFIG.wantsCollection, _id, payload);
         }
         state.wants.unshift(record);
         saveMyWantId(wantId);
@@ -5700,7 +5801,7 @@
       state.formCategory = mod === 'goods' ? '农产鲜蔬' : (mod === 'skills' ? '水电维修' : '出行代步');
       state.formCondition = '95新';
       state.formWarranty = '质保30天';
-      state.formEscrowEnabled = false;
+      state.formEscrowEnabled = true;
       state.formDepositMode = 'full';
 
       const saved = getSavedSellerProfile();
@@ -5722,6 +5823,7 @@
       document.getElementById('fDesc').value = '';
       document.getElementById('fSellerName').value = saved.name || '';
       document.getElementById('fSellerWechat').value = saved.wechat || '';
+      document.getElementById('fManagePass').value = saved.managePass || '';
 
       renderPublishFormWidgets();
       document.getElementById('publishModal').classList.add('open');
@@ -5762,6 +5864,7 @@
       document.getElementById('fDesc').value = item.desc || '';
       document.getElementById('fSellerName').value = item.sellerName || '';
       document.getElementById('fSellerWechat').value = item.sellerWechat || '';
+      document.getElementById('fManagePass').value = item.managePass || getSavedSellerProfile().managePass || '';
 
       renderPublishFormWidgets();
       document.getElementById('publishModal').classList.add('open');
@@ -5827,7 +5930,7 @@
         ? '基础参考起步价 (元)'
         : (isGoods || isEnt ? '单价 (元)' : '出手价 (元)');
       document.getElementById('priceHintText').textContent = isSkills ? '填 0 表示按现场勘测报价' : '0 为免费分享';
-      document.getElementById('fPrice').placeholder = isSkills ? '如：50（0=按现场定价）' : '0 表示免费';
+      document.getElementById('fPrice').placeholder = isSkills ? '如：50（0=按现场定价）' : (isIdle ? '0表示免费赠送' : '0 表示免费');
       document.getElementById('formDescLabelText').textContent = isSkills
         ? '近期完工案例补充说明'
         : (isGoods ? '好货介绍（产地/保质期/规格说明）' : '实诚说明（使用情况 / 取货方式）');
@@ -5954,10 +6057,10 @@
       const isIdle = mod === 'idle';
       const isGoods = mod === 'goods';
       const isSkills = mod === 'skills';
-      const priceRaw = document.getElementById('fPrice')?.value ?? '';
-      const price = Math.max(0, Number(priceRaw || 0));
-      const isIdleFree = isIdle && priceRaw !== '' && price === 0;
-      const isZeroHideEscrow = (isIdle || isGoods) && priceRaw !== '' && price === 0;
+      const priceRaw = (document.getElementById('fPrice')?.value ?? '').trim();
+      const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
+      const isIdleFree = isIdle && price <= 0;
+      const isZeroHideEscrow = isIdleFree || (isGoods && priceRaw !== '' && price === 0);
 
       // 模块一、模块二单价/出手价为0时：隐藏委托收款区域；模块一同时将“卖家联系方式”改为“物品赠送方联系方式”
       const escrowBox = document.getElementById('formEscrowBox');
@@ -6060,6 +6163,7 @@
       const desc = document.getElementById('fDesc').value.trim();
       const sellerName = document.getElementById('fSellerName').value.trim();
       const sellerWechat = document.getElementById('fSellerWechat').value.trim();
+      const managePass = (document.getElementById('fManagePass')?.value || '').trim();
       const isEnt = isIdle && state.formOwnerType === 'enterprise';
 
       const quantity = (isEnt || isGoods) ? Math.max(1, parseInt(document.getElementById('fQuantity').value || '1', 10)) : 1;
@@ -6083,6 +6187,7 @@
         return showToast('开通现场定价权限前，必须先勾选同意《服务承诺书》');
       }
       if (!sellerName || !sellerWechat) return showToast('请填写你的称呼和微信号');
+      if (!managePass || managePass.length < 4) return showToast('请设置至少 4 位的私密管理密码');
 
       const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
       const origPrice = origRaw === '' ? 0 : Math.max(0, Number(origRaw));
@@ -6103,15 +6208,17 @@
       localStorage.setItem(LS_KEYS.SELLER_PROFILE, JSON.stringify({
         name: sellerName,
         wechat: sellerWechat,
-        qr: state.formSellerQr
+        qr: state.formSellerQr,
+        managePass
       }));
-
-      const btn = document.getElementById('publishSubmitBtn');
-      btn.disabled = true;
-      btn.textContent = '发布中...';
 
       const now = Date.now();
       const isEdit = Boolean(state.editingItemId);
+      const btn = document.getElementById('publishSubmitBtn');
+      const prevBtnText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = isEdit ? '保存中...' : '发布中...';
+
       const existing = isEdit ? state.items.find(i => i._id === state.editingItemId) : null;
       const itemId = isEdit ? state.editingItemId : (`${mod}_` + now + '_' + Math.random().toString(36).slice(2, 7));
 
@@ -6144,6 +6251,7 @@
         sellerName,
         sellerWechat,
         sellerQr: state.formSellerQr,
+        managePass,
         escrowEnabled,
         depositMode: state.formDepositMode,
         depositCustom,
@@ -6153,13 +6261,8 @@
 
       try {
         if (state.cloudMode) {
-          await ensureCloudBase();
           const { _id, ...payload } = record;
-          if (isEdit) {
-            await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).update(payload);
-          } else {
-            await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(_id).set(payload);
-          }
+          await cloudWriteDoc(isEdit ? 'update' : 'set', CLOUDBASE_CONFIG.itemsCollection, _id, payload);
         }
         if (isEdit) {
           const idx = state.items.findIndex(i => i._id === itemId);
@@ -6176,14 +6279,10 @@
         showToast(isEdit ? '修改已保存' : `发布成功！已上架到${modName}`);
       } catch (err) {
         console.error(err);
-        const msg = String(err?.message || err?.code || '');
-        if (/permission|denied|auth/i.test(msg)) {
-          showToast('保存失败：云数据库权限拦截（换设备编辑需在腾讯云将集合权限设为「所有用户可读写」）');
-        } else {
-          showToast(`${isEdit ? '保存' : '发布'}失败：${msg ? msg.slice(0, 48) : '请检查网络或 CloudBase 集合权限'}`);
-        }
+        showToast(formatCloudWriteError(err, isEdit ? '保存' : '发布'));
       } finally {
         btn.disabled = false;
+        btn.textContent = prevBtnText;
       }
     }
 
@@ -6192,8 +6291,7 @@
        ========================================================================= */
     async function saveItemPatch(itemId, patch) {
       if (state.cloudMode) {
-        await ensureCloudBase();
-        await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).update(patch);
+        await cloudWriteDoc('update', CLOUDBASE_CONFIG.itemsCollection, itemId, patch);
       } else {
         persistDemoData();
       }
@@ -6204,6 +6302,7 @@
       if (!item || item.status === newStatus) return;
 
       const prevStatus = item.status;
+      const prevUpdatedAt = item.updatedAt;
       item.status = newStatus;
       item.updatedAt = Date.now();
       renderAll();
@@ -6237,9 +6336,10 @@
         }
       } catch (err) {
         item.status = prevStatus;
+        item.updatedAt = prevUpdatedAt;
         renderAll();
         console.error(err);
-        showToast('状态更新失败，请稍后重试');
+        showToast(formatCloudWriteError(err, '状态更新'));
       }
     }
 
@@ -6251,6 +6351,9 @@
       const nextQty = Math.max(0, curQty + delta);
       if (nextQty === curQty) return;
 
+      const prevQty = item.quantity;
+      const prevStatus = item.status;
+      const prevUpdatedAt = item.updatedAt;
       item.quantity = nextQty;
       if (nextQty === 0) {
         item.status = 'sold';
@@ -6268,14 +6371,21 @@
           showToast(`库存已更新为 ${nextQty} ${item.unit || '份'}`);
         }
       } catch (err) {
+        item.quantity = prevQty;
+        item.status = prevStatus;
+        item.updatedAt = prevUpdatedAt;
+        renderAll();
         console.error(err);
-        showToast('库存更新失败，请稍后重试');
+        showToast(formatCloudWriteError(err, '库存更新'));
       }
     }
 
     async function relistSoldItem(itemId) {
       const item = state.items.find(i => i._id === itemId);
       if (!item) return;
+      const prevStatus = item.status;
+      const prevQty = item.quantity;
+      const prevUpdatedAt = item.updatedAt;
       item.status = 'available';
       if (getItemModule(item) === 'goods' && Number(item.quantity ?? 0) <= 0) {
         item.quantity = 1;
@@ -6286,14 +6396,20 @@
         await saveItemPatch(itemId, { status: item.status, quantity: item.quantity, updatedAt: item.updatedAt });
         showToast('已重新上架到公共列表！');
       } catch (err) {
+        item.status = prevStatus;
+        item.quantity = prevQty;
+        item.updatedAt = prevUpdatedAt;
+        renderAll();
         console.error(err);
-        showToast('重新上架失败，请稍后重试');
+        showToast(formatCloudWriteError(err, '重新上架'));
       }
     }
 
     async function incrementSkillServiceCount(itemId) {
       const item = state.items.find(i => i._id === itemId);
       if (!item) return;
+      const prevCount = item.serviceCount;
+      const prevUpdatedAt = item.updatedAt;
       item.serviceCount = Number(item.serviceCount || 0) + 1;
       item.updatedAt = Date.now();
       renderAll();
@@ -6301,8 +6417,11 @@
         await saveItemPatch(itemId, { serviceCount: item.serviceCount, updatedAt: item.updatedAt });
         showToast(`已记录一次完工，累计服务 ${item.serviceCount} 次！`);
       } catch (err) {
+        item.serviceCount = prevCount;
+        item.updatedAt = prevUpdatedAt;
+        renderAll();
         console.error(err);
-        showToast('更新失败，请稍后重试');
+        showToast(formatCloudWriteError(err, '更新'));
       }
     }
 
@@ -6312,8 +6431,7 @@
       if (!confirm(isSkills ? '确定要彻底删除这张手艺名片吗？删除后无法恢复（如只是忙不过来，建议点「暂休不接单」）。' : '确定要下架并删除这件商品吗？删除后无法恢复。')) return;
       try {
         if (state.cloudMode) {
-          await ensureCloudBase();
-          await cbDb.collection(CLOUDBASE_CONFIG.itemsCollection).doc(itemId).remove();
+          await cloudWriteDoc('remove', CLOUDBASE_CONFIG.itemsCollection, itemId);
         }
         state.items = state.items.filter(i => i._id !== itemId);
         removeMyItemId(itemId);
@@ -6323,7 +6441,7 @@
         showToast('已彻底删除');
       } catch (err) {
         console.error(err);
-        showToast('删除失败，请稍后重试');
+        showToast(formatCloudWriteError(err, '删除'));
       }
     }
 
@@ -6805,9 +6923,8 @@
 
       try {
         if (state.cloudMode) {
-          await ensureCloudBase();
           const { _id, ...payload } = record;
-          await cbDb.collection(CLOUDBASE_CONFIG.escrowCollection).doc(_id).set(payload);
+          await cloudWriteDoc('set', CLOUDBASE_CONFIG.escrowCollection, _id, payload);
         }
         state.escrows.unshift(record);
         saveMyEscrowId(orderId);
@@ -6825,9 +6942,8 @@
 
     async function saveEscrowUpdate(order) {
       if (state.cloudMode) {
-        await ensureCloudBase();
         const { _id, _openid, ...payload } = order;
-        await cbDb.collection(CLOUDBASE_CONFIG.escrowCollection).doc(_id).set(payload);
+        await cloudWriteDoc('set', CLOUDBASE_CONFIG.escrowCollection, _id, payload);
       } else {
         persistDemoData();
       }

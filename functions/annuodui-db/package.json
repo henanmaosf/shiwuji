@@ -1,0 +1,9 @@
+{
+  "name": "annuodui-db",
+  "version": "1.0.0",
+  "description": "CloudBase server-side DB write helper for Annuodui",
+  "main": "index.js",
+  "dependencies": {
+    "@cloudbase/node-sdk": "^4.2.3"
+  }
+}
