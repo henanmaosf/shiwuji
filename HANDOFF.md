@@ -65,24 +65,67 @@
 
 ---
 
-## 4. 新机器开发与部署步骤
+## 4. 新机器安装 Git、拉取项目与双机同步指南
 
-### 4.1 安装腾讯云开发 CLI 并登录
+> **路径说明**：不必在另一台机器上提前手动建 `shiwuji` 文件夹，也不必强制和原机器盘符完全一致。只需选一个顺手的父目录（如 `D:\myAiPrj` 或 `F:\myAiPrj`），执行 `git clone` 时 Git 会**自动创建 `shiwuji` 文件夹**。
+
+### 4.1 在新机器安装 Git（如尚未安装）
+右键以**管理员身份**打开 **PowerShell**，执行：
+```powershell
+winget install --id Git.Git -e --source winget --accept-package-agreements --accept-source-agreements
+```
+（或前往 https://git-scm.com/downloads/win 下载安装包双击一路点 Next 安装。装完后重新打开一个 PowerShell 窗口。）
+
+### 4.2 从 GitHub 拉取本项目
+打开 PowerShell，进入你想存放项目的父目录并拉取仓库：
+```powershell
+# 1. 创建并进入父目录（盘符可按新机器实际情况改为 D: / E: / F:）
+mkdir D:\myAiPrj -Force
+cd D:\myAiPrj
+
+# 2. 拉取仓库（会自动创建 shiwuji 文件夹；首次拉取私有仓库会弹窗提示登录 GitHub，点浏览器授权即可）
+git clone https://github.com/henanmaosf/shiwuji.git
+
+# 3. 进入项目目录
+cd shiwuji
+```
+
+### 4.3 在新机器配置腾讯云开发 CLI（用于一键部署线上版本）
 ```powershell
 npm install -g @cloudbase/cli
 tcb login
 ```
+（执行 `tcb login` 后按提示在浏览器扫码确认即可。）
 
-### 4.2 修改代码后的标准部署流程
+### 4.4 在新机器用 Antigravity 无缝接着聊
+1. 在新机器的 Antigravity 中打开刚才拉取的 `shiwuji` 文件夹。
+2. 新建一个对话，第一句发送：
+   > “请先阅读 `HANDOFF.md`，我们接着之前的进度继续。”
+
+### 4.5 日常两台机器同步代码（常用 3 条命令）
+- **开始干活前（拉取另一台机器的最新修改）**：
+  ```powershell
+  git pull
+  ```
+- **改完代码后（上传到 GitHub）**：
+  ```powershell
+  git add -A
+  git commit -m "更新说明"
+  git push
+  ```
+
+---
+
+## 5. 修改代码后的标准部署流程
 ```powershell
 # 1. 同步源码到 dist
-Copy-Item shiwuji\index.html shiwuji\dist\index.html -Force
+Copy-Item index.html dist\index.html -Force
 
 # 2. 部署到腾讯云开发静态托管
-tcb hosting deploy shiwuji\dist annuodui -e slight-parakeet-d8f9r87y3a5112b6
+tcb hosting deploy dist annuodui -e slight-parakeet-d8f9r87y3a5112b6
 ```
 
 ---
 
-## 5. 长期规划提醒
+## 6. 长期规划提醒
 - 待社区用户验证成熟后，建议注册并备案一个简短自定义域名（如 `annuodui.cn`），绑定到 CloudBase 静态托管，以消除微信内访问默认域名的安全提示并提升打开速度。
