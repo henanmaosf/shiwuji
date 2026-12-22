@@ -1636,6 +1636,28 @@
     .field-input:focus, .field-textarea:focus { border-color: var(--ink); }
     .field-textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
     .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pass-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+    }
+    .pass-input-wrap .field-input { padding-right: 54px; }
+    .pass-toggle-btn {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+    .pass-toggle-btn:hover { color: var(--ink); background: rgba(0, 0, 0, 0.04); }
 
     /* Role Switch in Publish Form (个人闲置 / 企业设备) */
     .role-switch-grid {
@@ -2071,6 +2093,91 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+    .batch-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: #FFF;
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .batch-dropzone {
+      padding: 16px 12px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: #FAF8F4;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .batch-preview-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .batch-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFF;
+      font-size: 12.5px;
+    }
+    .batch-row.is-err {
+      border-color: rgba(196, 69, 54, 0.35);
+      background: #FFF8F7;
+    }
+    .batch-thumb-strip {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .batch-thumb {
+      width: 40px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+    .batch-badge-ok {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(58, 125, 92, 0.12);
+      color: var(--sage);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .batch-badge-err {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(196, 69, 54, 0.12);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .batch-progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #EFECE6;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .batch-progress-fill {
+      height: 100%;
+      background: var(--sage);
+      transition: width 0.2s ease;
     }
     /* --- Module 3: Structured Quote Builder, Signature Pad, Legal Contract & Voucher --- */
     .quote-builder {
@@ -3049,9 +3156,20 @@
             <div class="field-group" style="margin-top:4px;">
               <label class="field-label" for="fManagePass" style="font-weight:500;">
                 <span>🔑 商品管理密码 <span style="color:var(--accent);">*</span></span>
-                <small style="color:var(--ink-muted);">仅自己知道、绝不公开，用于跨设备找回管理权限</small>
               </label>
-              <input id="fManagePass" class="field-input" type="password" minlength="4" maxlength="16" required placeholder="请设置 4~16 位私密管理密码（本机自动记住）" autocomplete="new-password" />
+              <div class="pass-input-wrap">
+                <input id="fManagePass" class="field-input" type="password" minlength="4" maxlength="16" required placeholder="请设置 4~16 位商品管理密码" autocomplete="new-password" />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('fManagePass', this)">显示</button>
+              </div>
+            </div>
+            <div class="field-group" style="margin-top:4px;">
+              <label class="field-label" for="fManagePassConfirm" style="font-weight:500;">
+                <span>确认商品管理密码 <span style="color:var(--accent);">*</span></span>
+              </label>
+              <div class="pass-input-wrap">
+                <input id="fManagePassConfirm" class="field-input" type="password" minlength="4" maxlength="16" required placeholder="请再次输入管理密码以确认" autocomplete="new-password" />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('fManagePassConfirm', this)">显示</button>
+              </div>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;">
               <span style="font-size:11.5px;color:var(--ink-muted);">零元相赠，按赠送时的原物价 10:1 获积分</span>
@@ -3081,7 +3199,7 @@
               <div class="qr-upload-row">
                 <img id="payQrPreviewThumb" class="qr-thumb" alt="收款码预览" style="display:none;" />
                 <button type="button" class="btn-ghost" onclick="document.getElementById('payQrFileInput').click()">
-                  <span id="payQrUploadBtnText">上传收款码</span>
+                  <span id="payQrUploadBtnText">上传微信收款码</span>
                 </button>
                 <button id="payQrClearBtn" type="button" class="btn-ghost" style="display:none;color:var(--danger);" onclick="clearSellerPayQr()">移除</button>
               </div>
@@ -3328,7 +3446,25 @@
       escrowPayItemId: null,
       escrowProofPhoto: '',
       adminUnlocked: sessionStorage.getItem('shichengpu_admin_ok') === '1',
-      adminTab: 'action'          // 'action' | 'holding' | 'done'
+      adminTab: 'action',         // 'action' | 'holding' | 'done' | 'bigdata' | 'import'
+      batchImport: {
+        module: 'idle',
+        sellerName: '',
+        sellerWechat: '',
+        defaultPass: '',
+        sellerQr: '',
+        sellerPayQr: '',
+        dataFiles: [],
+        selectedDataFileIdx: 0,
+        imageMap: {},
+        imageCount: 0,
+        rows: [],
+        importing: false,
+        progressDone: 0,
+        progressTotal: 0,
+        progressText: '',
+        lastSummary: ''
+      }
     };
 
     let cbApp = null;
@@ -3912,11 +4048,59 @@
 
     function exitItemManage(itemId) {
       clearClaimedToken(itemId);
-      removeMyItemId(itemId);
-      if (state.exitedOwnerIds) state.exitedOwnerIds.add(itemId);
       renderAll();
       if (state.detailItemId === itemId) renderDetailModalContent();
-      showToast('已退出管理模式并清理本机管理缓存');
+      showToast('已退出管理模式');
+    }
+
+    function togglePasswordVisibility(inputId, btn) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const isHidden = inp.type === 'password';
+      inp.type = isHidden ? 'text' : 'password';
+      if (btn) btn.textContent = isHidden ? '隐藏' : '显示';
+    }
+
+    function resetPasswordVisibility(inputId) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.type = 'password';
+      const btn = inp.parentElement && inp.parentElement.querySelector('.pass-toggle-btn');
+      if (btn) btn.textContent = '显示';
+    }
+
+    function isValidItemManagePass(item, raw) {
+      const val = String(raw || '').trim();
+      if (!val) return false;
+      const itemPass = String(item?.managePass || '').trim();
+      const adminPass = String(getAdminConfig()?.passcode || '').trim();
+      const fixedAdminPass = String(ADMIN_DEFAULTS?.passcode || '').trim();
+      return Boolean(
+        (itemPass && val === itemPass) ||
+        (adminPass && val === adminPass) ||
+        (fixedAdminPass && val === fixedAdminPass)
+      );
+    }
+
+    function isValidItemManageToken(item, tok) {
+      if (!tok) return false;
+      const itemTok = item?.managePass ? hashManageToken(String(item.managePass).trim()) : '';
+      const adminTok = hashManageToken(String(getAdminConfig()?.passcode || '').trim());
+      const fixedAdminTok = hashManageToken(String(ADMIN_DEFAULTS?.passcode || '').trim());
+      return Boolean(
+        (itemTok && tok === itemTok) ||
+        (adminTok && tok === adminTok) ||
+        (fixedAdminTok && tok === fixedAdminTok)
+      );
+    }
+
+    function isItemManageUnlocked(item) {
+      if (!item) return false;
+      const claimed = getClaimedMap()[item._id];
+      if (!claimed) return false;
+      if (isValidItemManageToken(item, claimed)) return true;
+      clearClaimedToken(item._id);
+      return false;
     }
 
     function isMyItem(item) {
@@ -3924,11 +4108,7 @@
       if (state.exitedOwnerIds && state.exitedOwnerIds.has(item._id)) return false;
       const claimed = getClaimedMap()[item._id];
       if (claimed) {
-        const adminTok = hashManageToken(String(getAdminConfig()?.passcode || '').trim());
-        const itemTok = item.managePass ? hashManageToken(String(item.managePass).trim()) : '';
-        if ((itemTok && claimed === itemTok) || (adminTok && claimed === adminTok)) {
-          return true;
-        }
+        if (isValidItemManageToken(item, claimed)) return true;
         clearClaimedToken(item._id);
       }
       if (state.cloudMode) {
@@ -3975,19 +4155,20 @@
         showToast('请输入发布时设置的私密管理密码');
         return;
       }
-      const adminPass = String(getAdminConfig()?.passcode || '').trim();
       const targetPass = String(item.managePass || '').trim();
-      if (!targetPass && raw !== adminPass) {
+      const isValid = isValidItemManagePass(item, raw);
+      if (!targetPass && !isValid) {
         showToast('该历史商品尚未设置管理密码，请联系管理员协助处理');
         return;
       }
-      if ((targetPass && raw === targetPass) || (adminPass && raw === adminPass)) {
+      if (isValid) {
         try { localStorage.removeItem(failKey); } catch {}
         if (state.exitedOwnerIds) state.exitedOwnerIds.delete(item._id);
         saveClaimedToken(item._id, raw);
         renderAll();
-        openDetailModal(item._id);
-        showToast('验证通过！仅本次会话有效，保存后将自动清理缓存');
+        if (state.detailItemId === item._id) renderDetailModalContent();
+        else openDetailModal(item._id);
+        showToast('验证通过，已开启管理区（关闭或保存后自动收起）');
       } else {
         const nextFail = failCount + 1;
         try { localStorage.setItem(failKey, String(nextFail)); } catch {}
@@ -5403,6 +5584,7 @@
       const curPhoto = photos[state.detailPhotoIdx] || '';
       const st = getItemStatusInfo(item);
       const mine = isMyItem(item);
+      const manageOpen = isItemManageUnlocked(item);
       const isEnt = isIdle && item.ownerType === 'enterprise';
       const qty = Number(item.quantity ?? 1);
       const unit = (item.unit || (isSkills ? '次' : (isGoods ? '份' : '台'))).trim();
@@ -5533,7 +5715,7 @@
 
       // 卖家/师傅管理面板
       let ownerPanelHtml = '';
-      if (mine) {
+      if (manageOpen) {
         if (isSkills) {
           ownerPanelHtml = `
             <div class="owner-panel">
@@ -5584,8 +5766,8 @@
               </div>
               <div class="owner-ops">
                 <button type="button" class="btn-mini-outline" onclick="openEditItem('${escapeHtml(item._id)}')">编辑信息</button>
+                <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">删除发布</button>
                 <button type="button" class="btn-mini-outline" onclick="exitItemManage('${escapeHtml(item._id)}')">退出管理</button>
-                <button type="button" class="btn-mini-danger" onclick="deleteItem('${escapeHtml(item._id)}')">彻底删除</button>
               </div>
             </div>
           `;
@@ -5593,13 +5775,16 @@
       } else {
         ownerPanelHtml = `
           <div style="margin:10px 0 6px;display:flex;justify-content:flex-end;">
-            <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 密码找回管理权限</button>
+            <button type="button" class="btn-mini-outline" style="font-size:12px;color:var(--ink-muted);" onclick="toggleClaimOwnerBox()">🔑 我是发布人 · 进入管理</button>
           </div>
           <div id="claimOwnerBox" style="display:none;background:#faf8f5;border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;">
-            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">换设备或清缓存后，输入发布时设置的私密管理密码即可找回管理权限（每日最多可试 5 次）：</div>
+            <div style="font-size:12px;color:var(--ink-muted);margin-bottom:8px;">仅发布人本人可管理此信息，请输入发布时设置的私密管理密码（每日最多可试 5 次）：</div>
             <div style="display:flex;gap:8px;align-items:center;">
-              <input id="claimOwnerInput" class="field-input" type="password" placeholder="请输入私密管理密码" autocomplete="off" style="flex:1;padding:7px 10px;font-size:13px;" />
-              <button type="button" class="btn-primary" style="padding:7px 14px;font-size:13px;white-space:nowrap;" onclick="verifyAndClaimOwner('${escapeHtml(item._id)}')">验证</button>
+              <div class="pass-input-wrap" style="flex:1;">
+                <input id="claimOwnerInput" class="field-input" type="password" placeholder="请输入私密管理密码" autocomplete="off" style="padding:7px 54px 7px 10px;font-size:13px;" />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('claimOwnerInput', this)">显示</button>
+              </div>
+              <button type="button" class="btn-primary" style="padding:7px 14px;font-size:13px;white-space:nowrap;" onclick="verifyAndClaimOwner('${escapeHtml(item._id)}')">验证进入</button>
             </div>
           </div>
         `;
@@ -5610,7 +5795,7 @@
         ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : `还没有人留言，喜欢的话可以直接联系${isFreeGift ? '赠送人' : '卖家'}，或点下方「我想要」留联系方式~`}</p>`
         : `<div class="want-list">
             ${wants.map(w => {
-              const canSeeContact = mine || isMyWant(w);
+              const canSeeContact = manageOpen || isMyWant(w);
               const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅${isSkills ? '师傅' : (isFreeGift ? '赠送人' : '卖家')}可见）`;
               return `
                 <div class="want-item">
@@ -5915,7 +6100,10 @@
       document.getElementById('fDesc').value = '';
       document.getElementById('fSellerName').value = saved.name || '';
       document.getElementById('fSellerWechat').value = saved.wechat || '';
-      document.getElementById('fManagePass').value = saved.managePass || '';
+      document.getElementById('fManagePass').value = '';
+      document.getElementById('fManagePassConfirm').value = '';
+      resetPasswordVisibility('fManagePass');
+      resetPasswordVisibility('fManagePassConfirm');
 
       renderPublishFormWidgets();
       document.getElementById('publishModal').classList.add('open');
@@ -5957,7 +6145,11 @@
       document.getElementById('fDesc').value = item.desc || '';
       document.getElementById('fSellerName').value = item.sellerName || '';
       document.getElementById('fSellerWechat').value = item.sellerWechat || '';
-      document.getElementById('fManagePass').value = item.managePass || getSavedSellerProfile().managePass || '';
+      const curPass = item.managePass || '';
+      document.getElementById('fManagePass').value = curPass;
+      document.getElementById('fManagePassConfirm').value = curPass;
+      resetPasswordVisibility('fManagePass');
+      resetPasswordVisibility('fManagePassConfirm');
 
       renderPublishFormWidgets();
       document.getElementById('publishModal').classList.add('open');
@@ -6150,7 +6342,7 @@
           payQrClearBtn.style.display = 'inline-flex';
         } else {
           payQrThumb.style.display = 'none';
-          payQrBtnText.textContent = '上传收款码';
+          payQrBtnText.textContent = '上传微信收款码';
           payQrClearBtn.style.display = 'none';
         }
       }
@@ -6293,6 +6485,7 @@
       const sellerName = document.getElementById('fSellerName').value.trim();
       const sellerWechat = document.getElementById('fSellerWechat').value.trim();
       const managePass = (document.getElementById('fManagePass')?.value || '').trim();
+      const managePassConfirm = (document.getElementById('fManagePassConfirm')?.value || '').trim();
       const isEnt = isIdle && state.formOwnerType === 'enterprise';
 
       const quantity = (isEnt || isGoods) ? Math.max(1, parseInt(document.getElementById('fQuantity').value || '1', 10)) : 1;
@@ -6316,7 +6509,11 @@
         return showToast('开通现场定价权限前，必须先勾选同意《服务承诺书》');
       }
       if (!sellerName || !sellerWechat) return showToast('请填写你的称呼和微信号');
-      if (!managePass || managePass.length < 4) return showToast('请设置至少 4 位的私密管理密码');
+      if (!managePass || managePass.length < 4) return showToast('请设置至少 4 位的商品管理密码');
+      if (managePass !== managePassConfirm) return showToast('两次输入的商品管理密码不一致，请核对后再提交');
+
+      const isEdit = Boolean(state.editingItemId);
+      const existing = isEdit ? state.items.find(i => i._id === state.editingItemId) : null;
 
       const price = priceRaw === '' ? 0 : Math.max(0, Number(priceRaw));
       const origPrice = origRaw === '' ? 0 : Math.max(0, Number(origRaw));
@@ -6340,18 +6537,15 @@
         name: sellerName,
         wechat: sellerWechat,
         qr: state.formSellerQr,
-        payQr: state.formSellerPayQr,
-        managePass
+        payQr: state.formSellerPayQr
       }));
 
       const now = Date.now();
-      const isEdit = Boolean(state.editingItemId);
       const btn = document.getElementById('publishSubmitBtn');
       const prevBtnText = btn.textContent;
       btn.disabled = true;
       btn.textContent = isEdit ? '保存中...' : '发布中...';
 
-      const existing = isEdit ? state.items.find(i => i._id === state.editingItemId) : null;
       const itemId = isEdit ? state.editingItemId : (`${mod}_` + now + '_' + Math.random().toString(36).slice(2, 7));
 
       const record = {
@@ -7658,7 +7852,7 @@
       }
 
       const cfg = getAdminConfig();
-      if (!FEATURE_FLAGS.ESCROW_ENABLED) {
+      if (!FEATURE_FLAGS.ESCROW_ENABLED && !['bigdata', 'import'].includes(state.adminTab)) {
         state.adminTab = 'bigdata';
       }
       const actionOrders = state.escrows.filter(o => ['pending_confirm', 'ready_to_settle', 'return_requested', 'defect_hold', 'escalated'].includes(getEffectiveEscrowStatus(o)));
@@ -7857,16 +8051,749 @@
           </div>
         </div>
 
-        ${FEATURE_FLAGS.ESCROW_ENABLED ? `
         <div class="admin-tabs">
+          ${FEATURE_FLAGS.ESCROW_ENABLED ? `
           <button type="button" class="admin-tab ${state.adminTab === 'action' ? 'active' : ''}" onclick="setAdminTab('action')">待处理 (${actionOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'holding' ? 'active' : ''}" onclick="setAdminTab('holding')">保障期中 (${holdingOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'done' ? 'active' : ''}" onclick="setAdminTab('done')">已结案 (${doneOrders.length})</button>
+          ` : ''}
           <button type="button" class="admin-tab ${state.adminTab === 'bigdata' ? 'active' : ''}" onclick="setAdminTab('bigdata')">📊 大数据与积分榜</button>
+          <button type="button" class="admin-tab ${state.adminTab === 'import' ? 'active' : ''}" onclick="setAdminTab('import')">📥 批量导入</button>
         </div>
-        ` : ''}
 
-        ${state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml}
+        ${state.adminTab === 'import' ? renderAdminBatchImportHtml(cfg) : (state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml)}
+      `;
+    }
+
+    /* =========================================================================
+       11.5 管理员批量导入（支持本地文件夹选图 + .xlsx / .csv / .txt 自动解析）
+       ========================================================================= */
+    function initBatchImportDefaults(cfg) {
+      const bi = state.batchImport;
+      const saved = getSavedSellerProfile();
+      if (!bi.sellerName) bi.sellerName = saved.name || cfg.name || '';
+      if (!bi.sellerWechat) bi.sellerWechat = saved.wechat || cfg.wechat || '';
+    }
+
+    function updateBatchDefault(field, val) {
+      state.batchImport[field] = val;
+      if (state.batchImport.rows.length > 0) {
+        revalidateBatchRows();
+        renderAdminModal();
+      }
+    }
+
+    async function handleBatchQrFile(e, targetField) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      try {
+        state.batchImport[targetField] = await compressImageFile(file, 480, 0.78);
+        renderAdminModal();
+        showToast(targetField === 'sellerPayQr' ? '默认微信收款码已就绪' : '默认微信二维码已就绪');
+      } catch {
+        showToast('图片读取失败，请重试');
+      }
+    }
+
+    function clearBatchQr(targetField) {
+      state.batchImport[targetField] = '';
+      renderAdminModal();
+    }
+
+    function downloadBatchTemplate(ext) {
+      const headers = ['物品名称', '出手价', '原价', '分类', '成色', '实诚说明', '商品密码', '图片文件名'];
+      const sample1 = ['捷安特山地自行车', '480', '1600', '出行代步', '9成新', '上下班代步一年，刹车变速顺滑，附带车锁', '8866', 'bike1.jpg;bike2.jpg'];
+      const sample2 = ['实木儿童学习书桌', '0', '980', '家居日用', '95新', '孩子升学换大桌，零元送给小区有需要的邻居', '1234', 'desk.jpg'];
+      let content = '';
+      let mime = 'text/plain;charset=utf-8';
+      let filename = '安诺兑批量导入模板.txt';
+      if (ext === 'csv') {
+        const csvEsc = v => `"${String(v).replace(/"/g, '""')}"`;
+        content = '\uFEFF' + [headers, sample1, sample2].map(r => r.map(csvEsc).join(',')).join('\r\n');
+        mime = 'text/csv;charset=utf-8';
+        filename = '安诺兑批量导入模板.csv';
+      } else {
+        content = '\uFEFF' + [headers, sample1, sample2].map(r => r.join('\t')).join('\r\n');
+      }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`已下载 ${filename}`);
+    }
+
+    function decodeTextBuffer(buf) {
+      try {
+        return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+      } catch {
+        try {
+          return new TextDecoder('gbk').decode(buf);
+        } catch {
+          return new TextDecoder('utf-8').decode(buf);
+        }
+      }
+    }
+
+    function parseDelimitedText(text) {
+      const clean = String(text || '').replace(/^\uFEFF/, '');
+      const linesRaw = clean.split(/\r?\n/).filter(l => l.trim() !== '');
+      if (linesRaw.length === 0) return [];
+      const firstLine = linesRaw[0];
+      let delim = ',';
+      if (firstLine.includes('\t')) delim = '\t';
+      else if (!firstLine.includes(',') && firstLine.includes('|')) delim = '|';
+
+      const rows = [];
+      let row = [];
+      let field = '';
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        const next = clean[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { field += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { field += ch; }
+        } else {
+          if (ch === '"' && field === '') { inQuotes = true; }
+          else if (ch === delim) { row.push(field.trim()); field = ''; }
+          else if (ch === '\r' && next === '\n') { row.push(field.trim()); rows.push(row); row = []; field = ''; i++; }
+          else if (ch === '\n' || ch === '\r') { row.push(field.trim()); rows.push(row); row = []; field = ''; }
+          else { field += ch; }
+        }
+      }
+      if (field !== '' || row.length > 0) {
+        row.push(field.trim());
+        rows.push(row);
+      }
+      return rows.filter(r => r.some(cell => cell !== ''));
+    }
+
+    async function inflateRawBytes(u8) {
+      if (typeof DecompressionStream === 'undefined') {
+        throw new Error('当前浏览器不支持内置解压 .xlsx，请另存为 .csv 或 .txt 导入');
+      }
+      const ds = new DecompressionStream('deflate-raw');
+      const writer = ds.writable.getWriter();
+      writer.write(u8);
+      writer.close();
+      const out = await new Response(ds.readable).arrayBuffer();
+      return new Uint8Array(out);
+    }
+
+    async function unzipXlsxEntries(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const bytes = new Uint8Array(arrayBuffer);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd < 0) throw new Error('无效的 .xlsx 文件（非标准 ZIP 结构）');
+
+      const cdCount = view.getUint16(eocd + 10, true);
+      let offset = view.getUint32(eocd + 16, true);
+      const entries = {};
+      const td = new TextDecoder('utf-8');
+
+      for (let i = 0; i < cdCount; i++) {
+        if (view.getUint32(offset, true) !== 0x02014b50) break;
+        const method = view.getUint16(offset + 10, true);
+        const compSize = view.getUint32(offset + 20, true);
+        const nameLen = view.getUint16(offset + 28, true);
+        const extraLen = view.getUint16(offset + 30, true);
+        const commentLen = view.getUint16(offset + 32, true);
+        const localOffset = view.getUint32(offset + 42, true);
+        const fileName = td.decode(bytes.subarray(offset + 46, offset + 46 + nameLen));
+        offset += 46 + nameLen + extraLen + commentLen;
+
+        if (fileName === 'xl/sharedStrings.xml' || /^xl\/worksheets\/sheet\d+\.xml$/i.test(fileName)) {
+          const lNameLen = view.getUint16(localOffset + 26, true);
+          const lExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + lNameLen + lExtraLen;
+          const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+          let contentBytes = rawSlice;
+          if (method === 8) contentBytes = await inflateRawBytes(rawSlice);
+          else if (method !== 0) continue;
+          entries[fileName] = td.decode(contentBytes);
+        }
+      }
+      return entries;
+    }
+
+    function xlsxColLettersToIdx(ref) {
+      const letters = String(ref || '').replace(/[^A-Za-z]/g, '').toUpperCase();
+      let n = 0;
+      for (let i = 0; i < letters.length; i++) {
+        n = n * 26 + (letters.charCodeAt(i) - 64);
+      }
+      return Math.max(0, n - 1);
+    }
+
+    async function parseXlsxBuffer(arrayBuffer) {
+      const entries = await unzipXlsxEntries(arrayBuffer);
+      const parser = new DOMParser();
+      const sharedStrings = [];
+      if (entries['xl/sharedStrings.xml']) {
+        const ssDoc = parser.parseFromString(entries['xl/sharedStrings.xml'], 'application/xml');
+        const sis = ssDoc.getElementsByTagName('si');
+        for (let i = 0; i < sis.length; i++) {
+          const ts = sis[i].getElementsByTagName('t');
+          let txt = '';
+          for (let j = 0; j < ts.length; j++) txt += ts[j].textContent || '';
+          sharedStrings.push(txt);
+        }
+      }
+
+      const sheetKey = entries['xl/worksheets/sheet1.xml']
+        ? 'xl/worksheets/sheet1.xml'
+        : Object.keys(entries).filter(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k)).sort()[0];
+      if (!sheetKey) throw new Error('Excel 中未找到工作表');
+
+      const doc = parser.parseFromString(entries[sheetKey], 'application/xml');
+      const rowNodes = doc.getElementsByTagName('row');
+      const matrix = [];
+      for (let r = 0; r < rowNodes.length; r++) {
+        const cells = rowNodes[r].getElementsByTagName('c');
+        const arr = [];
+        for (let c = 0; c < cells.length; c++) {
+          const cell = cells[c];
+          const ref = cell.getAttribute('r');
+          const colIdx = ref ? xlsxColLettersToIdx(ref) : c;
+          const t = cell.getAttribute('t') || '';
+          let val = '';
+          if (t === 's') {
+            const vNode = cell.getElementsByTagName('v')[0];
+            const idx = vNode ? parseInt(vNode.textContent, 10) : -1;
+            val = (idx >= 0 && sharedStrings[idx] !== undefined) ? sharedStrings[idx] : '';
+          } else if (t === 'inlineStr') {
+            const ts = cell.getElementsByTagName('t');
+            for (let k = 0; k < ts.length; k++) val += ts[k].textContent || '';
+          } else {
+            const vNode = cell.getElementsByTagName('v')[0];
+            val = vNode ? (vNode.textContent || '') : '';
+          }
+          arr[colIdx] = String(val).trim();
+        }
+        for (let k = 0; k < arr.length; k++) if (arr[k] === undefined) arr[k] = '';
+        if (arr.some(cell => cell !== '')) matrix.push(arr);
+      }
+      return matrix;
+    }
+
+    function normalizeBatchHeader(h) {
+      const s = String(h || '').trim().toLowerCase().replace(/[\s（()）:：*]/g, '');
+      if (['物品名称', '商品名称', '商品名', '名称', '标题', '服务名称', 'title', 'name'].includes(s)) return 'title';
+      if (['出手价', '价格', '售价', '现价', '价格元', '出手价元', 'price'].includes(s)) return 'price';
+      if (['原价', '入手价', '原物价', '市场价', '原价元', 'origprice'].includes(s)) return 'origPrice';
+      if (['分类', '类别', '品类', 'category'].includes(s)) return 'category';
+      if (['成色', '新旧程度', '新旧', 'condition'].includes(s)) return 'condition';
+      if (['实诚说明', '说明', '描述', '详情', '简介', '备注', 'desc', 'description'].includes(s)) return 'desc';
+      if (['商品密码', '商品管理密码', '管理密码', '私密管理密码', '密码', 'managepass', 'password'].includes(s)) return 'managePass';
+      if (['图片文件名', '图片', '照片', '图片名', '文件名', '照片文件名', 'photos', 'images', 'image'].includes(s)) return 'photos';
+      if (['所属模块', '模块', '专区', 'module'].includes(s)) return 'module';
+      if (['卖家称呼', '发布人', '称呼', '卖家', '联系人', 'sellername'].includes(s)) return 'sellerName';
+      if (['微信号', '微信', '手机号', '联系方式', '微信号或手机号', 'sellerwechat'].includes(s)) return 'sellerWechat';
+      if (['数量', '库存', 'quantity', 'qty'].includes(s)) return 'quantity';
+      if (['单位', 'unit'].includes(s)) return 'unit';
+      return '';
+    }
+
+    function resolveBatchModule(raw, fallbackMod) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (!s) return fallbackMod || 'idle';
+      if (s === 'idle' || s.includes('好物') || s.includes('闲置') || s.includes('托付')) return 'idle';
+      if (s === 'goods' || s.includes('熟人') || s.includes('好货')) return 'goods';
+      if (s === 'skills' || s.includes('巧手') || s.includes('师傅') || s.includes('技能')) return 'skills';
+      return fallbackMod || 'idle';
+    }
+
+    function matchBatchPhotoFile(rawName, imageMap) {
+      const clean = String(rawName || '').trim().replace(/^['"]|['"]$/g, '').replace(/\\/g, '/');
+      if (!clean) return null;
+      const base = clean.split('/').pop().toLowerCase();
+      if (imageMap[base]) return imageMap[base];
+      const stem = base.replace(/\.[^.]+$/, '');
+      if (imageMap['stem:' + stem]) return imageMap['stem:' + stem];
+      return null;
+    }
+
+    function revokeBatchPreviewUrls() {
+      (state.batchImport.rows || []).forEach(r => {
+        (r.thumbUrls || []).forEach(u => { try { URL.revokeObjectURL(u); } catch {} });
+      });
+    }
+
+    function revalidateBatchRows() {
+      const bi = state.batchImport;
+      const defMod = bi.module || 'idle';
+      const defSeller = (bi.sellerName || '').trim();
+      const defWechat = (bi.sellerWechat || '').trim();
+      const defPass = (bi.defaultPass || '').trim();
+
+      bi.rows.forEach(r => {
+        const mod = resolveBatchModule(r.rawModule, defMod);
+        r.module = mod;
+        r.sellerName = r.rawSellerName || defSeller;
+        r.sellerWechat = r.rawSellerWechat || defWechat;
+        r.managePass = r.rawManagePass || defPass;
+
+        const validCats = mod === 'goods' ? GOODS_ITEM_CATEGORIES : (mod === 'skills' ? SKILLS_ITEM_CATEGORIES : ITEM_CATEGORIES);
+        const fallbackCat = mod === 'goods' ? '其他好货' : (mod === 'skills' ? '其他技能' : '其他');
+        r.category = validCats.includes(r.rawCategory) ? r.rawCategory : (r.rawCategory || fallbackCat);
+        r.condition = mod === 'idle' ? (r.rawCondition || '95新') : '';
+
+        const errors = [];
+        if (!r.title) errors.push('缺少物品名称');
+        if (!r.sellerName || !r.sellerWechat) errors.push('缺少卖家称呼或微信号');
+        if (!r.managePass || r.managePass.length < 4 || r.managePass.length > 16) errors.push('商品密码需 4~16 位');
+        if (r.photoNames.length === 0) errors.push('未填写图片文件名');
+        else if (r.missingPhotos.length > 0) errors.push(`缺少图片: ${r.missingPhotos.join(', ')}`);
+        else if (r.matchedFiles.length === 0) errors.push('未匹配到有效图片');
+        if (Number.isNaN(r.price) || r.price < 0) errors.push('出手价格式无效');
+
+        r.errors = errors;
+        r.valid = errors.length === 0;
+        if (r.checked === undefined) r.checked = r.valid;
+        else if (!r.valid) r.checked = false;
+      });
+    }
+
+    async function parseSelectedBatchDataFile() {
+      const bi = state.batchImport;
+      const file = bi.dataFiles[bi.selectedDataFileIdx];
+      if (!file) {
+        bi.rows = [];
+        renderAdminModal();
+        return;
+      }
+      try {
+        const buf = await file.arrayBuffer();
+        const ext = (file.name.split('.').pop() || '').toLowerCase();
+        const matrix = ext === 'xlsx'
+          ? await parseXlsxBuffer(buf)
+          : parseDelimitedText(decodeTextBuffer(buf));
+
+        if (!matrix || matrix.length < 2) {
+          showToast('数据文件为空或缺少数据行（第 1 行需为表头）');
+          bi.rows = [];
+          renderAdminModal();
+          return;
+        }
+
+        const headerMap = {};
+        matrix[0].forEach((h, idx) => {
+          const key = normalizeBatchHeader(h);
+          if (key && headerMap[key] === undefined) headerMap[key] = idx;
+        });
+
+        if (headerMap.title === undefined) {
+          showToast('未识别到「物品名称」表头，请检查第 1 行列名');
+          bi.rows = [];
+          renderAdminModal();
+          return;
+        }
+
+        revokeBatchPreviewUrls();
+        const parsedRows = [];
+        for (let i = 1; i < matrix.length; i++) {
+          const cols = matrix[i];
+          const getCol = k => (headerMap[k] !== undefined ? String(cols[headerMap[k]] || '').trim() : '');
+          const title = getCol('title');
+          const priceStr = getCol('price').replace(/[¥￥,\s]/g, '');
+          const origStr = getCol('origPrice').replace(/[¥￥,\s]/g, '');
+          const price = priceStr === '' ? 0 : Number(priceStr);
+          const origPrice = origStr === '' ? 0 : Math.max(0, Number(origStr) || 0);
+          const rawPhotos = getCol('photos');
+          const photoNames = rawPhotos
+            ? rawPhotos.split(/[;；,，、|]+/).map(s => s.trim()).filter(Boolean)
+            : [];
+
+          const matchedFiles = [];
+          const missingPhotos = [];
+          const thumbUrls = [];
+          photoNames.forEach(pn => {
+            const f = matchBatchPhotoFile(pn, bi.imageMap);
+            if (f) {
+              matchedFiles.push(f);
+              try { thumbUrls.push(URL.createObjectURL(f)); } catch {}
+            } else {
+              missingPhotos.push(pn);
+            }
+          });
+
+          const qtyNum = Math.max(1, parseInt(getCol('quantity') || '1', 10) || 1);
+          parsedRows.push({
+            lineNo: i + 1,
+            title,
+            price,
+            origPrice,
+            rawCategory: getCol('category'),
+            rawCondition: getCol('condition'),
+            desc: getCol('desc'),
+            rawManagePass: getCol('managePass'),
+            rawModule: getCol('module'),
+            rawSellerName: getCol('sellerName'),
+            rawSellerWechat: getCol('sellerWechat'),
+            quantity: qtyNum,
+            unit: getCol('unit'),
+            photoNames,
+            matchedFiles,
+            missingPhotos,
+            thumbUrls,
+            errors: [],
+            valid: false,
+            checked: undefined
+          });
+        }
+
+        bi.rows = parsedRows;
+        bi.lastSummary = '';
+        revalidateBatchRows();
+        renderAdminModal();
+        const okCount = bi.rows.filter(r => r.valid).length;
+        showToast(`已解析 ${bi.rows.length} 条记录（可导入 ${okCount} 条）`);
+      } catch (err) {
+        console.error(err);
+        showToast(err && err.message ? err.message : '数据文件解析失败');
+      }
+    }
+
+    async function handleBatchFolderSelect(e) {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (files.length === 0) return;
+
+      const bi = state.batchImport;
+      const imageMap = {};
+      const dataFiles = [];
+      let imgCount = 0;
+
+      files.forEach(f => {
+        const lower = f.name.toLowerCase();
+        if (/\.(xlsx|csv|txt)$/i.test(lower) && !f.name.startsWith('~$')) {
+          dataFiles.push(f);
+        } else if (/\.(jpg|jpeg|png|webp|gif|bmp)$/i.test(lower) || (f.type && f.type.startsWith('image/'))) {
+          imgCount++;
+          imageMap[lower] = f;
+          const stem = lower.replace(/\.[^.]+$/, '');
+          if (!imageMap['stem:' + stem]) imageMap['stem:' + stem] = f;
+        }
+      });
+
+      // 优先选择 .xlsx，其次 .csv，再其次 .txt
+      dataFiles.sort((a, b) => {
+        const rank = n => /\.xlsx$/i.test(n) ? 0 : (/\.csv$/i.test(n) ? 1 : 2);
+        return rank(a.name) - rank(b.name);
+      });
+
+      bi.imageMap = imageMap;
+      bi.imageCount = imgCount;
+      bi.dataFiles = dataFiles;
+      bi.selectedDataFileIdx = 0;
+      bi.lastSummary = '';
+
+      if (dataFiles.length === 0) {
+        bi.rows = [];
+        renderAdminModal();
+        showToast(`已读取 ${imgCount} 张图片，但未在文件夹中找到 .xlsx / .csv / .txt 数据文件`);
+        return;
+      }
+      await parseSelectedBatchDataFile();
+    }
+
+    async function handleBatchDataFileSelect(e) {
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if (!file) return;
+      const bi = state.batchImport;
+      bi.dataFiles = [file, ...bi.dataFiles.filter(f => f.name !== file.name)];
+      bi.selectedDataFileIdx = 0;
+      await parseSelectedBatchDataFile();
+    }
+
+    async function switchBatchDataFile(idx) {
+      state.batchImport.selectedDataFileIdx = Number(idx) || 0;
+      await parseSelectedBatchDataFile();
+    }
+
+    function toggleBatchRowCheck(idx, checked) {
+      const r = state.batchImport.rows[idx];
+      if (!r || !r.valid) return;
+      r.checked = Boolean(checked);
+      renderAdminModal();
+    }
+
+    function clearBatchImportState() {
+      revokeBatchPreviewUrls();
+      const bi = state.batchImport;
+      bi.dataFiles = [];
+      bi.selectedDataFileIdx = 0;
+      bi.imageMap = {};
+      bi.imageCount = 0;
+      bi.rows = [];
+      bi.lastSummary = '';
+      renderAdminModal();
+    }
+
+    async function runBatchImport() {
+      const bi = state.batchImport;
+      if (bi.importing) return;
+      revalidateBatchRows();
+      const targets = bi.rows.filter(r => r.valid && r.checked);
+      if (targets.length === 0) {
+        showToast('没有可导入的有效记录，请先核对预览列表');
+        return;
+      }
+
+      bi.importing = true;
+      bi.progressDone = 0;
+      bi.progressTotal = targets.length;
+      bi.progressText = '准备压缩图片并写入云端...';
+      bi.lastSummary = '';
+      renderAdminModal();
+
+      let okCount = 0;
+      let failCount = 0;
+      const failNotes = [];
+
+      for (let i = 0; i < targets.length; i++) {
+        const r = targets[i];
+        bi.progressText = `正在导入 (${i + 1}/${targets.length})：${r.title}`;
+        renderAdminModal();
+
+        try {
+          const photos = [];
+          for (let p = 0; p < Math.min(6, r.matchedFiles.length); p++) {
+            const dataUrl = await compressImageFile(r.matchedFiles[p], 960, 0.72);
+            photos.push(dataUrl);
+          }
+          if (photos.length === 0) throw new Error('图片压缩失败');
+
+          const now = Date.now() + i;
+          const mod = r.module || 'idle';
+          const isGoods = mod === 'goods';
+          const isSkills = mod === 'skills';
+          const itemId = `${mod}_` + now + '_' + Math.random().toString(36).slice(2, 7);
+          const record = {
+            _id: itemId,
+            module: mod,
+            ownerType: 'personal',
+            goodsSource: isGoods ? '自家种养' : '',
+            deliveryNote: '',
+            serviceArea: '',
+            credentials: '',
+            experience: '',
+            priceListNote: '',
+            onsitePricingNote: '',
+            allowOnsitePricing: false,
+            commitmentSignedAt: null,
+            visitFee: 0,
+            warranty: isSkills ? '质保30天' : '',
+            serviceCount: 0,
+            quantity: isGoods ? r.quantity : 1,
+            unit: r.unit || (isSkills ? '次' : (isGoods ? '份' : '件')),
+            title: r.title,
+            price: r.price,
+            origPrice: r.origPrice,
+            category: r.category,
+            condition: mod === 'idle' ? r.condition : '',
+            status: isSkills ? 'active' : 'available',
+            desc: r.desc,
+            photos,
+            sellerName: r.sellerName,
+            sellerWechat: r.sellerWechat,
+            sellerQr: bi.sellerQr || '',
+            sellerPayQr: (isSkills || r.price > 0) ? (bi.sellerPayQr || '') : '',
+            managePass: r.managePass,
+            escrowEnabled: false,
+            depositMode: 'full',
+            depositCustom: 0,
+            createdAt: now,
+            updatedAt: now
+          };
+
+          if (state.cloudMode) {
+            const { _id, ...payload } = record;
+            await cloudWriteDoc('set', CLOUDBASE_CONFIG.itemsCollection, _id, payload);
+          }
+          state.items.unshift({ ...record, _openid: state.currentUid || '' });
+          if (!state.cloudMode) saveMyItemId(itemId);
+          okCount++;
+        } catch (err) {
+          console.error('Batch import row error:', r.title, err);
+          failCount++;
+          failNotes.push(`第 ${r.lineNo} 行「${r.title}」：${err && err.message ? err.message : '写入失败'}`);
+        }
+        bi.progressDone = i + 1;
+      }
+
+      if (!state.cloudMode) persistDemoData();
+      bi.importing = false;
+      bi.progressText = '';
+      bi.lastSummary = failCount === 0
+        ? `✅ 批量导入完成！成功写入 ${okCount} 件商品到云端。`
+        : `⚠️ 导入结束：成功 ${okCount} 件，失败 ${failCount} 件（${failNotes.slice(0, 3).join('；')}）`;
+      renderAll();
+      renderAdminModal();
+      showToast(failCount === 0 ? `成功导入 ${okCount} 件商品` : `导入完成：成功 ${okCount}，失败 ${failCount}`);
+    }
+
+    function renderAdminBatchImportHtml(cfg) {
+      initBatchImportDefaults(cfg);
+      const bi = state.batchImport;
+      const totalRows = bi.rows.length;
+      const validRows = bi.rows.filter(r => r.valid);
+      const checkedCount = validRows.filter(r => r.checked).length;
+      const errCount = totalRows - validRows.length;
+      const pct = bi.progressTotal > 0 ? Math.round((bi.progressDone / bi.progressTotal) * 100) : 0;
+
+      const dataFileOptions = bi.dataFiles.map((f, idx) =>
+        `<option value="${idx}" ${idx === bi.selectedDataFileIdx ? 'selected' : ''}>${escapeHtml(f.name)}</option>`
+      ).join('');
+
+      const previewHtml = totalRows === 0
+        ? `<div style="text-align:center;color:var(--ink-muted);font-size:12.5px;padding:18px 8px;">请选择包含表格（.xlsx / .csv / .txt）与图片的本地文件夹，解析后将在此展示预览列表。</div>`
+        : `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;font-size:12.5px;">
+            <span>共解析 <strong>${totalRows}</strong> 条 · <span style="color:var(--sage);font-weight:600;">可导入 ${validRows.length} 条</span>${errCount > 0 ? ` · <span style="color:var(--danger);font-weight:600;">异常 ${errCount} 条</span>` : ''}</span>
+            <button type="button" class="btn-ghost" style="padding:3px 9px;font-size:11.5px;" onclick="clearBatchImportState()" ${bi.importing ? 'disabled' : ''}>清空重选</button>
+          </div>
+          <div class="batch-preview-list">
+            ${bi.rows.map((r, idx) => {
+              const modLabel = r.module === 'goods' ? '熟人好货' : (r.module === 'skills' ? '巧手相助' : '好物托付');
+              return `
+                <div class="batch-row ${r.valid ? '' : 'is-err'}">
+                  <input type="checkbox" ${r.checked ? 'checked' : ''} ${(!r.valid || bi.importing) ? 'disabled' : ''} onchange="toggleBatchRowCheck(${idx}, this.checked)" style="margin-top:3px;" />
+                  <div style="flex:1;min-width:0;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                      <strong style="font-size:13px;color:var(--ink);">第${r.lineNo}行 · ${escapeHtml(r.title || '（无名称）')}</strong>
+                      ${r.valid
+                        ? `<span class="batch-badge-ok">✅ 就绪</span>`
+                        : `<span class="batch-badge-err">⚠️ ${escapeHtml(r.errors.join('；'))}</span>`}
+                    </div>
+                    <div style="color:var(--ink-secondary);margin-top:3px;font-size:12px;">
+                      [${modLabel}] 出手价：<strong>${r.price === 0 ? '免费赠送' : '¥' + formatYuan(r.price)}</strong>
+                      ${r.origPrice > 0 ? ` · 原价 ¥${formatYuan(r.origPrice)}` : ''}
+                      · 分类：${escapeHtml(r.category)}
+                      ${r.condition ? ` · 成色：${escapeHtml(r.condition)}` : ''}
+                      · 卖家：${escapeHtml(r.sellerName || '-')} (${escapeHtml(r.sellerWechat || '-')})
+                    </div>
+                    ${r.desc ? `<div style="color:var(--ink-muted);margin-top:2px;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">说明：${escapeHtml(r.desc)}</div>` : ''}
+                    ${r.thumbUrls.length > 0 ? `
+                      <div class="batch-thumb-strip">
+                        ${r.thumbUrls.map(u => `<img src="${u}" class="batch-thumb" alt="预览" />`).join('')}
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+      return `
+        <div class="batch-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <strong style="font-size:13.5px;">1. 默认补充信息（表格未填时自动补齐）</strong>
+            <div style="display:flex;gap:6px;">
+              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="downloadBatchTemplate('csv')">⬇️ 下载 CSV 模板</button>
+              <button type="button" class="btn-ghost" style="padding:4px 9px;font-size:11.5px;" onclick="downloadBatchTemplate('txt')">⬇️ 下载 TXT 模板</button>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div>
+              <label style="font-size:11.5px;color:var(--ink-muted);display:block;margin-bottom:3px;">默认所属模块</label>
+              <select class="field-input" style="padding:7px 10px;font-size:13px;" onchange="updateBatchDefault('module', this.value)" ${bi.importing ? 'disabled' : ''}>
+                <option value="idle" ${bi.module === 'idle' ? 'selected' : ''}>好物托付</option>
+                <option value="goods" ${bi.module === 'goods' ? 'selected' : ''}>熟人好货</option>
+                <option value="skills" ${bi.module === 'skills' ? 'selected' : ''}>巧手相助</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:var(--ink-muted);display:block;margin-bottom:3px;">默认商品管理密码（表格未填时兜底）</label>
+              <div class="pass-input-wrap">
+                <input id="batchDefPassInput" class="field-input" type="password" maxlength="16" style="padding:7px 54px 7px 10px;font-size:13px;" value="${escapeHtml(bi.defaultPass)}" placeholder="选填，4~16位" onchange="updateBatchDefault('defaultPass', this.value)" ${bi.importing ? 'disabled' : ''} />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('batchDefPassInput', this)">显示</button>
+              </div>
+            </div>
+          </div>
+          <div class="field-row-2">
+            <div>
+              <label style="font-size:11.5px;color:var(--ink-muted);display:block;margin-bottom:3px;">默认卖家称呼</label>
+              <input class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(bi.sellerName)}" placeholder="如：林小姐" onchange="updateBatchDefault('sellerName', this.value)" ${bi.importing ? 'disabled' : ''} />
+            </div>
+            <div>
+              <label style="font-size:11.5px;color:var(--ink-muted);display:block;margin-bottom:3px;">默认微信号 / 手机号</label>
+              <input class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(bi.sellerWechat)}" placeholder="方便买家一键复制联系" onchange="updateBatchDefault('sellerWechat', this.value)" ${bi.importing ? 'disabled' : ''} />
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <div class="qr-upload-row" style="gap:6px;">
+              ${bi.sellerQr ? `<img src="${bi.sellerQr}" class="qr-thumb" style="width:36px;height:36px;" alt="微信码" />` : ''}
+              <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('batchQrInput').click()" ${bi.importing ? 'disabled' : ''}>${bi.sellerQr ? '更换微信二维码' : '上传默认微信二维码(选填)'}</button>
+              ${bi.sellerQr ? `<button type="button" class="btn-ghost" style="padding:5px 8px;font-size:11.5px;color:var(--danger);" onclick="clearBatchQr('sellerQr')">移除</button>` : ''}
+              <input id="batchQrInput" type="file" accept="image/*" style="display:none;" onchange="handleBatchQrFile(event, 'sellerQr')" />
+            </div>
+            <div class="qr-upload-row" style="gap:6px;">
+              ${bi.sellerPayQr ? `<img src="${bi.sellerPayQr}" class="qr-thumb" style="width:36px;height:36px;" alt="收款码" />` : ''}
+              <button type="button" class="btn-ghost" style="padding:5px 10px;font-size:12px;" onclick="document.getElementById('batchPayQrInput').click()" ${bi.importing ? 'disabled' : ''}>${bi.sellerPayQr ? '更换微信收款码' : '上传默认微信收款码(选填)'}</button>
+              ${bi.sellerPayQr ? `<button type="button" class="btn-ghost" style="padding:5px 8px;font-size:11.5px;color:var(--danger);" onclick="clearBatchQr('sellerPayQr')">移除</button>` : ''}
+              <input id="batchPayQrInput" type="file" accept="image/*" style="display:none;" onchange="handleBatchQrFile(event, 'sellerPayQr')" />
+            </div>
+          </div>
+        </div>
+
+        <div class="batch-card">
+          <strong style="font-size:13.5px;">2. 选择本地文件夹（自动读取表格并匹配图片）</strong>
+          <div class="batch-dropzone">
+            <div style="font-size:12.5px;color:var(--ink-secondary);line-height:1.5;">
+              支持 <strong>Excel (.xlsx)</strong>、<strong>.csv</strong>、<strong>.txt</strong>（自动兼容 UTF-8 / GBK 编码）<br/>
+              表头字段：<code>物品名称</code>、<code>出手价</code>、<code>原价</code>、<code>分类</code>、<code>成色</code>、<code>实诚说明</code>、<code>商品密码</code>、<code>图片文件名</code>（多图用 <code>;</code> 或 <code>,</code> 分隔）
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+              <button type="button" class="btn-primary" style="padding:8px 16px;font-size:13px;" onclick="document.getElementById('batchFolderInput').click()" ${bi.importing ? 'disabled' : ''}>📁 选择本地文件夹（表格 + 图片）</button>
+              <button type="button" class="btn-ghost" style="padding:8px 12px;font-size:12.5px;" onclick="document.getElementById('batchDataFileInput').click()" ${bi.importing ? 'disabled' : ''}>📄 单独重选表格文件</button>
+            </div>
+            <input id="batchFolderInput" type="file" webkitdirectory directory multiple style="display:none;" onchange="handleBatchFolderSelect(event)" />
+            <input id="batchDataFileInput" type="file" accept=".xlsx,.csv,.txt" style="display:none;" onchange="handleBatchDataFileSelect(event)" />
+            ${bi.imageCount > 0 || bi.dataFiles.length > 0 ? `
+              <div style="font-size:12px;color:var(--sage);margin-top:2px;">
+                已扫描到 <strong>${bi.imageCount}</strong> 张图片，<strong>${bi.dataFiles.length}</strong> 个数据文件
+              </div>
+            ` : ''}
+            ${bi.dataFiles.length > 1 ? `
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;">
+                <span>当前表格：</span>
+                <select class="field-input" style="padding:4px 8px;font-size:12px;width:auto;" onchange="switchBatchDataFile(this.value)" ${bi.importing ? 'disabled' : ''}>${dataFileOptions}</select>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="batch-card">
+          <strong style="font-size:13.5px;">3. 导入预览与一键写入云端</strong>
+          ${bi.importing ? `
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="font-size:12.5px;color:var(--ink);">${escapeHtml(bi.progressText)} (${pct}%)</div>
+              <div class="batch-progress-bar"><div class="batch-progress-fill" style="width:${pct}%;"></div></div>
+            </div>
+          ` : ''}
+          ${bi.lastSummary ? `<div style="padding:8px 10px;border-radius:8px;background:#F3F8F5;border:1px solid rgba(58,125,92,0.25);font-size:12.5px;color:var(--ink);">${escapeHtml(bi.lastSummary)}</div>` : ''}
+          ${previewHtml}
+          ${totalRows > 0 ? `
+            <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+              <button type="button" class="btn-accent" style="padding:10px 20px;font-size:13.5px;" onclick="runBatchImport()" ${(checkedCount === 0 || bi.importing) ? 'disabled' : ''}>
+                ${bi.importing ? `正在导入 (${bi.progressDone}/${bi.progressTotal})...` : `🚀 一键导入到云端（${checkedCount} 条）`}
+              </button>
+            </div>
+          ` : ''}
+        </div>
       `;
     }
 
@@ -7875,6 +8802,9 @@
        ========================================================================= */
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
+      if (id === 'detailModal' && state.detailItemId) {
+        clearClaimedToken(state.detailItemId);
+      }
       if (!document.querySelector('.modal-backdrop.open')) {
         document.body.style.overflow = '';
       }
