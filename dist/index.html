@@ -1634,6 +1634,7 @@
     }
 
     .field-input:focus, .field-textarea:focus { border-color: var(--ink); }
+    .field-input::placeholder, .field-textarea::placeholder { color: #A8A39B; opacity: 1; }
     .field-textarea { min-height: 76px; resize: vertical; line-height: 1.55; }
     .field-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .pass-input-wrap {
@@ -2571,7 +2572,7 @@
           <button id="headerBackBtn" class="btn-ghost" type="button" onclick="goBackOneLevel()" style="padding:5px 10px;font-size:12.5px;white-space:nowrap;">← 返回上页</button>
           <div id="syncBadge" class="sync-badge demo" title="数据同步状态">
             <span class="sync-dot"></span>
-            <span id="syncText">本地体验模式</span>
+            <span id="syncText">正在连接...</span>
           </div>
         </div>
         <div class="header-actions-right">
@@ -2723,7 +2724,7 @@
       <div class="lobby-bottom-bar">
         <div id="lobbySyncBadge" class="sync-badge demo" title="数据同步状态">
           <span class="sync-dot"></span>
-          <span id="lobbySyncText">本地体验模式</span>
+          <span id="lobbySyncText">正在连接...</span>
         </div>
         <button class="btn-ghost" type="button" onclick="openAdminDeskModal()" title="系统管理">
           🛡️ 系统 <span id="lobbyEscrowPendingPill" class="count-pill" style="display:none;">0</span>
@@ -3446,7 +3447,11 @@
       escrowPayItemId: null,
       escrowProofPhoto: '',
       adminUnlocked: sessionStorage.getItem('shichengpu_admin_ok') === '1',
-      adminTab: 'action',         // 'action' | 'holding' | 'done' | 'bigdata' | 'import'
+      adminTab: 'items',          // 'items' | 'action' | 'holding' | 'done' | 'bigdata' | 'import'
+      adminEditTxId: null,
+      adminItemModFilter: 'all',
+      adminItemStatusFilter: 'all',
+      adminItemSearch: '',
       batchImport: {
         module: 'idle',
         sellerName: '',
@@ -4641,7 +4646,7 @@
     }
 
     async function loadCloudData() {
-      setSyncStatus('loading', '同步云端数据...');
+      setSyncStatus('loading', '正在连接...');
       try {
         await ensureCloudBase();
         const [items, wants, escrows] = await Promise.all([
@@ -4652,11 +4657,11 @@
         state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.escrows = escrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        setSyncStatus('online', '云端实时同步');
+        setSyncStatus('online', '网络正常');
         renderAll();
       } catch (err) {
         console.error('[CloudBase]', err);
-        setSyncStatus('error', '云端连接异常');
+        setSyncStatus('error', '网络连接异常');
         showToast('云端加载失败，请检查网络或配置');
       }
     }
@@ -5175,7 +5180,9 @@
         const st = getItemStatusInfo(item);
         const cover = (item.photos && item.photos[0]) || '';
         const photoCount = (item.photos && item.photos.length) || 0;
-        const wantsCount = getWantsForItem(item._id).length;
+        const itemWants = getWantsForItem(item._id);
+        const wantsCount = itemWants.length;
+        const pendingWantsCount = itemWants.filter(w => !w.status || w.status === 'pending').length;
         const mine = isMyItem(item);
         const isEnt = item.ownerType === 'enterprise';
         const qty = Number(item.quantity || 1);
@@ -5213,6 +5220,7 @@
                 <span class="meta-tag">${escapeHtml(item.condition || '95新')}</span>
                 <span class="meta-tag">${escapeHtml(item.category || '其他')}</span>
                 ${mine ? '<span class="meta-tag mine">我发布的</span>' : ''}
+                ${mine && pendingWantsCount > 0 && item.status !== 'sold' ? `<span class="meta-tag" style="background:#FFF3E0;color:#B85D00;border-color:rgba(184,93,0,0.28);font-weight:700;">🔔 ${pendingWantsCount}条新意向待响应</span>` : ''}
               </div>
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
               ${item.desc ? `<p class="card-desc">${escapeHtml(item.desc)}</p>` : ''}
@@ -5259,7 +5267,9 @@
         const st = getItemStatusInfo(item);
         const cover = (item.photos && item.photos[0]) || '';
         const photoCount = (item.photos && item.photos.length) || 0;
-        const wantsCount = getWantsForItem(item._id).length;
+        const itemWants = getWantsForItem(item._id);
+        const wantsCount = itemWants.length;
+        const pendingWantsCount = itemWants.filter(w => !w.status || w.status === 'pending').length;
         const mine = isMyItem(item);
         const qty = Number(item.quantity ?? 1);
         const unit = (item.unit || '份').trim();
@@ -5284,6 +5294,7 @@
                 ${FEATURE_FLAGS.ESCROW_ENABLED && item.escrowEnabled && priceNum > 0 ? `<span class="meta-tag tag-escrow">🛡️ 48h委托担保</span>` : ''}
                 <span class="meta-tag">${escapeHtml(item.category || '其他好货')}</span>
                 ${mine ? '<span class="meta-tag mine">我发布的</span>' : ''}
+                ${mine && pendingWantsCount > 0 && !isSold ? `<span class="meta-tag" style="background:#FFF3E0;color:#B85D00;border-color:rgba(184,93,0,0.28);font-weight:700;">🔔 ${pendingWantsCount}条新意向待响应</span>` : ''}
               </div>
               <h3 class="card-title">${escapeHtml(item.title)}</h3>
               ${item.deliveryNote ? `<div class="skill-area-line">📦 ${escapeHtml(item.deliveryNote)}</div>` : ''}
@@ -5791,16 +5802,68 @@
       }
 
       const isFreeGift = !isGoods && !isSkills && priceNum === 0;
+      const isLinkageMod = isIdle || isGoods;
       const wantsHtml = wants.length === 0
-        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : `还没有人留言，喜欢的话可以直接联系${isFreeGift ? '赠送人' : '卖家'}，或点下方「我想要」留联系方式~`}</p>`
+        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : `还没有人发送预订信号，喜欢的话可直接联系${isFreeGift ? '赠送人' : '卖家'}，或点下方「我想要」发送预订信号~`}</p>`
         : `<div class="want-list">
             ${wants.map(w => {
-              const canSeeContact = manageOpen || isMyWant(w);
+              const myWant = isMyWant(w);
+              const canSeeContact = manageOpen || myWant;
               const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅${isSkills ? '师傅' : (isFreeGift ? '赠送人' : '卖家')}可见）`;
+              const wStatus = w.status || 'pending';
+              let statusPill = '';
+              if (isLinkageMod) {
+                if (wStatus === 'pending') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#FDF3E3;color:#9A6218;margin-left:6px;">⏳ 待卖方响应</span>`;
+                else if (wStatus === 'accepted') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#EDF5F0;color:#2B593F;margin-left:6px;">🤝 已响应 · 锁定预订</span>`;
+                else if (wStatus === 'completed') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#E8F4EC;color:#1F6B43;margin-left:6px;">✅ 已成交</span>`;
+                else if (wStatus === 'rejected') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">已婉拒</span>`;
+                else if (wStatus === 'cancelled') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">预订已取消</span>`;
+              }
+
+              let replyBoxHtml = '';
+              if (isLinkageMod && w.sellerReply) {
+                replyBoxHtml = canSeeContact
+                  ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#F3F8F5;border:1px solid rgba(58,125,92,0.22);font-size:12.5px;color:var(--ink);">
+                       <strong style="color:#2B593F;">💬 ${isFreeGift ? '赠送人' : '卖方'}一对一回复：</strong>${escapeHtml(w.sellerReply)}
+                     </div>`
+                  : `<div style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#FAF8F4;font-size:11.5px;color:var(--ink-muted);">💬 ${isFreeGift ? '赠送人' : '卖方'}已一对一回复（仅买卖双方可见）</div>`;
+              }
+
+              let linkageCtrlHtml = '';
+              if (isLinkageMod && item.status !== 'sold') {
+                if (manageOpen && wStatus === 'pending') {
+                  linkageCtrlHtml = `
+                    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;">
+                      <input id="wantReply_${escapeHtml(w._id)}" class="field-input" type="text" maxlength="120" style="padding:6px 9px;font-size:12.5px;" placeholder="输入一对一回复（如：好的，帮你留着，微信联系自提）" />
+                      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                        <button type="button" class="btn-mini-outline" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'reject')">婉拒</button>
+                        <button type="button" class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'accept')">✅ 响应并锁定预订</button>
+                      </div>
+                    </div>
+                  `;
+                } else if (wStatus === 'accepted') {
+                  const buyerConfirmBtn = myWant
+                    ? `<button type="button" class="btn-accent" style="padding:6px 14px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'buyer')">📦 确认已收到 · 完成成交</button>`
+                    : '';
+                  const sellerBtns = manageOpen
+                    ? `<button type="button" class="btn-mini-outline" onclick="cancelAcceptedWant('${escapeHtml(w._id)}')">↩ 取消预订</button>
+                       <button type="button" class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'seller')">✅ 确认已交付成交</button>`
+                    : '';
+                  if (buyerConfirmBtn || sellerBtns) {
+                    linkageCtrlHtml = `
+                      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center;">
+                        ${buyerConfirmBtn}
+                        ${sellerBtns}
+                      </div>
+                    `;
+                  }
+                }
+              }
+
               return `
                 <div class="want-item">
                   <div class="want-item-head">
-                    <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心邻里')}${w.appointTime ? ` <span class="meta-tag" style="margin-left:4px;font-size:11px;">🕒 ${escapeHtml(w.appointTime)}</span>` : ''}</span>
+                    <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心邻里')}${w.appointTime ? ` <span class="meta-tag" style="margin-left:4px;font-size:11px;">🕒 ${escapeHtml(w.appointTime)}</span>` : ''}${statusPill}</span>
                     <span class="want-time">${formatRelativeTime(w.createdAt)}</span>
                   </div>
                   ${w.note ? `<p class="want-note">${escapeHtml(w.note)}</p>` : ''}
@@ -5808,6 +5871,8 @@
                     <span>联系方式：${contactDisplay}</span>
                     ${canSeeContact ? `<button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制联系方式')">复制</button>` : ''}
                   </div>
+                  ${replyBoxHtml}
+                  ${linkageCtrlHtml}
                 </div>
               `;
             }).join('')}
@@ -5904,14 +5969,14 @@
             </div>
             <form onsubmit="submitWantForm(event, '${escapeHtml(item._id)}')" style="display:flex;flex-direction:column;gap:10px;">
               <div class="field-row-2">
-                <input id="wBuyerName" class="field-input" type="text" maxlength="16" required placeholder="你的称呼（如：3栋小李）" value="${escapeHtml(buyerSaved.name || '')}" />
-                <input id="wBuyerContact" class="field-input" type="text" maxlength="36" required placeholder="微信号或手机号" value="${escapeHtml(buyerSaved.contact || '')}" />
+                <input id="wBuyerName" class="field-input" type="text" maxlength="16" required placeholder="输入联系人名称" value="" autocomplete="off" />
+                <input id="wBuyerContact" class="field-input" type="text" maxlength="36" required placeholder="输入联系电话" value="" autocomplete="off" />
               </div>
               ${isSkills ? `<input id="wAppointTime" class="field-input" type="text" maxlength="40" placeholder="期望上门时间（选填，如：今晚19:00后 / 周六上午 / 已完工好评）" />` : ''}
-              <input id="wBuyerNote" class="field-input" type="text" maxlength="140" placeholder="${isSkills ? '简述需要维修/服务的具体情况，或写下完工后的真实评价~' : '一句话留言（如：想要2份，傍晚方便自提~）'}" />
+              <input id="wBuyerNote" class="field-input" type="text" maxlength="140" placeholder="${isSkills ? '简述需要维修/服务的具体情况，或写下完工后的真实评价~' : '在此一句话留言...'}" value="" autocomplete="off" />
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
-                <span style="font-size:11.5px;color:var(--ink-secondary);">留言公开展示，联系方式仅${isSkills ? '师傅' : '卖家'}可见</span>
-                <button id="wantSubmitBtn" type="submit" class="btn-accent" style="padding:8px 18px;font-size:13px;">${isSkills ? '提交预约/口碑' : '提交意向'}</button>
+                <span style="font-size:11.5px;color:var(--ink-secondary);">${isSkills ? '留言公开展示，联系方式仅师傅可见' : '发出信号后，卖方一对一响应即自动锁定「已预订」'}</span>
+                <button id="wantSubmitBtn" type="submit" class="btn-accent" style="padding:8px 18px;font-size:13px;">${isSkills ? '提交预约/口碑' : '发送预订信号'}</button>
               </div>
             </form>
           </div>
@@ -6037,7 +6102,17 @@
       btn.textContent = '提交中...';
 
       const wantId = 'want_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
-      const record = { _id: wantId, itemId, buyerName, buyerContact, appointTime, note, createdAt: Date.now() };
+      const record = {
+        _id: wantId,
+        itemId,
+        buyerName,
+        buyerContact,
+        appointTime,
+        note,
+        status: isSkills ? 'submitted' : 'pending',
+        sellerReply: '',
+        createdAt: Date.now()
+      };
 
       try {
         if (state.cloudMode) {
@@ -6049,13 +6124,169 @@
         if (!state.cloudMode) persistDemoData();
         renderAll();
         toggleWantForm(false);
-        showToast(isSkills ? '预约/口碑已提交，师傅能看到你的联系方式啦' : '已提交想要意向，卖家能看到你的联系方式啦');
+        showToast(isSkills ? '预约/口碑已提交，师傅能看到你的联系方式啦' : '已发送预订信号，等待卖方一对一响应锁定');
       } catch (err) {
         console.error(err);
         showToast('提交失败，请稍后重试');
       } finally {
         btn.disabled = false;
-        btn.textContent = isSkills ? '提交预约/口碑' : '提交意向';
+        btn.textContent = isSkills ? '提交预约/口碑' : '发送预订信号';
+      }
+    }
+
+    async function saveWantPatch(wantId, patch) {
+      if (state.cloudMode) {
+        await cloudWriteDoc('update', CLOUDBASE_CONFIG.wantsCollection, wantId, patch);
+      } else {
+        persistDemoData();
+      }
+    }
+
+    async function sellerRespondWant(wantId, action) {
+      const w = state.wants.find(x => x._id === wantId);
+      if (!w) return;
+      const item = state.items.find(i => i._id === w.itemId);
+      if (!item) return;
+
+      const replyEl = document.getElementById('wantReply_' + wantId);
+      const rawReply = replyEl ? replyEl.value.trim() : '';
+      const isAccept = action === 'accept';
+      const replyText = rawReply || (isAccept ? '好的，已为你预留，请加微信约定取货/交付时间~' : '抱歉，暂不合适，感谢关注~');
+      const now = Date.now();
+
+      const prevWantStatus = w.status;
+      const prevReply = w.sellerReply;
+      const prevRepliedAt = w.repliedAt;
+      const prevItemStatus = item.status;
+
+      w.status = isAccept ? 'accepted' : 'rejected';
+      w.sellerReply = replyText;
+      w.repliedAt = now;
+      if (isAccept) {
+        item.status = 'reserved';
+        item.updatedAt = now;
+      }
+      renderAll();
+      if (state.detailItemId === item._id) renderDetailModalContent();
+
+      try {
+        await saveWantPatch(wantId, { status: w.status, sellerReply: replyText, repliedAt: now });
+        if (isAccept) {
+          await saveItemPatch(item._id, { status: 'reserved', updatedAt: now });
+        }
+        showToast(isAccept ? '已一对一回复，商品已自动切换为「已预订」' : '已回复并婉拒该意向');
+      } catch (err) {
+        w.status = prevWantStatus;
+        w.sellerReply = prevReply;
+        w.repliedAt = prevRepliedAt;
+        item.status = prevItemStatus;
+        renderAll();
+        if (state.detailItemId === item._id) renderDetailModalContent();
+        console.error(err);
+        showToast(formatCloudWriteError(err, '响应'));
+      }
+    }
+
+    async function cancelAcceptedWant(wantId) {
+      const w = state.wants.find(x => x._id === wantId);
+      if (!w) return;
+      const item = state.items.find(i => i._id === w.itemId);
+      if (!item) return;
+      if (!confirm('确定取消本次预订吗？取消后商品将自动恢复为「在售 / 等有缘人领取」。')) return;
+
+      const now = Date.now();
+      const prevWantStatus = w.status;
+      const prevItemStatus = item.status;
+
+      w.status = 'cancelled';
+      item.status = 'available';
+      item.updatedAt = now;
+      renderAll();
+      if (state.detailItemId === item._id) renderDetailModalContent();
+
+      try {
+        await saveWantPatch(wantId, { status: 'cancelled' });
+        await saveItemPatch(item._id, { status: 'available', updatedAt: now });
+        showToast('已取消预订，商品已自动恢复在售');
+      } catch (err) {
+        w.status = prevWantStatus;
+        item.status = prevItemStatus;
+        renderAll();
+        if (state.detailItemId === item._id) renderDetailModalContent();
+        console.error(err);
+        showToast(formatCloudWriteError(err, '取消预订'));
+      }
+    }
+
+    async function completeLinkedDeal(wantId, role) {
+      const w = state.wants.find(x => x._id === wantId);
+      if (!w) return;
+      const item = state.items.find(i => i._id === w.itemId);
+      if (!item) return;
+
+      const mod = getItemModule(item);
+      const isGoods = mod === 'goods';
+      const promptText = role === 'buyer'
+        ? '确认已收到该物品并完成交易吗？确认后商品将自动更新为「已出」（熟人好货将自动扣减库存）。'
+        : '确认已交付给该买家并完成成交吗？确认后商品将自动更新为「已出」（熟人好货将自动扣减库存）。';
+      if (!confirm(promptText)) return;
+
+      const now = Date.now();
+      const prevWantStatus = w.status;
+      const prevItemStatus = item.status;
+      const prevQty = item.quantity;
+
+      w.status = 'completed';
+      w.completedAt = now;
+      w.completedBy = role;
+
+      const itemPatch = { updatedAt: now };
+      if (isGoods) {
+        const nextQty = Math.max(0, Number(item.quantity ?? 1) - 1);
+        item.quantity = nextQty;
+        item.status = nextQty <= 0 ? 'sold' : 'available';
+        itemPatch.quantity = nextQty;
+        itemPatch.status = item.status;
+      } else {
+        item.status = 'sold';
+        itemPatch.status = 'sold';
+      }
+      item.updatedAt = now;
+
+      renderAll();
+      if (state.detailItemId === item._id) renderDetailModalContent();
+
+      try {
+        await saveWantPatch(wantId, { status: 'completed', completedAt: now, completedBy: role });
+        await saveItemPatch(item._id, itemPatch);
+
+        const isFree = Number(item.price || 0) === 0;
+        const ptsAward = isFree ? calcPointsFromOrigPrice(item.origPrice || 0) : 0;
+        recordTransaction({
+          module: mod,
+          itemId: item._id,
+          itemTitle: item.title,
+          origPrice: Number(item.origPrice || 0),
+          amount: Number(item.price || 0),
+          pointsEarned: ptsAward,
+          sellerName: item.sellerName,
+          sellerWechat: item.sellerWechat,
+          buyerName: w.buyerName || '邻里买家',
+          buyerContact: w.buyerContact || '',
+          source: role === 'buyer' ? '买卖联动 · 买方确认收货成交' : '买卖联动 · 卖方确认交付成交'
+        });
+
+        showToast(isGoods
+          ? (item.status === 'sold' ? '成交确认！库存已归零，商品自动标记为「已售完」' : `成交确认！库存已自动 -1（余 ${item.quantity} ${item.unit || '份'}）`)
+          : (ptsAward > 0 ? `成交确认！商品已自动切换为「已出」，赠送方获 +${ptsAward.toFixed(2)} 积分` : '成交确认！商品已自动切换为「已出」并从前台隐藏'));
+      } catch (err) {
+        w.status = prevWantStatus;
+        item.status = prevItemStatus;
+        item.quantity = prevQty;
+        renderAll();
+        if (state.detailItemId === item._id) renderDetailModalContent();
+        console.error(err);
+        showToast(formatCloudWriteError(err, '确认成交'));
       }
     }
 
@@ -7664,15 +7895,31 @@
 
     function saveAdminProfile() {
       const cfg = getAdminConfig();
-      cfg.name = document.getElementById('admNameInput').value.trim() || ADMIN_DEFAULTS.name;
-      cfg.wechat = document.getElementById('admWxInput').value.trim() || ADMIN_DEFAULTS.wechat;
-      const newPass = document.getElementById('admPassInput')?.value.trim();
-      if (newPass && newPass.length >= 4) cfg.passcode = newPass;
-      const maxLim = Number(document.getElementById('admMaxEscrowInput').value);
-      cfg.maxEscrowAmount = Number.isFinite(maxLim) && maxLim >= 50 ? Math.round(maxLim) : ADMIN_DEFAULTS.maxEscrowAmount;
+      const newPass = (document.getElementById('admPassInput')?.value || '').trim();
+      const newPassConfirm = (document.getElementById('admPassConfirmInput')?.value || '').trim();
+      if (!FEATURE_FLAGS.ESCROW_ENABLED && !newPass && !newPassConfirm) {
+        showToast('请输入要修改的新管理员密码');
+        return;
+      }
+      if (newPass || newPassConfirm) {
+        if (newPass.length < 4 || newPass.length > 16) {
+          showToast('新管理员密码请设置为 4~16 位');
+          return;
+        }
+        if (newPass !== newPassConfirm) {
+          showToast('两次输入的新管理员密码不一致，请核对后再保存');
+          return;
+        }
+        cfg.passcode = newPass;
+      }
+      if (FEATURE_FLAGS.ESCROW_ENABLED) {
+        const maxLim = Number(document.getElementById('admMaxEscrowInput')?.value);
+        cfg.maxEscrowAmount = Number.isFinite(maxLim) && maxLim >= 50 ? Math.round(maxLim) : ADMIN_DEFAULTS.maxEscrowAmount;
+      }
       localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
       renderAll();
-      showToast(newPass ? '配置与新管理员密码已保存' : (FEATURE_FLAGS.ESCROW_ENABLED ? `配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）` : '管理员配置已保存'));
+      renderAdminDeskContent();
+      showToast(newPass ? '新管理员密码已保存生效' : `配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）`);
     }
 
     function adminEditTxRecord(txId) {
@@ -7700,6 +7947,200 @@
       saveTxRecords();
       renderAdminDeskContent();
       showToast('交易流水记录已修改并保存');
+    }
+
+    function toggleAdminTxEdit(txId) {
+      state.adminEditTxId = (state.adminEditTxId === txId) ? null : txId;
+      renderAdminDeskContent();
+    }
+
+    function getAdminItemStatusBadge(item) {
+      if (!item) return { label: '已删除或未在架', color: '#7A756E', bg: '#F2F0EC' };
+      const mod = getItemModule(item);
+      if (mod === 'skills') {
+        return item.status === 'paused'
+          ? { label: '暂休不接单', color: '#8A5A1E', bg: '#FDF3E3' }
+          : { label: '接单中', color: '#2B593F', bg: '#EDF5F0' };
+      }
+      if (mod === 'goods') {
+        const qty = Number(item.quantity ?? 1);
+        if (item.status === 'sold' || qty <= 0) return { label: '已售完', color: '#7A756E', bg: '#F2F0EC' };
+        if (item.status === 'reserved') return { label: '已预订', color: '#A36A1F', bg: '#FDF3E3' };
+        return { label: '现货在售', color: '#2B593F', bg: '#EDF5F0' };
+      }
+      if (item.status === 'sold') return { label: '已出', color: '#7A756E', bg: '#F2F0EC' };
+      if (item.status === 'reserved') return { label: '已预订', color: '#A36A1F', bg: '#FDF3E3' };
+      return Number(item.price || 0) === 0
+        ? { label: '等有缘人领取', color: '#B54D3C', bg: '#FAF0EC' }
+        : { label: '在售', color: '#2B593F', bg: '#EDF5F0' };
+    }
+
+    async function adminSetItemStatusFromTx(itemId, newStatus) {
+      const item = (state.items || []).find(i => i._id === itemId);
+      if (!item) return showToast('未找到对应商品记录');
+      const mod = getItemModule(item);
+      const prevStatus = item.status;
+      const prevQty = item.quantity;
+      const prevUpdatedAt = item.updatedAt;
+      const patch = { status: newStatus, updatedAt: Date.now() };
+      if (mod === 'goods' && newStatus === 'available' && Number(item.quantity ?? 1) <= 0) {
+        patch.quantity = 1;
+        item.quantity = 1;
+      }
+      item.status = newStatus;
+      item.updatedAt = patch.updatedAt;
+      renderAll();
+      renderAdminDeskContent();
+      try {
+        await saveItemPatch(itemId, patch);
+        const badge = getAdminItemStatusBadge(item);
+        showToast(`商品状态已更新为「${badge.label}」`);
+      } catch (err) {
+        item.status = prevStatus;
+        item.quantity = prevQty;
+        item.updatedAt = prevUpdatedAt;
+        renderAll();
+        renderAdminDeskContent();
+        console.error(err);
+        showToast(formatCloudWriteError(err, '修改状态'));
+      }
+    }
+
+    async function adminDeleteItemFromTx(itemId) {
+      const item = (state.items || []).find(i => i._id === itemId);
+      if (!item) return showToast('该商品已不存在');
+      if (!confirm(`确定要删除发布「${item.title}」吗？删除后无法恢复。`)) return;
+      try {
+        if (state.cloudMode) {
+          await cloudWriteDoc('remove', CLOUDBASE_CONFIG.itemsCollection, itemId);
+        }
+        state.items = state.items.filter(i => i._id !== itemId);
+        removeMyItemId(itemId);
+        clearClaimedToken(itemId);
+        if (!state.cloudMode) persistDemoData();
+        renderAll();
+        renderAdminDeskContent();
+        showToast('已删除该商品发布');
+      } catch (err) {
+        console.error(err);
+        showToast(formatCloudWriteError(err, '删除'));
+      }
+    }
+
+    function adminOpenEditItem(itemId) {
+      closeModal('adminDeskModal');
+      openEditItem(itemId);
+    }
+
+    function renderAdminAllItemsHtml() {
+      const modF = state.adminItemModFilter || 'all';
+      const stF = state.adminItemStatusFilter || 'all';
+      const kw = (state.adminItemSearch || '').trim().toLowerCase();
+
+      const filtered = (state.items || []).filter(it => {
+        const mod = getItemModule(it);
+        if (modF !== 'all' && mod !== modF) return false;
+        if (stF !== 'all') {
+          const isClosed = (mod === 'skills' && it.status === 'paused') ||
+            (mod === 'goods' && (it.status === 'sold' || Number(it.quantity ?? 1) <= 0)) ||
+            (mod === 'idle' && it.status === 'sold');
+          const isReserved = it.status === 'reserved';
+          if (stF === 'active' && (isClosed || isReserved)) return false;
+          if (stF === 'reserved' && !isReserved) return false;
+          if (stF === 'closed' && !isClosed) return false;
+        }
+        if (kw) {
+          const hay = [it.title, it.category, it.sellerName, it.sellerWechat, it.desc, it.managePass].filter(Boolean).join(' ').toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const listHtml = filtered.length === 0
+        ? `<div style="text-align:center;color:var(--ink-muted);font-size:13px;padding:24px 8px;">当前筛选条件下暂无物品记录</div>`
+        : filtered.map(it => {
+          const mod = getItemModule(it);
+          const modMeta = getModuleBadgeMeta(mod);
+          const stBadge = getAdminItemStatusBadge(it);
+          const priceNum = Number(it.price || 0);
+          const origNum = Number(it.origPrice || 0);
+          const thumb = (it.photos && it.photos[0]) ? it.photos[0] : '';
+          const statusBtns = mod === 'skills'
+            ? `
+              <button type="button" class="seg-btn ${it.status !== 'paused' ? 'active-available' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(it._id)}', 'active')">接单中</button>
+              <button type="button" class="seg-btn ${it.status === 'paused' ? 'active-sold' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(it._id)}', 'paused')">暂休不接单</button>
+            `
+            : `
+              <button type="button" class="seg-btn ${it.status === 'available' ? 'active-available' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(it._id)}', 'available')">${mod === 'goods' ? '现货在售' : (priceNum === 0 ? '等有缘人领取' : '在售')}</button>
+              <button type="button" class="seg-btn ${it.status === 'reserved' ? 'active-reserved' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(it._id)}', 'reserved')">已预订</button>
+              <button type="button" class="seg-btn ${it.status === 'sold' ? 'active-sold' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(it._id)}', 'sold')">${mod === 'goods' ? '已售完' : '已出'}</button>
+            `;
+          return `
+            <div class="admin-order-card" style="padding:10px 12px;gap:8px;">
+              <div style="display:flex;gap:10px;align-items:flex-start;">
+                ${thumb ? `<img src="${thumb}" alt="缩略图" style="width:52px;height:52px;object-fit:cover;border-radius:8px;border:1px solid var(--border);flex-shrink:0;cursor:zoom-in;" onclick="openLightbox('${thumb.replace(/'/g, "\\'")}')" />` : ''}
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:space-between;">
+                    <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                      <span style="font-size:11px;font-weight:600;padding:1px 6px;border-radius:5px;background:${modMeta.bg};color:${modMeta.color};">${modMeta.label}</span>
+                      <strong style="font-size:13.5px;color:var(--ink);">${escapeHtml(it.title)}</strong>
+                    </div>
+                    <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;color:${stBadge.color};background:${stBadge.bg};">${escapeHtml(stBadge.label)}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;line-height:1.5;">
+                    价格：<strong>${priceNum === 0 ? '免费赠送' : '¥' + formatYuan(priceNum)}</strong>${origNum > 0 ? `（原价 ¥${formatYuan(origNum)}）` : ''}
+                    · 分类：${escapeHtml(it.category || '-')}
+                    ${mod === 'idle' && it.condition ? ` · ${escapeHtml(it.condition)}` : ''}
+                    ${mod === 'goods' ? ` · 库存 ${Number(it.quantity ?? 1)}${escapeHtml(it.unit || '份')}` : ''}
+                  </div>
+                  <div style="font-size:11.5px;color:var(--ink-muted);margin-top:2px;">
+                    发布人：${escapeHtml(it.sellerName || '-')}（${escapeHtml(it.sellerWechat || '-')}） · 管理密码：<code>${escapeHtml(it.managePass || '未设置')}</code>
+                  </div>
+                </div>
+              </div>
+              <div class="owner-status-seg" style="${mod === 'skills' ? 'grid-template-columns:1fr 1fr;' : ''}">${statusBtns}</div>
+              <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+                <button type="button" class="btn-mini-outline" onclick="adminOpenEditItem('${escapeHtml(it._id)}')">✏️ 编辑全部信息</button>
+                <button type="button" class="btn-mini-danger" onclick="adminDeleteItemFromTx('${escapeHtml(it._id)}')">🗑️ 删除发布</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      return `
+        <div class="batch-card" style="gap:8px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+            <strong style="font-size:13px;">全站物品查询与管理（共 ${filtered.length} / ${(state.items || []).length} 件，含已出/隐藏物品）</strong>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <select class="field-input" style="padding:6px 9px;font-size:12.5px;" onchange="state.adminItemModFilter=this.value;renderAdminDeskContent();">
+              <option value="all" ${modF === 'all' ? 'selected' : ''}>全部模块</option>
+              <option value="idle" ${modF === 'idle' ? 'selected' : ''}>好物托付</option>
+              <option value="goods" ${modF === 'goods' ? 'selected' : ''}>熟人好货</option>
+              <option value="skills" ${modF === 'skills' ? 'selected' : ''}>巧手相助</option>
+            </select>
+            <select class="field-input" style="padding:6px 9px;font-size:12.5px;" onchange="state.adminItemStatusFilter=this.value;renderAdminDeskContent();">
+              <option value="all" ${stF === 'all' ? 'selected' : ''}>全部状态</option>
+              <option value="active" ${stF === 'active' ? 'selected' : ''}>在售 / 等领取 / 接单中</option>
+              <option value="reserved" ${stF === 'reserved' ? 'selected' : ''}>已预订</option>
+              <option value="closed" ${stF === 'closed' ? 'selected' : ''}>已出 / 已售完 / 暂休</option>
+            </select>
+          </div>
+          <input class="field-input" style="padding:6px 10px;font-size:12.5px;" value="${escapeHtml(state.adminItemSearch || '')}" placeholder="搜索物品名称、分类、发布人称呼或微信号..." oninput="state.adminItemSearch=this.value;renderAdminDeskContent();" />
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${listHtml}
+        </div>
+      `;
+    }
+
+    function adminDeleteTxRecord(txId) {
+      if (!confirm('确定要删除这条交易流水记录吗？删除后将不再计入积分榜统计。')) return;
+      state.txRecords = (state.txRecords || []).filter(r => r.txId !== txId);
+      if (state.adminEditTxId === txId) state.adminEditTxId = null;
+      saveTxRecords();
+      renderAdminDeskContent();
+      showToast('已删除该条交易流水');
     }
 
     async function adminConfirmDeposit(orderId) {
@@ -7852,8 +8293,8 @@
       }
 
       const cfg = getAdminConfig();
-      if (!FEATURE_FLAGS.ESCROW_ENABLED && !['bigdata', 'import'].includes(state.adminTab)) {
-        state.adminTab = 'bigdata';
+      if (!FEATURE_FLAGS.ESCROW_ENABLED && !['items', 'bigdata', 'import'].includes(state.adminTab)) {
+        state.adminTab = 'items';
       }
       const actionOrders = state.escrows.filter(o => ['pending_confirm', 'ready_to_settle', 'return_requested', 'defect_hold', 'escalated'].includes(getEffectiveEscrowStatus(o)));
       const holdingOrders = state.escrows.filter(o => getEffectiveEscrowStatus(o) === 'holding');
@@ -7918,21 +8359,68 @@
             <strong style="font-size:12.5px;color:var(--ink);">📊 交易流水查询与修改（${filteredTx.length} 笔）</strong>
             <input id="admTxSearchInput" class="field-input" style="max-width:210px;padding:5px 10px;font-size:12px;" value="${escapeHtml(state.adminTxFilter || '')}" placeholder="按交易方名称/电话筛选..." oninput="state.adminTxFilter=this.value;renderAdminDeskContent();" />
           </div>
-          ${filteredTx.slice(0, 30).map(r => `
+          ${filteredTx.slice(0, 30).map(r => {
+            const linkedItem = (state.items || []).find(it => (r.itemId && it._id === r.itemId) || (!r.itemId && it.title === r.itemTitle));
+            const stBadge = getAdminItemStatusBadge(linkedItem);
+            const isExpanded = state.adminEditTxId === r.txId;
+            let statusCtrlHtml = '';
+            if (isExpanded) {
+              if (linkedItem) {
+                const lMod = getItemModule(linkedItem);
+                const lPrice = Number(linkedItem.price || 0);
+                const statusBtns = lMod === 'skills'
+                  ? `
+                    <button type="button" class="seg-btn ${linkedItem.status !== 'paused' ? 'active-available' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(linkedItem._id)}', 'active')">接单中</button>
+                    <button type="button" class="seg-btn ${linkedItem.status === 'paused' ? 'active-sold' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(linkedItem._id)}', 'paused')">暂休不接单</button>
+                  `
+                  : `
+                    <button type="button" class="seg-btn ${linkedItem.status === 'available' ? 'active-available' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(linkedItem._id)}', 'available')">${lMod === 'goods' ? '现货在售' : (lPrice === 0 ? '等有缘人领取' : '在售')}</button>
+                    <button type="button" class="seg-btn ${linkedItem.status === 'reserved' ? 'active-reserved' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(linkedItem._id)}', 'reserved')">已预订</button>
+                    <button type="button" class="seg-btn ${linkedItem.status === 'sold' ? 'active-sold' : ''}" onclick="adminSetItemStatusFromTx('${escapeHtml(linkedItem._id)}', 'sold')">${lMod === 'goods' ? '已售完' : '已出'}</button>
+                  `;
+                statusCtrlHtml = `
+                  <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:11.5px;color:var(--ink-secondary);font-weight:600;">关联物品状态调整（切换为在售/等有缘人领取后将重新在对应模块展示）：</div>
+                    <div class="owner-status-seg" style="${lMod === 'skills' ? 'grid-template-columns:1fr 1fr;' : ''}">${statusBtns}</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                      <button type="button" class="btn-mini-danger" onclick="adminDeleteItemFromTx('${escapeHtml(linkedItem._id)}')">删除发布</button>
+                      <button type="button" class="btn-mini-outline" onclick="adminEditTxRecord('${escapeHtml(r.txId)}')">修改流水信息</button>
+                      <button type="button" class="btn-mini-outline" style="color:var(--danger);" onclick="adminDeleteTxRecord('${escapeHtml(r.txId)}')">删除此流水</button>
+                    </div>
+                  </div>
+                `;
+              } else {
+                statusCtrlHtml = `
+                  <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:11.5px;color:var(--ink-muted);">该流水对应的商品已删除或为历史/演示建档记录，当前不在各模块列表中展示。</div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                      <button type="button" class="btn-mini-outline" onclick="adminEditTxRecord('${escapeHtml(r.txId)}')">修改流水信息</button>
+                      <button type="button" class="btn-mini-danger" onclick="adminDeleteTxRecord('${escapeHtml(r.txId)}')">删除此流水</button>
+                    </div>
+                  </div>
+                `;
+              }
+            }
+            return `
             <div class="admin-order-card" style="padding:10px 12px;">
               <div class="admin-order-top">
-                <span><strong>${escapeHtml(r.txId)}</strong> · ${escapeHtml(r.itemTitle)}</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                  <span><strong>${escapeHtml(r.txId)}</strong> · ${escapeHtml(r.itemTitle)}</span>
+                  <span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;color:${stBadge.color};background:${stBadge.bg};">${escapeHtml(stBadge.label)}</span>
+                </div>
                 <div style="display:flex;align-items:center;gap:6px;">
                   <span style="font-weight:700;color:${r.isFreeGift ? '#C0392B' : 'var(--sage)'};">${r.isFreeGift ? `免费相赠 · +${Number(r.pointsEarned || 0).toFixed(2)}分` : `¥${formatYuan(r.amount)}${Number(r.pointsUsed || 0) > 0 ? ` + ${Number(r.pointsUsed).toFixed(2)}分` : ''}`}</span>
-                  <button type="button" class="btn-ghost" style="padding:2px 7px;font-size:11px;" onclick="adminEditTxRecord('${escapeHtml(r.txId)}')">✏️ 修改</button>
+                  <button type="button" class="btn-ghost" style="padding:2px 7px;font-size:11px;" onclick="toggleAdminTxEdit('${escapeHtml(r.txId)}')">${isExpanded ? '收起' : '✏️ 修改'}</button>
                 </div>
               </div>
               <div class="admin-order-meta" style="font-size:12px;">
                 <div>卖方：<strong>${escapeHtml(r.sellerName)}</strong>（${escapeHtml(r.sellerWechat || '-')}） → 接收方：<strong>${escapeHtml(r.buyerName)}</strong>（${escapeHtml(r.buyerContact || '-')}）</div>
                 <div style="color:var(--ink-muted);">${escapeHtml(r.source)} · ${new Date(r.completedAt || Date.now()).toLocaleString('zh-CN')}</div>
               </div>
+              ${statusCtrlHtml}
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         `;
       }
 
@@ -8029,29 +8517,39 @@
       body.innerHTML = `
         <div class="admin-qr-box">
           <div style="display:flex;align-items:center;justify-content:space-between;">
-            <strong style="font-size:13.5px;">${FEATURE_FLAGS.ESCROW_ENABLED ? '管理员代收款与限额配置' : '系统管理员配置'}</strong>
+            <strong style="font-size:13.5px;">${FEATURE_FLAGS.ESCROW_ENABLED ? '管理员代收款与密码配置' : '🔑 修改系统管理密码'}</strong>
             ${FEATURE_FLAGS.ESCROW_ENABLED ? `<button type="button" class="btn-ghost" style="padding:4px 10px;font-size:12px;" onclick="exportEscrowCSV()">导出台账 CSV</button>` : ''}
           </div>
-          <div class="field-row-2">
-            <input id="admNameInput" class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(cfg.name)}" placeholder="管理员称呼" />
-            <input id="admWxInput" class="field-input" style="padding:7px 10px;font-size:13px;" value="${escapeHtml(cfg.wechat)}" placeholder="管理员微信号" />
-          </div>
-          <div class="field-row-2" style="align-items:center;">
-            <input id="admPassInput" class="field-input" type="password" style="padding:7px 10px;font-size:13px;" placeholder="修改管理员密码（留空则不改）" />
-            <div style="display:${FEATURE_FLAGS.ESCROW_ENABLED ? 'flex' : 'none'};align-items:center;gap:6px;">
-              <label for="admMaxEscrowInput" style="font-size:12px;color:var(--ink-secondary);white-space:nowrap;">上限(元)：</label>
-              <input id="admMaxEscrowInput" class="field-input" type="number" min="50" step="100" style="width:96px;padding:6px 8px;font-size:13px;" value="${escapeHtml(getEscrowMaxLimit())}" />
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label for="admPassInput" style="width:72px;flex-shrink:0;font-size:12.5px;color:var(--ink-secondary);text-align:right;white-space:nowrap;">新密码：</label>
+              <div class="pass-input-wrap" style="flex:1;">
+                <input id="admPassInput" class="field-input" type="password" minlength="4" maxlength="16" style="padding:7px 54px 7px 10px;font-size:13px;" placeholder="请输入 4~16 位新密码" autocomplete="new-password" />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('admPassInput', this)">显示</button>
+              </div>
             </div>
-          </div>
-          <div class="qr-upload-row">
-            ${FEATURE_FLAGS.ESCROW_ENABLED && cfg.qr ? `<img src="${cfg.qr}" class="qr-thumb" alt="收款码" />` : ''}
-            ${FEATURE_FLAGS.ESCROW_ENABLED ? `<button type="button" class="btn-ghost" style="font-size:12.5px;" onclick="document.getElementById('admQrInput').click()">${cfg.qr ? '更换收款码' : '上传管理员微信收款码'}</button>` : ''}
-            <button type="button" class="btn-primary" style="font-size:12.5px;padding:6px 12px;" onclick="saveAdminProfile()">保存配置</button>
-            <input id="admQrInput" type="file" accept="image/*" style="display:none;" onchange="handleAdminQrFile(event)" />
+            <div style="display:flex;align-items:center;gap:8px;">
+              <label for="admPassConfirmInput" style="width:72px;flex-shrink:0;font-size:12.5px;color:var(--ink-secondary);text-align:right;white-space:nowrap;">确认密码：</label>
+              <div class="pass-input-wrap" style="flex:1;">
+                <input id="admPassConfirmInput" class="field-input" type="password" minlength="4" maxlength="16" style="padding:7px 54px 7px 10px;font-size:13px;" placeholder="请再次输入新密码" autocomplete="new-password" />
+                <button type="button" class="pass-toggle-btn" onclick="togglePasswordVisibility('admPassConfirmInput', this)">显示</button>
+              </div>
+            </div>
+            <div style="display:${FEATURE_FLAGS.ESCROW_ENABLED ? 'flex' : 'none'};align-items:center;gap:8px;">
+              <label for="admMaxEscrowInput" style="width:72px;flex-shrink:0;font-size:12.5px;color:var(--ink-secondary);text-align:right;white-space:nowrap;">上限(元)：</label>
+              <input id="admMaxEscrowInput" class="field-input" type="number" min="50" step="100" style="width:120px;padding:6px 8px;font-size:13px;" value="${escapeHtml(getEscrowMaxLimit())}" />
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end;margin-top:2px;">
+              ${FEATURE_FLAGS.ESCROW_ENABLED && cfg.qr ? `<img src="${cfg.qr}" class="qr-thumb" alt="收款码" />` : ''}
+              ${FEATURE_FLAGS.ESCROW_ENABLED ? `<button type="button" class="btn-ghost" style="font-size:12.5px;" onclick="document.getElementById('admQrInput').click()">${cfg.qr ? '更换收款码' : '上传管理员微信收款码'}</button>` : ''}
+              <button type="button" class="btn-primary" style="font-size:13px;padding:7px 18px;" onclick="saveAdminProfile()">确认保存</button>
+              <input id="admQrInput" type="file" accept="image/*" style="display:none;" onchange="handleAdminQrFile(event)" />
+            </div>
           </div>
         </div>
 
         <div class="admin-tabs">
+          <button type="button" class="admin-tab ${state.adminTab === 'items' ? 'active' : ''}" onclick="setAdminTab('items')">📦 全站物品管理 (${(state.items || []).length})</button>
           ${FEATURE_FLAGS.ESCROW_ENABLED ? `
           <button type="button" class="admin-tab ${state.adminTab === 'action' ? 'active' : ''}" onclick="setAdminTab('action')">待处理 (${actionOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'holding' ? 'active' : ''}" onclick="setAdminTab('holding')">保障期中 (${holdingOrders.length})</button>
@@ -8061,7 +8559,7 @@
           <button type="button" class="admin-tab ${state.adminTab === 'import' ? 'active' : ''}" onclick="setAdminTab('import')">📥 批量导入</button>
         </div>
 
-        ${state.adminTab === 'import' ? renderAdminBatchImportHtml(cfg) : (state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml)}
+        ${state.adminTab === 'items' ? renderAdminAllItemsHtml() : (state.adminTab === 'import' ? renderAdminBatchImportHtml(cfg) : (state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml))}
       `;
     }
 
@@ -8079,7 +8577,7 @@
       state.batchImport[field] = val;
       if (state.batchImport.rows.length > 0) {
         revalidateBatchRows();
-        renderAdminModal();
+        renderAdminDeskContent();
       }
     }
 
@@ -8089,7 +8587,7 @@
       if (!file) return;
       try {
         state.batchImport[targetField] = await compressImageFile(file, 480, 0.78);
-        renderAdminModal();
+        renderAdminDeskContent();
         showToast(targetField === 'sellerPayQr' ? '默认微信收款码已就绪' : '默认微信二维码已就绪');
       } catch {
         showToast('图片读取失败，请重试');
@@ -8098,7 +8596,7 @@
 
     function clearBatchQr(targetField) {
       state.batchImport[targetField] = '';
-      renderAdminModal();
+      renderAdminDeskContent();
     }
 
     function downloadBatchTemplate(ext) {
@@ -8369,7 +8867,7 @@
       const file = bi.dataFiles[bi.selectedDataFileIdx];
       if (!file) {
         bi.rows = [];
-        renderAdminModal();
+        renderAdminDeskContent();
         return;
       }
       try {
@@ -8382,7 +8880,7 @@
         if (!matrix || matrix.length < 2) {
           showToast('数据文件为空或缺少数据行（第 1 行需为表头）');
           bi.rows = [];
-          renderAdminModal();
+          renderAdminDeskContent();
           return;
         }
 
@@ -8395,7 +8893,7 @@
         if (headerMap.title === undefined) {
           showToast('未识别到「物品名称」表头，请检查第 1 行列名');
           bi.rows = [];
-          renderAdminModal();
+          renderAdminDeskContent();
           return;
         }
 
@@ -8455,7 +8953,7 @@
         bi.rows = parsedRows;
         bi.lastSummary = '';
         revalidateBatchRows();
-        renderAdminModal();
+        renderAdminDeskContent();
         const okCount = bi.rows.filter(r => r.valid).length;
         showToast(`已解析 ${bi.rows.length} 条记录（可导入 ${okCount} 条）`);
       } catch (err) {
@@ -8500,7 +8998,7 @@
 
       if (dataFiles.length === 0) {
         bi.rows = [];
-        renderAdminModal();
+        renderAdminDeskContent();
         showToast(`已读取 ${imgCount} 张图片，但未在文件夹中找到 .xlsx / .csv / .txt 数据文件`);
         return;
       }
@@ -8526,7 +9024,7 @@
       const r = state.batchImport.rows[idx];
       if (!r || !r.valid) return;
       r.checked = Boolean(checked);
-      renderAdminModal();
+      renderAdminDeskContent();
     }
 
     function clearBatchImportState() {
@@ -8538,7 +9036,7 @@
       bi.imageCount = 0;
       bi.rows = [];
       bi.lastSummary = '';
-      renderAdminModal();
+      renderAdminDeskContent();
     }
 
     async function runBatchImport() {
@@ -8556,7 +9054,7 @@
       bi.progressTotal = targets.length;
       bi.progressText = '准备压缩图片并写入云端...';
       bi.lastSummary = '';
-      renderAdminModal();
+      renderAdminDeskContent();
 
       let okCount = 0;
       let failCount = 0;
@@ -8565,7 +9063,7 @@
       for (let i = 0; i < targets.length; i++) {
         const r = targets[i];
         bi.progressText = `正在导入 (${i + 1}/${targets.length})：${r.title}`;
-        renderAdminModal();
+        renderAdminDeskContent();
 
         try {
           const photos = [];
@@ -8640,7 +9138,7 @@
         ? `✅ 批量导入完成！成功写入 ${okCount} 件商品到云端。`
         : `⚠️ 导入结束：成功 ${okCount} 件，失败 ${failCount} 件（${failNotes.slice(0, 3).join('；')}）`;
       renderAll();
-      renderAdminModal();
+      renderAdminDeskContent();
       showToast(failCount === 0 ? `成功导入 ${okCount} 件商品` : `导入完成：成功 ${okCount}，失败 ${failCount}`);
     }
 
@@ -8801,7 +9299,8 @@
        12. 弹窗与 Lightbox 控制
        ========================================================================= */
     function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('open');
       if (id === 'detailModal' && state.detailItemId) {
         clearClaimedToken(state.detailItemId);
       }
