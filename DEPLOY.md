@@ -1,6 +1,26 @@
-# 「安诺兑」腾讯云开发 CloudBase 上线指南
+# 「安诺兑」部署与上线指南
 
-本目录已按 `wechat-h5-cloudbase-playbook` 规范整理完毕，可直接部署到腾讯云开发静态网站托管并在微信内打开。
+> **当前主线上入口（GitHub Pages + Supabase）**：`https://henanmaosf.github.io/shiwuji/`  
+> **旧腾讯云入口（已设为自动跳转过渡页）**：`https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
+
+## 0. 当前主部署方式（推荐）
+1. **业务主站（GitHub Pages）**：修改根目录 `index.html` 后，同步覆盖 `dist/index.html` 并推送至 GitHub `main` 分支，GitHub Pages 将在约 30–60 秒内自动发布至 `https://henanmaosf.github.io/shiwuji/`。
+   ```powershell
+   Copy-Item index.html dist\index.html -Force
+   git add -A
+   git commit -m "更新说明"
+   git push
+   ```
+2. **旧腾讯云自动跳转过渡页（`tcb_redirect/index.html`）**：原腾讯云静态托管路径 `annuodui` 已改为独立的自动跳转过渡页（保留原有 URL 查询参数与 hash 并自动跳转至新主页，附带手动兜底按钮）。如需更新跳转页：
+   ```powershell
+   tcb hosting deploy tcb_redirect annuodui -e slight-parakeet-d8f9r87y3a5112b6
+   ```
+
+---
+
+## 历史参考：原腾讯云开发 CloudBase 上线指南
+
+以下内容为早期腾讯云开发（CloudBase）全量托管方案的历史配置参考，仅在需要恢复或维护旧 CloudBase 环境时查阅。
 
 ## 1. 上线前配置 CloudBase 环境 ID
 打开 [index.html](file:///f:/myAiPrj/shiwuji/index.html)，找到文件底部 `<script>` 中的 `CLOUDBASE_CONFIG`：

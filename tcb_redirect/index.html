@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <meta http-equiv="refresh" content="1;url=https://henanmaosf.github.io/shiwuji/">
+  <title>正在前往安诺兑新主页...</title>
+  <script>
+    (function () {
+      var targetBase = 'https://henanmaosf.github.io/shiwuji/';
+      var suffix = (window.location.search || '') + (window.location.hash || '');
+      var targetUrl = targetBase + suffix;
+      window.__ANNUODUI_TARGET__ = targetUrl;
+      try {
+        window.location.replace(targetUrl);
+      } catch (e) {
+        window.location.href = targetUrl;
+      }
+    })();
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #faf6f0 0%, #f3ece1 100%);
+      color: #2c241d;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 36px 26px 30px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(92, 62, 34, 0.08);
+      border: 1px solid rgba(180, 140, 96, 0.16);
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: #fdf3e7;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      margin-bottom: 18px;
+    }
+    .spinner {
+      width: 38px;
+      height: 38px;
+      margin: 0 auto 18px;
+      border: 3px solid #f2e6d8;
+      border-top-color: #b85d2b;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #231c16;
+      margin-bottom: 10px;
+    }
+    p.desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #6b5e52;
+      margin-bottom: 24px;
+    }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 999px;
+      background: #b85d2b;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(184, 93, 43, 0.25);
+      transition: opacity 0.15s ease;
+    }
+    .btn:active {
+      opacity: 0.88;
+    }
+    .tip {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #9a8d80;
+      line-height: 1.5;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="badge">安诺兑 · 入口升级</div>
+      <div class="spinner" aria-hidden="true"></div>
+      <h1>正在进入安诺兑新主页</h1>
+      <p class="desc">系统已切换至全新稳定入口，正在为您自动跳转。<br>如页面未自动跳转，请点击下方按钮直接进入。</p>
+      <a id="manualJumpBtn" class="btn" href="https://henanmaosf.github.io/shiwuji/">点击立即进入安诺兑</a>
+      <p class="tip">新地址：https://henanmaosf.github.io/shiwuji/</p>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var targetUrl = window.__ANNUODUI_TARGET__ || ('https://henanmaosf.github.io/shiwuji/' + (window.location.search || '') + (window.location.hash || ''));
+      var btn = document.getElementById('manualJumpBtn');
+      if (btn) {
+        btn.setAttribute('href', targetUrl);
+      }
+      setTimeout(function () {
+        try {
+          window.location.replace(targetUrl);
+        } catch (e) {
+          window.location.href = targetUrl;
+        }
+      }, 300);
+    })();
+  </script>
+</body>
+</html>

@@ -10,9 +10,10 @@
 - **核心代码文件**：
   - 源码：`shiwuji/index.html`（单文件 HTML/CSS/JS，零构建依赖，直连 Supabase PostgREST API）
   - 静态镜像：`shiwuji/dist/index.html`（与根目录 `index.html` 保持同步）
+  - 旧入口跳转页：`shiwuji/tcb_redirect/index.html`（独立部署至原 CloudBase `/annuodui/`，自动跳转至 GitHub Pages 主站并保留参数）
 - **线上访问地址**：
-  - **GitHub Pages（永久免费主地址）**：`https://henanmaosf.github.io/shiwuji/`
-  - 原 CloudBase 静态托管（过渡备用）：`https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
+  - **GitHub Pages（主线上入口，永久免费）**：`https://henanmaosf.github.io/shiwuji/`
+  - 原 CloudBase 静态托管（已设为自动跳转过渡页）：`https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
 - **后端数据库（Supabase 免费版）**：
   - Project URL：`https://gvslnpirunqooupmgiuz.supabase.co`
   - 数据表：`flea_items`（商品）、`flea_wants`（买方意向）、`flea_escrow`（担保单 / 交易流水 / 管理员配置），表结构统一采用 `(id text primary key, data jsonb, created_at bigint)`，前端仅使用 Publishable Key（`apikey` 请求头）读写。
@@ -54,7 +55,7 @@
 
 ### 2.5 系统管理（原「结算台」）
 - 入口：首页底部 `🛡️ 系统`，标题为「系统管理」，提交按钮为「确认」。
-- 默认管理员密码：`6311425`（可在系统管理界面内修改）。
+- 默认管理员密码：已隐藏（首次部署默认口令由管理员私下保管，进入「🛡️ 系统」后可在界面内随时修改）。
 - **密码安全限制**：每人当日最多 **5 次** 输入机会；输错提示当日剩余次数；第 5 次输错自动退出并锁定当日输入，次日自动恢复。
 - 管理功能：三大专区担保单处理、各模块展示物品件数与总价值统计、积分排行榜、全站交易流水检索与修改、CSV 导出。
 
@@ -136,10 +137,10 @@ git commit -m "更新说明"
 git push
 ```
 
-### 5.2 备用：CloudBase 静态托管部署（仅保留 CloudBase 环境时需要）
+### 5.2 旧腾讯云自动跳转页部署（`tcb_redirect/index.html`）
+原 CloudBase `/annuodui/` 路径已改为自动跳转过渡页（指向 `https://henanmaosf.github.io/shiwuji/`），如需更新跳转页：
 ```powershell
-Copy-Item index.html dist\index.html -Force
-tcb hosting deploy dist annuodui -e slight-parakeet-d8f9r87y3a5112b6
+tcb hosting deploy tcb_redirect annuodui -e slight-parakeet-d8f9r87y3a5112b6
 ```
 
 ---
