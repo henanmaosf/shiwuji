@@ -18,6 +18,40 @@
 
 ---
 
+## 0.1 架构迁移记录（2026-12-23：腾讯云 CloudBase → GitHub Pages + Supabase）
+
+### 一、迁移原因
+1. **托管与数据库成本/额度受限**：原腾讯云开发（CloudBase）免费套餐/配额到期后，环境 `slight-parakeet-d8f9r87y3a5112b6` 进入隔离状态（线上访问直接返回 `HTTP 402 ENV_ISOLATED`），导致试用期业务中断且续费成本偏高。
+2. **运维链路偏重**：原方案依赖 CloudBase 前端 SDK、匿名登录、文档型数据库权限规则、V2 云函数（`annuodui-db`）及 OPA 网关策略，排障与跨设备写入维护成本较高。
+3. **追求永久免费、极简免运维**：切换为 **GitHub Pages（静态前端托管） + Supabase 免费版（PostgreSQL + PostgREST API）**，零构建依赖、推送即上线、前端直连 REST 接口，大幅降低长期运营成本与故障面。
+
+### 二、迁移路径（旧架构 → 新架构）
+
+| 层级 | 迁移前（CloudBase） | 迁移后（GitHub Pages + Supabase） |
+| :--- | :--- | :--- |
+| **前端静态托管** | `https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/` | `https://henanmaosf.github.io/shiwuji/`（GitHub `main` 分支 `/` 自动构建） |
+| **后端数据库** | CloudBase 文档型数据库（`flea_items` / `flea_wants` / `flea_escrow`）+ 云函数 `annuodui-db` | Supabase PostgreSQL（`https://gvslnpirunqooupmgiuz.supabase.co`），同名 3 张表统一采用 `(id text primary key, data jsonb, created_at bigint)` |
+| **前端通信方式** | `cloudbase.full.js` SDK + 匿名登录 + 降级调用云函数 | 原生 `fetch` 直连 Supabase PostgREST（`/rest/v1/{table}`），携带 Publishable Key（`apikey` 请求头） |
+| **旧入口兼容** | 原业务页直接挂在 `/annuodui/` | 独立 `tcb_redirect/index.html` 部署至原 `/annuodui/`，保留 `location.search + location.hash` 自动跳转至新主页 |
+| **推广物料与文档** | 指向旧 CloudBase 链接与旧二维码 | 全部切换为新 GitHub Pages 链接、重绘 `800×800` 高清二维码并无损替换两张海报右下角二维码 |
+
+### 三、迁移过程（实操记录）
+1. **数据库层切换（提交 `6900e94`）**：
+   - 在 Supabase 新建 `flea_items`、`flea_wants`、`flea_escrow` 三张 JSONB 表，保留与原业务对象一致的数据模型；
+   - 改造根目录 `index.html`（并同步 `dist/index.html`），引入 `SUPABASE_CONFIG`，将读写、查询、状态更新、库存调整及流水记录全面切换至 Supabase PostgREST API，去除对 CloudBase SDK 与云函数的强依赖。
+2. **旧入口跳转页制作与部署（提交 `ef69cb2`）**：
+   - 新建独立目录 `tcb_redirect/index.html`（不改动业务 `index.html` 与 `dist/index.html`），集成 `location.replace`（保留查询参数与 hash）、`<meta http-equiv="refresh">` 及移动端「点击立即进入安诺兑」兜底按钮；
+   - 执行 `tcb hosting deploy tcb_redirect annuodui -e slight-parakeet-d8f9r87y3a5112b6` 完成上传（注：当前原 CloudBase 环境因隔离返回 `402 ENV_ISOLATED`，若后续解封可立即自动生效；未解封前统一以新链接/新二维码分发）。
+3. **二维码、海报与文档同步更新（提交 `ef69cb2`）**：
+   - 用 `https://henanmaosf.github.io/shiwuji/` 重新生成高清 `posters/安诺兑_正式访问二维码.png`，并精准替换招商海报与用户使用指南海报中的旧二维码区域；
+   - 同步更新 `安诺兑_招商与用户推广手册.md`、`项目运营与运维手册.md`、`DEPLOY.md`、`HANDOFF.md`，并在公开仓库前清除文档中的明文管理员口令。
+4. **GitHub Pages 开通与线上验收**：
+   - 将仓库 `henanmaosf/shiwuji` 由 Private 切换为 Public（满足 GitHub 免费账号开启 Pages 条件）；
+   - 开启 GitHub Pages（Source：`main` 分支 `/`，强制 HTTPS），等待 `pages-build-deployment` 构建与部署完成；
+   - 线上实测 `https://henanmaosf.github.io/shiwuji/` 返回 `HTTP 200`，完整加载「安诺兑」主应用并正常连通 Supabase。
+
+---
+
 ## 历史参考：原腾讯云开发 CloudBase 上线指南
 
 以下内容为早期腾讯云开发（CloudBase）全量托管方案的历史配置参考，仅在需要恢复或维护旧 CloudBase 环境时查阅。

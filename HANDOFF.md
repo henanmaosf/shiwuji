@@ -42,7 +42,7 @@
   - 详情页隐藏「委托收款」区域。
   - 联系方式标题显示 **「物品赠送方联系方式」**（尊重赠送方，不称「卖家」）。
   - 积分提示文案：`零元相赠，按赠送时的原物价 10:1 获积分`（不显示括号换算说明）。
-- 全站云端写操作（编辑、改状态、调库存、重新上架、删除、意向与担保单）：均已校验云端实际写入条数（`assertCloudWriteOk`），同设备直写失败或被权限拦截时自动降级调用云函数 `annuodui-db` 完成云端写入，杜绝“假保存”。
+- 全站云端写操作（编辑、改状态、调库存、重新上架、删除、意向与担保单）：已切换为前端直连 Supabase PostgREST API 并校验云端写入返回，杜绝“假保存”。
 
 ### 2.3 积分体系（10:1）与流水查询
 - 零元相赠交易成功时，赠送方按 `原物价 / 10` 获得积分（保留两位小数，四舍五入）。
@@ -145,5 +145,18 @@ tcb hosting deploy tcb_redirect annuodui -e slight-parakeet-d8f9r87y3a5112b6
 
 ---
 
-## 6. 长期规划提醒
-- 待社区用户验证成熟后，建议注册并备案一个简短自定义域名（如 `annuodui.cn`），绑定到 CloudBase 静态托管，以消除微信内访问默认域名的安全提示并提升打开速度。
+## 6. 架构迁移记录（2026-12-23：CloudBase → GitHub Pages + Supabase）
+- **迁移原因**：原腾讯云开发（CloudBase）免费额度/套餐到期导致环境 `slight-parakeet-d8f9r87y3a5112b6` 被隔离（访问返回 `HTTP 402 ENV_ISOLATED`），且原方案需同时维护 SDK、匿名登录、云函数 `annuodui-db` 与 OPA 策略；为实现长期零成本、免运维稳定运行，决定全面迁移至 **GitHub Pages + Supabase 免费版**。
+- **迁移路径**：
+  - **前端托管**：CloudBase `/annuodui/` → GitHub Pages `https://henanmaosf.github.io/shiwuji/`（原 `/annuodui/` 部署独立跳转页 `tcb_redirect/index.html` 过渡）；
+  - **数据库层**：CloudBase 文档库 + 云函数 `annuodui-db` → Supabase PostgreSQL（`https://gvslnpirunqooupmgiuz.supabase.co`），保留 `flea_items` / `flea_wants` / `flea_escrow` 三张表，统一 `(id text primary key, data jsonb, created_at bigint)` 结构，前端原生 `fetch` 直连 PostgREST。
+- **迁移过程**：
+  1. 在 Supabase 建表并改造 `index.html` / `dist/index.html` 直连 Supabase PostgREST API（提交 `6900e94`）；
+  2. 新建并部署旧入口自动跳转页 `tcb_redirect/index.html`（保留 URL 参数与 hash + 手动兜底按钮），同步重绘 `800×800` 新二维码并无损替换招商海报与用户指南海报中的旧二维码（提交 `ef69cb2`）；
+  3. 清除文档中的明文管理员口令，将仓库 `henanmaosf/shiwuji` 切换为 Public 并开启 GitHub Pages（`main` 分支 `/`，强制 HTTPS），实测 `https://henanmaosf.github.io/shiwuji/` 返回 `HTTP 200` 且 Supabase 读写正常。
+  - 更详尽的对照表与部署说明见 `DEPLOY.md` 第 `0.1` 节。
+
+---
+
+## 7. 长期规划提醒
+- 待社区用户验证成熟后，建议注册并备案一个简短自定义域名（如 `annuodui.cn`），绑定到静态托管/国内 CDN，以进一步提升微信内打开速度并消除海外/默认域名提示。
