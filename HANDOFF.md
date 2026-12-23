@@ -6,18 +6,16 @@
 
 ## 1. 项目概览
 
-- **项目名称**：安诺兑（Annuodui）—— 邻里与熟人圈信任流转、好货推荐与巧手服务担保平台（WeChat H5 + 腾讯云开发 CloudBase）
+- **项目名称**：安诺兑（Annuodui）—— 邻里与熟人圈信任流转、好货推荐与巧手服务担保平台（WeChat H5 + Supabase 免费版 + GitHub Pages 免费静态托管）
 - **核心代码文件**：
-  - 源码：`shiwuji/index.html`（单文件 HTML/CSS/JS，零构建依赖）
-  - 部署目录：`shiwuji/dist/`（仅包含 `index.html` 与 `cloudbase.full.js`，每次修改 `shiwuji/index.html` 后需同步复制到 `shiwuji/dist/index.html`）
-  - 云函数 V2：`shiwuji/functions/annuodui-db/`（`index.js`、`package.json`、`gateway-policy.rego`，解决 PG+pgdoc 环境下跨设备/重新登录后的云端写入权限问题）
+  - 源码：`shiwuji/index.html`（单文件 HTML/CSS/JS，零构建依赖，直连 Supabase PostgREST API）
+  - 静态镜像：`shiwuji/dist/index.html`（与根目录 `index.html` 保持同步）
 - **线上访问地址**：
-  `https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
-- **腾讯云开发环境**：
-  - Env ID：`slight-parakeet-d8f9r87y3a5112b6`（PostgreSQL + pgdoc 文档型数据库 + 云函数 V2 `Nodejs24.11`）
-  - Region：`ap-shanghai`
-  - 静态托管路径：`annuodui`
-  - 云函数名：`annuodui-db`（已绑定服务端 `CLOUDBASE_APIKEY` 并配置 OPA 网关策略仅放行匿名用户调用该函数）
+  - **GitHub Pages（永久免费主地址）**：`https://henanmaosf.github.io/shiwuji/`
+  - 原 CloudBase 静态托管（过渡备用）：`https://slight-parakeet-d8f9r87y3a5112b6-1301471784.tcloudbaseapp.com/annuodui/`
+- **后端数据库（Supabase 免费版）**：
+  - Project URL：`https://gvslnpirunqooupmgiuz.supabase.co`
+  - 数据表：`flea_items`（商品）、`flea_wants`（买方意向）、`flea_escrow`（担保单 / 交易流水 / 管理员配置），表结构统一采用 `(id text primary key, data jsonb, created_at bigint)`，前端仅使用 Publishable Key（`apikey` 请求头）读写。
 
 ---
 
@@ -129,29 +127,20 @@ tcb login
 ---
 
 ## 5. 修改代码后的标准部署流程
-### 5.1 前端静态托管部署
+### 5.1 GitHub Pages 自动发布（推荐）
+直接将修改后的 `index.html`（并同步 `dist/index.html`）提交并推送到 GitHub `main` 分支即可自动生效（约 30–60 秒）：
 ```powershell
-# 1. 同步源码到 dist
 Copy-Item index.html dist\index.html -Force
+git add -A
+git commit -m "更新说明"
+git push
+```
 
-# 2. 部署到腾讯云开发静态托管
+### 5.2 备用：CloudBase 静态托管部署（仅保留 CloudBase 环境时需要）
+```powershell
+Copy-Item index.html dist\index.html -Force
 tcb hosting deploy dist annuodui -e slight-parakeet-d8f9r87y3a5112b6
 ```
-
-### 5.2 云函数 `annuodui-db` 更新与网关策略（仅改动云函数或新建环境时需要）
-```powershell
-# 1. 安装生产依赖（Nodejs24.11 需本地随包上传）
-cd functions\annuodui-db
-npm install --omit=dev
-cd ..\..
-
-# 2. 更新云函数代码（注意用 code update，避免 CLI 3.10.1 fn deploy 已知报错）
-tcb fn code update annuodui-db --dir functions/annuodui-db -e slight-parakeet-d8f9r87y3a5112b6
-
-# 3. 同步 OPA 网关放行策略（允许匿名用户调用 annuodui-db）
-tcb gateway policy set -f functions/annuodui-db/gateway-policy.rego --yes -e slight-parakeet-d8f9r87y3a5112b6
-```
-（详细首次创建与「服务端 API Key」绑定步骤见 `DEPLOY.md`。）
 
 ---
 

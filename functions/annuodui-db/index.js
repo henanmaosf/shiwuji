@@ -25,6 +25,19 @@ exports.main = async (event) => {
   if (!ALLOWED_COLLECTIONS.has(collection)) {
     return { ok: false, code: 'INVALID_COLLECTION', message: '不允许操作该集合' };
   }
+
+  if (action === 'list') {
+    try {
+      const skip = Math.max(0, Number(event?.skip || 0));
+      const limit = Math.max(1, Math.min(50, Number(event?.limit || 10)));
+      const res = await db.collection(collection).skip(skip).limit(limit).get();
+      return { ok: true, data: (res && res.data) || [] };
+    } catch (err) {
+      console.error('[annuodui_db] list', collection, err);
+      return { ok: false, code: err?.code || 'DB_ERROR', message: String(err?.message || err) };
+    }
+  }
+
   if (!id || typeof id !== 'string') {
     return { ok: false, code: 'INVALID_ID', message: '缺少有效的文档 ID' };
   }

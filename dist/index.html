@@ -3296,37 +3296,34 @@
   </div>
 
   <!-- ===== Fullscreen Lightbox ===== -->
-  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+  <div id="lightbox" class="lightbox" onclick="onLightboxBackdropClick(event)" ontouchstart="onLightboxTouchStart(event)" ontouchend="onLightboxTouchEnd(event)" style="touch-action:pan-y;">
+    <button id="lightboxPrevBtn" type="button" class="gallery-nav-btn prev" style="display:none;left:14px;width:40px;height:40px;font-size:24px;" onclick="event.stopPropagation();stepLightboxPhoto(-1)" aria-label="上一张">‹</button>
     <img id="lightboxImg" src="" alt="大图预览" />
+    <button id="lightboxNextBtn" type="button" class="gallery-nav-btn next" style="display:none;right:14px;width:40px;height:40px;font-size:24px;" onclick="event.stopPropagation();stepLightboxPhoto(1)" aria-label="下一张">›</button>
+    <div id="lightboxCounter" style="display:none;position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(0,0,0,0.62);color:#fff;font-size:12.5px;letter-spacing:0.5px;"></div>
   </div>
 
   <!-- Toast -->
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <!-- Local CloudBase SDK (async, with official CDN fallback per Playbook Stage 3) -->
-  <script>
-    window.__cbFallbackLoaded = false;
-    function loadCloudBaseFallback() {
-      if (window.__cbFallbackLoaded || window.cloudbase) return;
-      window.__cbFallbackLoaded = true;
-      var s = document.createElement('script');
-      s.src = 'https://static.cloudbase.net/cloudbase-js-sdk/3.11.3/cloudbase.full.js';
-      s.async = true;
-      document.head.appendChild(s);
-    }
-  </script>
-  <script src="./cloudbase.full.js" async onerror="loadCloudBaseFallback()"></script>
-
   <script>
     /* =========================================================================
-       1. 配置区：腾讯云开发 CloudBase（填入 envId 后自动切换云端多人实时共享）
+       1. 配置区：Supabase PostgreSQL 后端（免费版 REST API 直连，零 SDK 依赖）
        ========================================================================= */
+    const SUPABASE_CONFIG = {
+      url: 'https://gvslnpirunqooupmgiuz.supabase.co',
+      publishableKey: 'sb_publishable_HLjiypWm4YLRXYPH7lgp3A_amTWgd9u',
+      itemsTable: 'flea_items',
+      wantsTable: 'flea_wants',
+      escrowTable: 'flea_escrow'
+    };
+
     const CLOUDBASE_CONFIG = {
-      envId: 'slight-parakeet-d8f9r87y3a5112b6', // 腾讯云开发环境 ID（自动联网，离线回退本地体验模式）
-      itemsCollection: 'flea_items',
-      wantsCollection: 'flea_wants',
-      escrowCollection: 'flea_escrow',
-      writeFunctionName: 'annuodui-db' // 跨设备/重新登录后的云端写入云函数（兜底权限限制）
+      envId: 'supabase-b1',
+      itemsCollection: SUPABASE_CONFIG.itemsTable,
+      wantsCollection: SUPABASE_CONFIG.wantsTable,
+      escrowCollection: SUPABASE_CONFIG.escrowTable,
+      writeFunctionName: ''
     };
 
     const FEATURE_FLAGS = {
@@ -3429,7 +3426,7 @@
       currentUid: '',
       exitedOwnerIds: new Set(),
       cloudReady: false,
-      cloudMode: Boolean(CLOUDBASE_CONFIG.envId),
+      cloudMode: Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey),
       detailItemId: null,
       detailPhotoIdx: 0,
       editingItemId: null,
@@ -4517,130 +4514,141 @@
     }
 
     /* =========================================================================
-       5. 腾讯云开发 CloudBase 接入
+       5. Supabase REST API 接入（方案 B1：零 SDK 直连，跨设备实时读写）
        ========================================================================= */
-    function waitForCloudBaseSdk(timeoutMs = 25000) {
-      return new Promise((resolve, reject) => {
-        if (window.cloudbase) return resolve(window.cloudbase);
-        const start = Date.now();
-        const fallbackTimer = setTimeout(() => {
-          if (!window.cloudbase) loadCloudBaseFallback();
-        }, 6000);
-        const timer = setInterval(() => {
-          if (window.cloudbase) {
-            clearInterval(timer);
-            clearTimeout(fallbackTimer);
-            resolve(window.cloudbase);
-          } else if (Date.now() - start >= timeoutMs) {
-            clearInterval(timer);
-            clearTimeout(fallbackTimer);
-            reject(new Error('CloudBase SDK 加载超时'));
-          }
-        }, 120);
-      });
+    function getOrCreateDeviceUid() {
+      const k = 'annuodui_device_uid_v1';
+      try {
+        let uid = localStorage.getItem(k);
+        if (!uid) {
+          uid = 'u_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+          localStorage.setItem(k, uid);
+        }
+        return uid;
+      } catch {
+        return 'u_' + Date.now().toString(36);
+      }
     }
 
     async function ensureCloudBase() {
-      if (!CLOUDBASE_CONFIG.envId) return false;
-      if (cbDb && state.cloudReady) return true;
-      const sdk = await waitForCloudBaseSdk(25000);
-      if (!cbApp) cbApp = sdk.init({ env: CLOUDBASE_CONFIG.envId });
-      if (!cbAuth) cbAuth = cbApp.auth({ persistence: 'local' });
-      let loginState = await cbAuth.getLoginState();
-      if (!loginState) {
-        if (typeof cbAuth.signInAnonymously === 'function') {
-          await cbAuth.signInAnonymously();
-        } else if (typeof cbAuth.anonymousAuthProvider === 'function') {
-          await cbAuth.anonymousAuthProvider().signIn();
-        }
-        loginState = await cbAuth.getLoginState();
-      }
-      state.currentUid = (loginState && loginState.user && loginState.user.uid) || '';
-      if (!cbDb) cbDb = cbApp.database();
+      if (!SUPABASE_CONFIG.url || !SUPABASE_CONFIG.publishableKey) return false;
+      if (!state.currentUid) state.currentUid = getOrCreateDeviceUid();
       state.cloudReady = true;
       return true;
     }
 
-    function assertCloudWriteOk(res, op = 'update') {
-      if (res && res.code) {
-        throw new Error(`${res.code}: ${res.message || 'cloud write failed'}`);
-      }
-      if (op === 'update') {
-        const updated = Number(res?.updated ?? res?.stats?.updated ?? -1);
-        if (updated === 0) {
-          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not found');
-        }
-      } else if (op === 'remove') {
-        const deleted = Number(res?.deleted ?? res?.stats?.deleted ?? -1);
-        if (deleted === 0) {
-          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not found');
-        }
-      } else if (op === 'set') {
-        const updated = Number(res?.updated ?? res?.stats?.updated ?? -1);
-        const hasUpsert = Boolean(res?.upsertedId || res?.id || res?._id);
-        if (updated === 0 && !hasUpsert) {
-          throw new Error('CLOUD_WRITE_ZERO: permission denied or document not written');
-        }
-      }
+    function sbHeaders(extra) {
+      return Object.assign({
+        apikey: SUPABASE_CONFIG.publishableKey,
+        'Content-Type': 'application/json'
+      }, extra || {});
     }
 
     function formatCloudWriteError(err, actionLabel = '保存') {
       const msg = String(err?.message || err?.code || '');
-      if (/CLOUD_WRITE_ZERO|permission|denied|auth/i.test(msg)) {
-        return `${actionLabel}失败：云端权限受限，请确认云函数 ${CLOUDBASE_CONFIG.writeFunctionName} 已部署并开启 API Key`;
+      if (/42501|permission|denied|401|403/i.test(msg)) {
+        return `${actionLabel}失败：Supabase 表权限受限，请检查 RLS 与 GRANT 策略`;
       }
-      return `${actionLabel}失败：${msg ? msg.slice(0, 48) : '请检查网络或云函数配置'}`;
+      return `${actionLabel}失败：${msg ? msg.slice(0, 60) : '请检查网络连接'}`;
     }
 
-    async function cloudWriteViaFunction(action, collection, id, data) {
-      await ensureCloudBase();
-      const callRes = await cbApp.callFunction({
-        name: CLOUDBASE_CONFIG.writeFunctionName,
-        data: { action, collection, id, data }
-      });
-      const result = callRes?.result;
-      if (!result || result.ok !== true) {
-        throw new Error(result?.message || result?.code || '云函数写入失败');
+    async function sbFetchRowData(tableName, id) {
+      const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(tableName)}?id=eq.${encodeURIComponent(id)}&select=id,data,created_at`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${txt}`);
       }
-      assertCloudWriteOk(result, action);
-      return result;
+      const rows = await res.json();
+      return Array.isArray(rows) && rows.length > 0 ? rows[0] : null;
     }
 
     async function cloudWriteDoc(action, collection, id, data) {
       await ensureCloudBase();
-      const docRef = cbDb.collection(collection).doc(id);
-      try {
-        let res;
-        if (action === 'update') {
-          res = await docRef.update(data);
-        } else if (action === 'set') {
-          res = await docRef.set(data);
-        } else if (action === 'remove') {
-          res = await docRef.remove();
-        } else {
-          throw new Error('未知写入操作: ' + action);
+      const base = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(collection)}`;
+
+      if (action === 'set') {
+        const clean = { ...(data || {}) };
+        delete clean._id;
+        if (!clean._openid && state.currentUid) clean._openid = state.currentUid;
+        const now = Date.now();
+        const createdAt = Number(clean.createdAt || clean.completedAt || now) || now;
+        const res = await fetch(`${base}?on_conflict=id`, {
+          method: 'POST',
+          headers: sbHeaders({ Prefer: 'resolution=merge-duplicates,return=representation' }),
+          body: JSON.stringify({ id, data: clean, created_at: createdAt })
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${txt}`);
         }
-        assertCloudWriteOk(res, action);
-        return res;
-      } catch (err) {
-        const msg = String(err?.message || err?.code || '');
-        const shouldFallback = CLOUDBASE_CONFIG.writeFunctionName
-          && /CLOUD_WRITE_ZERO|permission|denied|auth|not found/i.test(msg);
-        if (!shouldFallback) throw err;
-        return await cloudWriteViaFunction(action, collection, id, data);
+        return await res.json();
       }
+
+      if (action === 'update') {
+        const patch = { ...(data || {}) };
+        delete patch._id;
+        const existingRow = await sbFetchRowData(collection, id);
+        if (!existingRow) {
+          throw new Error('CLOUD_WRITE_ZERO: document not found');
+        }
+        const merged = { ...(existingRow.data || {}), ...patch };
+        if (!merged.updatedAt) merged.updatedAt = Date.now();
+        const res = await fetch(`${base}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: sbHeaders({ Prefer: 'return=representation' }),
+          body: JSON.stringify({ data: merged })
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+        const rows = await res.json();
+        if (!Array.isArray(rows) || rows.length === 0) {
+          throw new Error('CLOUD_WRITE_ZERO: no rows updated');
+        }
+        return rows;
+      }
+
+      if (action === 'remove') {
+        const res = await fetch(`${base}?id=eq.${encodeURIComponent(id)}`, {
+          method: 'DELETE',
+          headers: sbHeaders({ Prefer: 'return=representation' })
+        });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+        return await res.json();
+      }
+
+      throw new Error('未知写入操作: ' + action);
     }
 
-    async function fetchAllCollection(colName, pageSize) {
-      const col = cbDb.collection(colName);
+    async function fetchAllCollection(colName, pageSize = 50) {
       const all = [];
       let offset = 0;
+      const limit = Math.max(10, Number(pageSize) || 50);
       while (true) {
-        const res = await col.skip(offset).limit(pageSize).get();
-        const batch = (res && res.data) || [];
-        all.push(...batch);
-        if (batch.length < pageSize) break;
-        offset += pageSize;
+        const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(colName)}?select=id,data,created_at&order=created_at.desc&limit=${limit}&offset=${offset}`;
+        const res = await fetch(url, { headers: sbHeaders() });
+        if (!res.ok) {
+          const txt = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}: ${txt}`);
+        }
+        const batch = await res.json();
+        if (!Array.isArray(batch)) break;
+        batch.forEach(row => {
+          const d = (row && row.data && typeof row.data === 'object') ? row.data : {};
+          all.push({
+            ...d,
+            _id: row.id,
+            createdAt: d.createdAt != null ? d.createdAt : (Number(row.created_at) || 0),
+            updatedAt: d.updatedAt != null ? d.updatedAt : (Number(row.created_at) || 0)
+          });
+        });
+        if (batch.length < limit) break;
+        offset += batch.length;
       }
       return all;
     }
@@ -4649,20 +4657,47 @@
       setSyncStatus('loading', '正在连接...');
       try {
         await ensureCloudBase();
-        const [items, wants, escrows] = await Promise.all([
-          fetchAllCollection(CLOUDBASE_CONFIG.itemsCollection, 20),
+        const [items, wants, rawEscrowDocs] = await Promise.all([
+          fetchAllCollection(CLOUDBASE_CONFIG.itemsCollection, 30),
           fetchAllCollection(CLOUDBASE_CONFIG.wantsCollection, 100),
           fetchAllCollection(CLOUDBASE_CONFIG.escrowCollection, 100).catch(() => [])
         ]);
+        const escrows = [];
+        const cloudTx = [];
+        let cloudAdminCfg = null;
+        (rawEscrowDocs || []).forEach(d => {
+          if (!d) return;
+          if (d._id === 'sys_admin_config' || d.docType === 'admin_config') {
+            cloudAdminCfg = d;
+          } else if (d.docType === 'tx_record') {
+            cloudTx.push(d);
+          } else {
+            escrows.push(d);
+          }
+        });
         state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.escrows = escrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        state.txRecords = cloudTx.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+        saveTxRecords();
+        if (cloudAdminCfg) {
+          const mergedCfg = {
+            ...ADMIN_DEFAULTS,
+            ...getAdminConfig(),
+            passcode: cloudAdminCfg.passcode || ADMIN_DEFAULTS.passcode,
+            name: cloudAdminCfg.name || ADMIN_DEFAULTS.name,
+            wechat: cloudAdminCfg.wechat || ADMIN_DEFAULTS.wechat,
+            qr: cloudAdminCfg.qr || '',
+            maxEscrowAmount: Number(cloudAdminCfg.maxEscrowAmount || ADMIN_DEFAULTS.maxEscrowAmount)
+          };
+          try { localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(mergedCfg)); } catch {}
+        }
         setSyncStatus('online', '网络正常');
         renderAll();
       } catch (err) {
-        console.error('[CloudBase]', err);
+        console.error('[Supabase]', err);
         setSyncStatus('error', '网络连接异常');
-        showToast('云端加载失败，请检查网络或配置');
+        showToast('云端加载失败，请检查网络或 Supabase 配置');
       }
     }
 
@@ -4847,6 +4882,34 @@
       try { localStorage.setItem(LS_KEYS.TX_RECORDS, JSON.stringify(state.txRecords || [])); } catch {}
     }
 
+    async function syncTxRecordToCloud(rec) {
+      if (!state.cloudMode || !rec) return;
+      const docId = rec._id || ('tx_' + rec.txId);
+      rec._id = docId;
+      rec.docType = 'tx_record';
+      const { _id, _openid, ...payload } = rec;
+      await cloudWriteDoc('set', CLOUDBASE_CONFIG.escrowCollection, docId, { ...payload, docType: 'tx_record' });
+    }
+
+    async function removeTxRecordFromCloud(rec) {
+      if (!state.cloudMode || !rec) return;
+      const docId = rec._id || ('tx_' + rec.txId);
+      await cloudWriteDoc('remove', CLOUDBASE_CONFIG.escrowCollection, docId);
+    }
+
+    async function syncAdminConfigToCloud(cfg) {
+      if (!state.cloudMode || !cfg) return;
+      await cloudWriteDoc('set', CLOUDBASE_CONFIG.escrowCollection, 'sys_admin_config', {
+        docType: 'admin_config',
+        passcode: String(cfg.passcode || ADMIN_DEFAULTS.passcode).trim(),
+        name: cfg.name || ADMIN_DEFAULTS.name,
+        wechat: cfg.wechat || ADMIN_DEFAULTS.wechat,
+        qr: cfg.qr || '',
+        maxEscrowAmount: Number(cfg.maxEscrowAmount || ADMIN_DEFAULTS.maxEscrowAmount),
+        updatedAt: Date.now()
+      });
+    }
+
     function calcPointsFromOrigPrice(origPrice) {
       const p = Math.max(0, Number(origPrice || 0));
       return Math.round((p / 10) * 100) / 100;
@@ -4968,8 +5031,11 @@
       const origPrice = Number(tx.origPrice || 0);
       const pointsEarned = tx.pointsEarned != null ? round2(tx.pointsEarned) : (isFree ? calcPointsFromOrigPrice(origPrice) : 0);
       const pointsUsed = round2(tx.pointsUsed || 0);
+      const txId = tx.txId || ('TX-' + Date.now().toString().slice(-6));
       const rec = {
-        txId: tx.txId || ('TX-' + Date.now().toString().slice(-6)),
+        _id: 'tx_' + txId,
+        docType: 'tx_record',
+        txId,
         module: tx.module || 'idle',
         itemId: tx.itemId || '',
         itemTitle: tx.itemTitle || '',
@@ -4987,6 +5053,7 @@
       };
       state.txRecords.unshift(rec);
       saveTxRecords();
+      syncTxRecordToCloud(rec).catch(err => console.error('[tx cloud sync]', err));
       return rec;
     }
 
@@ -5091,6 +5158,8 @@
       const skillsItems = state.items.filter(i => getItemModule(i) === 'skills');
 
       const idleAvail = idleItems.filter(i => i.status === 'available').length;
+      const idleReserved = idleItems.filter(i => i.status === 'reserved').length;
+      const idleShown = idleAvail + idleReserved;
       const idleSold = idleItems.filter(i => i.status === 'sold').length;
       const goodsAvail = goodsItems.filter(i => i.status !== 'sold' && Number(i.quantity ?? 1) > 0).length;
       const goodsSold = goodsItems.filter(i => i.status === 'sold' || Number(i.quantity ?? 1) <= 0).length;
@@ -5124,7 +5193,7 @@
 
       // Module 1 controls
       document.getElementById('myBanner').classList.toggle('show', state.activeView === 'idle' && state.onlyMine);
-      document.getElementById('galleryStats').textContent = `在售 ${idleAvail} 件 · 已出 ${idleSold} 件（售出自动下架）`;
+      document.getElementById('galleryStats').textContent = `当前展示 ${idleShown} 件（在售 ${idleAvail}${idleReserved > 0 ? ` · 已预订 ${idleReserved}` : ''}）· 已出 ${idleSold} 件`;
       document.getElementById('btnOnlyAvailable').classList.toggle('active', state.onlyAvailable);
       document.getElementById('viewSingleBtn').classList.toggle('active', state.viewMode === 'single');
       document.getElementById('viewDoubleBtn').classList.toggle('active', state.viewMode === 'double');
@@ -5711,8 +5780,8 @@
       }
 
       const galleryHtml = `
-        <div class="detail-gallery">
-          <img src="${curPhoto}" alt="${escapeHtml(item.title)}" onclick="openLightbox('${curPhoto.replace(/'/g, "\\'")}')" />
+        <div class="detail-gallery" style="touch-action:pan-y;" ontouchstart="onDetailGalleryTouchStart(event)" ontouchend="onDetailGalleryTouchEnd(event)">
+          <img src="${curPhoto}" alt="${escapeHtml(item.title)}" onclick="openDetailLightbox()" />
           ${photos.length > 1 ? `
             <button type="button" class="gallery-nav-btn prev" onclick="stepDetailPhoto(-1)" aria-label="上一张">‹</button>
             <button type="button" class="gallery-nav-btn next" onclick="stepDetailPhoto(1)" aria-label="下一张">›</button>
@@ -5720,7 +5789,7 @@
               ${photos.map((_, idx) => `<span class="gallery-dot ${idx === state.detailPhotoIdx ? 'active' : ''}" onclick="jumpDetailPhoto(${idx})"></span>`).join('')}
             </div>
           ` : ''}
-          <span class="zoom-hint">${isSkills ? '完工/维修案例实拍 · 点击放大' : '点击放大原图'}</span>
+          <span class="zoom-hint">${photos.length > 1 ? '左右滑动切图 · 点击放大' : (isSkills ? '完工/维修案例实拍 · 点击放大' : '点击放大原图')}</span>
         </div>
       `;
 
@@ -6012,6 +6081,36 @@
           </button>
         `}
       `;
+    }
+
+    let _detailTouchStartX = 0;
+    let _detailTouchStartY = 0;
+    let _detailJustSwipedAt = 0;
+
+    function onDetailGalleryTouchStart(e) {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      _detailTouchStartX = t.clientX;
+      _detailTouchStartY = t.clientY;
+    }
+
+    function onDetailGalleryTouchEnd(e) {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - _detailTouchStartX;
+      const dy = t.clientY - _detailTouchStartY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+        _detailJustSwipedAt = Date.now();
+        stepDetailPhoto(dx < 0 ? 1 : -1);
+      }
+    }
+
+    function openDetailLightbox() {
+      if (Date.now() - _detailJustSwipedAt < 350) return;
+      const item = state.items.find(i => i._id === state.detailItemId);
+      const photos = (item && item.photos && item.photos.length) ? item.photos : [];
+      if (photos.length === 0) return;
+      openLightbox(photos[state.detailPhotoIdx] || photos[0], photos, state.detailPhotoIdx);
     }
 
     function stepDetailPhoto(delta) {
@@ -7886,14 +7985,16 @@
         const cfg = getAdminConfig();
         cfg.qr = dataUrl;
         localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
+        await syncAdminConfigToCloud(cfg);
         renderAdminDeskContent();
-        showToast('管理员微信收款码已更新');
-      } catch {
-        showToast('收款码读取失败');
+        showToast('管理员微信收款码已同步至云端');
+      } catch (err) {
+        console.error(err);
+        showToast('收款码更新失败，请重试');
       }
     }
 
-    function saveAdminProfile() {
+    async function saveAdminProfile() {
       const cfg = getAdminConfig();
       const newPass = (document.getElementById('admPassInput')?.value || '').trim();
       const newPassConfirm = (document.getElementById('admPassConfirmInput')?.value || '').trim();
@@ -7916,13 +8017,19 @@
         const maxLim = Number(document.getElementById('admMaxEscrowInput')?.value);
         cfg.maxEscrowAmount = Number.isFinite(maxLim) && maxLim >= 50 ? Math.round(maxLim) : ADMIN_DEFAULTS.maxEscrowAmount;
       }
-      localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
-      renderAll();
-      renderAdminDeskContent();
-      showToast(newPass ? '新管理员密码已保存生效' : `配置已保存（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）`);
+      try {
+        await syncAdminConfigToCloud(cfg);
+        localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
+        renderAll();
+        renderAdminDeskContent();
+        showToast(newPass ? '新管理员密码已同步至云端生效' : `配置已同步云端（委托收款上限 ¥${formatYuan(cfg.maxEscrowAmount)}）`);
+      } catch (err) {
+        console.error(err);
+        showToast(formatCloudWriteError(err, '保存管理员配置'));
+      }
     }
 
-    function adminEditTxRecord(txId) {
+    async function adminEditTxRecord(txId) {
       const rec = (state.txRecords || []).find(r => r.txId === txId);
       if (!rec) return;
       const newTitle = prompt('修改交易标的（物品名称）：', rec.itemTitle || '');
@@ -7946,7 +8053,13 @@
       else rec.pointsUsed = ptsVal;
       saveTxRecords();
       renderAdminDeskContent();
-      showToast('交易流水记录已修改并保存');
+      try {
+        await syncTxRecordToCloud(rec);
+        showToast('交易流水已修改并同步至云端');
+      } catch (err) {
+        console.error(err);
+        showToast(formatCloudWriteError(err, '同步交易流水'));
+      }
     }
 
     function toggleAdminTxEdit(txId) {
@@ -8134,13 +8247,20 @@
       `;
     }
 
-    function adminDeleteTxRecord(txId) {
+    async function adminDeleteTxRecord(txId) {
       if (!confirm('确定要删除这条交易流水记录吗？删除后将不再计入积分榜统计。')) return;
+      const target = (state.txRecords || []).find(r => r.txId === txId);
       state.txRecords = (state.txRecords || []).filter(r => r.txId !== txId);
       if (state.adminEditTxId === txId) state.adminEditTxId = null;
       saveTxRecords();
       renderAdminDeskContent();
-      showToast('已删除该条交易流水');
+      try {
+        if (target) await removeTxRecordFromCloud(target);
+        showToast('已从云端删除该条交易流水');
+      } catch (err) {
+        console.error(err);
+        showToast(formatCloudWriteError(err, '删除交易流水'));
+      }
     }
 
     async function adminConfirmDeposit(orderId) {
@@ -9313,9 +9433,72 @@
       if (e.target.id === id) closeModal(id);
     }
 
-    function openLightbox(src) {
-      document.getElementById('lightboxImg').src = src;
+    let _lbPhotos = [];
+    let _lbIdx = 0;
+    let _lbTouchStartX = 0;
+    let _lbTouchStartY = 0;
+    let _lbJustSwipedAt = 0;
+
+    function renderLightboxView() {
+      const img = document.getElementById('lightboxImg');
+      const prevBtn = document.getElementById('lightboxPrevBtn');
+      const nextBtn = document.getElementById('lightboxNextBtn');
+      const counter = document.getElementById('lightboxCounter');
+      if (img && _lbPhotos[_lbIdx]) img.src = _lbPhotos[_lbIdx];
+      const multi = _lbPhotos.length > 1;
+      if (prevBtn) prevBtn.style.display = multi ? 'flex' : 'none';
+      if (nextBtn) nextBtn.style.display = multi ? 'flex' : 'none';
+      if (counter) {
+        counter.style.display = multi ? 'block' : 'none';
+        counter.textContent = multi ? `${_lbIdx + 1} / ${_lbPhotos.length}（左右滑动切换）` : '';
+      }
+    }
+
+    function openLightbox(src, photoList, startIdx) {
+      if (Array.isArray(photoList) && photoList.length > 0) {
+        _lbPhotos = photoList;
+        _lbIdx = Math.max(0, Math.min(Number(startIdx) || 0, photoList.length - 1));
+      } else {
+        _lbPhotos = src ? [src] : [];
+        _lbIdx = 0;
+      }
+      renderLightboxView();
       document.getElementById('lightbox').classList.add('open');
+    }
+
+    function stepLightboxPhoto(delta) {
+      if (_lbPhotos.length <= 1) return;
+      _lbIdx = (_lbIdx + delta + _lbPhotos.length) % _lbPhotos.length;
+      renderLightboxView();
+      // 若当前正打开商品详情，同步更新详情主图索引
+      const item = state.items.find(i => i._id === state.detailItemId);
+      if (item && item.photos && item.photos.length === _lbPhotos.length && item.photos[_lbIdx] === _lbPhotos[_lbIdx]) {
+        state.detailPhotoIdx = _lbIdx;
+        renderDetailModalContent();
+      }
+    }
+
+    function onLightboxTouchStart(e) {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      _lbTouchStartX = t.clientX;
+      _lbTouchStartY = t.clientY;
+    }
+
+    function onLightboxTouchEnd(e) {
+      const t = e.changedTouches && e.changedTouches[0];
+      if (!t) return;
+      const dx = t.clientX - _lbTouchStartX;
+      const dy = t.clientY - _lbTouchStartY;
+      if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+        _lbJustSwipedAt = Date.now();
+        stepLightboxPhoto(dx < 0 ? 1 : -1);
+      }
+    }
+
+    function onLightboxBackdropClick(e) {
+      if (Date.now() - _lbJustSwipedAt < 350) return;
+      closeLightbox();
     }
 
     function closeLightbox() {
