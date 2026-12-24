@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="format-detection" content="telephone=no" />
-  <title>安诺兑 · 好物相赠 · 熟人小集 · 巧手相助</title>
+  <title>安诺兑 · 好物相赠 · 朋友圈小集市 · 巧手相助</title>
   <style>
     :root {
       --bg: #F6F4EF;
@@ -652,7 +652,7 @@
       color: #FFF;
     }
 
-    /* ===== Module 2 (熟人小集) & Module 3 (巧手相助) Extended Styles ===== */
+    /* ===== Module 2 (朋友圈小集市) & Module 3 (巧手相助) Extended Styles ===== */
     .meta-tag.tag-goods-source {
       background: var(--sage-soft);
       color: var(--sage);
@@ -2360,11 +2360,12 @@
       justify-content: center;
     }
     #globalModuleTabs .module-tab-btn {
-      flex: 1;
-      max-width: 140px;
+      flex: 1 1 auto;
+      max-width: 148px;
       text-align: center;
-      padding: 6px 8px;
-      font-size: 13px;
+      padding: 6px 6px;
+      font-size: 12.5px;
+      white-space: nowrap;
     }
 
     .global-search-wrap {
@@ -2458,6 +2459,16 @@
     }
     #viewLobby .door-visual-name {
       font-size: 18px;
+      white-space: nowrap;
+    }
+    body.in-module .header-actions button {
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    @media (max-width: 390px) {
+      #viewLobby .door-visual-name { font-size: 16.5px; }
+      body.in-module .header-inner { gap: 6px; padding-left: 10px; padding-right: 10px; }
+      body.in-module .header-actions button { padding-left: 9px; padding-right: 9px; font-size: 12.5px; }
     }
     #viewLobby .door-icon-circle {
       width: 36px;
@@ -2593,7 +2604,7 @@
     <!-- 子模块顶部三专区切换条（提至标题栏下方） -->
     <div id="globalModuleTabs" role="tablist" aria-label="切换三大专区">
       <button id="gTabIdle" type="button" class="module-tab-btn" onclick="navigateTo('idle')">好物相赠</button>
-      <button id="gTabGoods" type="button" class="module-tab-btn" onclick="navigateTo('goods')">熟人小集</button>
+      <button id="gTabGoods" type="button" class="module-tab-btn" onclick="navigateTo('goods')">朋友圈小集市</button>
       <button id="gTabSkills" type="button" class="module-tab-btn" onclick="navigateTo('skills')">巧手相助</button>
     </div>
   </header>
@@ -2654,7 +2665,7 @@
           </div>
         </article>
 
-        <!-- Door 02: 熟人小集 -->
+        <!-- Door 02: 朋友圈小集市 -->
         <article class="door-card door-goods" data-door="goods">
           <div class="door-top-row">
             <span class="door-num">DOOR 02</span>
@@ -2662,7 +2673,7 @@
           </div>
           <div class="door-arch-visual">
             <div class="door-visual-text">
-              <span class="door-visual-name">熟人小集</span>
+              <span class="door-visual-name">朋友圈小集市</span>
               <span style="font-size:12px;color:var(--ink-secondary);line-height:1.45;margin-top:4px;font-weight:400;">熟人圈子推荐的物品，有喜欢不妨一试，相识始于真诚</span>
             </div>
             <div class="door-icon-circle" aria-hidden="true">
@@ -2683,7 +2694,7 @@
             </div>
           </div>
           <div class="door-cta">
-            <span>进入熟人小集 <small style="opacity:0.65;font-weight:400;">· 按住看简介</small></span>
+            <span>进入朋友圈小集市 <small style="opacity:0.65;font-weight:400;">· 按住看简介</small></span>
             <span class="door-cta-arrow">→</span>
           </div>
         </article>
@@ -2741,7 +2752,7 @@
         <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
         <div class="module-tabs" role="tablist" aria-label="切换三大专区">
           <button type="button" class="module-tab-btn active-idle" onclick="navigateTo('idle')">好物相赠</button>
-          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">熟人小集</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">朋友圈小集市</button>
           <button type="button" class="module-tab-btn" onclick="navigateTo('skills')">巧手相助</button>
         </div>
       </div>
@@ -2797,14 +2808,14 @@
     </section>
 
     <!-- =======================================================================
-         VIEW C: 模块二 · 熟人小集（一手全新/自产手作/余单好物，售完即下架）
+         VIEW C: 模块二 · 朋友圈小集市（一手全新/自产手作/余单好物，售完即下架）
          ======================================================================= -->
     <section id="viewGoods" class="hidden-view">
       <div class="module-nav-strip">
         <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
         <div class="module-tabs" role="tablist" aria-label="切换三大专区">
           <button type="button" class="module-tab-btn" onclick="navigateTo('idle')">好物相赠</button>
-          <button type="button" class="module-tab-btn active-goods" onclick="navigateTo('goods')">熟人小集</button>
+          <button type="button" class="module-tab-btn active-goods" onclick="navigateTo('goods')">朋友圈小集市</button>
           <button type="button" class="module-tab-btn" onclick="navigateTo('skills')">巧手相助</button>
         </div>
       </div>
@@ -2812,7 +2823,7 @@
       <div class="gallery-toolbar">
         <div class="toolbar-top">
           <div class="gallery-meta">
-            <span class="gallery-meta-title" style="color:#2B593F;">熟人小集专区</span>
+            <span class="gallery-meta-title" style="color:#2B593F;">朋友圈小集市专区</span>
             <span id="goodsGalleryStats" class="gallery-stats">在售 0 款 · 售完自动下架</span>
           </div>
           <div class="toolbar-controls">
@@ -2839,7 +2850,7 @@
 
       <div id="goodsMyBanner" class="my-banner">
         <div class="my-banner-text">
-          <strong>正在查看「我发布的熟人小集」</strong>
+          <strong>正在查看「我发布的朋友圈小集市」</strong>
           <small>支持一键「库存 -1」扣减份数；当库存为 0 或设为「已售完」时，前台将自动隐藏，此处仍保留记录并可随时补货重上。</small>
         </div>
         <div class="my-banner-actions">
@@ -2859,7 +2870,7 @@
         <button type="button" class="back-lobby-btn" onclick="navigateTo('lobby')">← 返回三扇门</button>
         <div class="module-tabs" role="tablist" aria-label="切换三大专区">
           <button type="button" class="module-tab-btn" onclick="navigateTo('idle')">好物相赠</button>
-          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">熟人小集</button>
+          <button type="button" class="module-tab-btn" onclick="navigateTo('goods')">朋友圈小集市</button>
           <button type="button" class="module-tab-btn active-skills" onclick="navigateTo('skills')">巧手相助</button>
         </div>
       </div>
@@ -2922,7 +2933,7 @@
     </div>
   </div>
 
-  <!-- ===== Publish / Edit Modal (Unified across 好物相赠 / 熟人小集 / 巧手相助) ===== -->
+  <!-- ===== Publish / Edit Modal (Unified across 好物相赠 / 朋友圈小集市 / 巧手相助) ===== -->
   <div id="publishModal" class="modal-backdrop" onclick="onBackdropClick(event, 'publishModal')">
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="publishModalTitle">
       <div class="modal-header">
@@ -3356,7 +3367,7 @@
     const ITEM_CATEGORIES = CATEGORIES.slice(1);
     const CONDITIONS = ['全新', '99新', '95新', '9成新', '8成新', '实用良品'];
 
-    // 模块二：熟人小集（一手新物/自产手作/余单）
+    // 模块二：朋友圈小集市（一手新物/自产手作/余单）
     const GOODS_SOURCES = ['全部来源', '自家种养', '手工现做', '全新未拆', '厂价直出', '余单特惠'];
     const GOODS_SOURCE_OPTS = GOODS_SOURCES.slice(1);
     const GOODS_CATEGORIES = ['全部', '农产鲜蔬', '时令水果', '手作美食', '茶饮特产', '日用百货', '家居服饰', '其他好货'];
@@ -3595,7 +3606,7 @@
           createdAt: now - 1000 * 60 * 60 * 20,
           updatedAt: now - 1000 * 60 * 60 * 20
         },
-        // ===== 模块二：熟人小集（全新一手 / 自产手作 / 余单，一次性售完下架） =====
+        // ===== 模块二：朋友圈小集市（全新一手 / 自产手作 / 余单，一次性售完下架） =====
         {
           _id: 'demo_goods_1',
           module: 'goods',
@@ -4416,7 +4427,7 @@
         const mod = getItemModule(item);
         const meta = mod === 'skills'
           ? { name: '巧手相助', bg: '#FDF3E3', color: '#8A5A1E' }
-          : (mod === 'goods' ? { name: '熟人小集', bg: '#EDF5F0', color: '#2B593F' } : { name: '好物相赠', bg: '#FAF0EC', color: '#B54D3C' });
+          : (mod === 'goods' ? { name: '朋友圈小集市', bg: '#EDF5F0', color: '#2B593F' } : { name: '好物相赠', bg: '#FAF0EC', color: '#B54D3C' });
         const priceTxt = Number(item.price || 0) > 0 ? '¥' + formatYuan(item.price) : (mod === 'skills' ? '现场报价' : '免费送');
         return `
           <div class="gs-item" onclick="selectGlobalSearchItem('${escapeHtml(item._id)}')">
@@ -4495,7 +4506,7 @@
 
       const pubLabels = {
         idle: '+ 发布好物',
-        goods: '+ 发布小集',
+        goods: '+ 发布集市',
         skills: '+ 发布手艺'
       };
       const pubColors = {
@@ -4772,7 +4783,7 @@
         if (getItemModule(item) !== targetMod) return false;
         if (state.onlyMine && !isMyItem(item)) return false;
 
-        // 一次性商品（模块一好物相赠、模块二熟人小集）：成交/售罄后公共列表自动隐藏，仅在「我的」中保留
+        // 一次性商品（模块一好物相赠、模块二朋友圈小集市）：成交/售罄后公共列表自动隐藏，仅在「我的」中保留
         if (!state.onlyMine && (targetMod === 'idle' || targetMod === 'goods')) {
           if (item.status === 'sold') return false;
           if (targetMod === 'goods' && Number(item.quantity ?? 1) <= 0) return false;
@@ -5105,7 +5116,7 @@
       const headers = ['交易编号', '专区', '物品/服务', '成交金额(元)', '是否零元相赠', '卖家/服务方', '卖家联系', '买家/客户', '买家联系', '来源', '成交时间'];
       const rows = (state.txRecords || []).map(r => [
         r.txId,
-        r.module === 'skills' ? '巧手相助' : (r.module === 'goods' ? '熟人小集' : '好物相赠'),
+        r.module === 'skills' ? '巧手相助' : (r.module === 'goods' ? '朋友圈小集市' : '好物相赠'),
         r.itemTitle,
         r.amount,
         r.isFreeGift ? '是(热心好友)' : '否',
@@ -5319,7 +5330,7 @@
       const list = getFilteredItems('goods');
 
       if (list.length === 0) {
-        const emptyTitle = state.onlyMine ? '你还没有发布过熟人小集好物' : '暂时没有找到符合条件的好货';
+        const emptyTitle = state.onlyMine ? '你还没有发布过朋友圈小集市好物' : '暂时没有找到符合条件的好货';
         const emptyDesc = state.onlyMine
           ? '自家种的菜、手作美食或全新未拆好物，20 秒即可上架给熟人邻里。'
           : '试试切换「全部来源」或其他分类，或者发布你的第一款好货吧。';
@@ -5505,7 +5516,7 @@
 
         track.innerHTML = lobbyCarouselSlides.map(item => {
           const mod = getItemModule(item);
-          const modName = mod === 'skills' ? '巧手相助' : (mod === 'goods' ? '熟人小集' : '好物相赠');
+          const modName = mod === 'skills' ? '巧手相助' : (mod === 'goods' ? '朋友圈小集市' : '好物相赠');
           const priceTxt = Number(item.price || 0) > 0 ? '¥' + formatYuan(item.price) : (mod === 'skills' ? '现场报价' : '免费送');
           return `
             <div class="lobby-carousel-slide" onclick="selectGlobalSearchItem('${escapeHtml(item._id)}')">
@@ -5635,7 +5646,7 @@
     }
 
     /* =========================================================================
-       8. 商品/服务详情弹窗（适配三大专区：好物相赠 / 熟人小集 / 巧手相助）
+       8. 商品/服务详情弹窗（适配三大专区：好物相赠 / 朋友圈小集市 / 巧手相助）
        ========================================================================= */
     function openDetailModal(itemId) {
       state.detailItemId = itemId;
@@ -5659,7 +5670,7 @@
 
       document.getElementById('detailModalTitle').textContent = isSkills
         ? '巧手师傅名片详情'
-        : (isGoods ? '熟人小集详情' : '好物详情');
+        : (isGoods ? '朋友圈小集市详情' : '好物详情');
 
       const photos = (item.photos && item.photos.length) ? item.photos : [];
       if (state.detailPhotoIdx >= photos.length) state.detailPhotoIdx = 0;
@@ -5822,7 +5833,7 @@
           ownerPanelHtml = `
             <div class="owner-panel">
               <div class="owner-panel-head">
-                <span>${isGoods ? '我的熟人小集管理' : '我的商品管理'}</span>
+                <span>${isGoods ? '我的朋友圈小集市管理' : '我的商品管理'}</span>
                 <span style="font-size:11.5px;color:var(--ink-muted);font-weight:400;">售完/已出将自动从前台隐藏</span>
               </div>
               ${isSoldOut ? `
@@ -6333,8 +6344,8 @@
       const mod = getItemModule(item);
       const isGoods = mod === 'goods';
       const promptText = role === 'buyer'
-        ? '确认已收到该物品并完成交易吗？确认后商品将自动更新为「已出」（熟人小集将自动扣减库存）。'
-        : '确认已交付给该买家并完成成交吗？确认后商品将自动更新为「已出」（熟人小集将自动扣减库存）。';
+        ? '确认已收到该物品并完成交易吗？确认后商品将自动更新为「已出」（朋友圈小集市将自动扣减库存）。'
+        : '确认已交付给该买家并完成成交吗？确认后商品将自动更新为「已出」（朋友圈小集市将自动扣减库存）。';
       if (!confirm(promptText)) return;
 
       const now = Date.now();
@@ -6397,7 +6408,7 @@
     }
 
     /* =========================================================================
-       10. 统一发布与编辑弹窗（适配 好物相赠 / 熟人小集 / 巧手相助）
+       10. 统一发布与编辑弹窗（适配 好物相赠 / 朋友圈小集市 / 巧手相助）
        ========================================================================= */
     function getSavedSellerProfile() {
       try { return JSON.parse(localStorage.getItem(LS_KEYS.SELLER_PROFILE) || '{}'); }
@@ -6513,8 +6524,8 @@
       const isEnt = isIdle && state.formOwnerType === 'enterprise';
 
       // Modal Title & Submit Button
-      const titleMap = { idle: isEdit ? '编辑好物信息' : '发布一件好物', goods: isEdit ? '编辑熟人小集' : '发布一件熟人小集好物', skills: isEdit ? '编辑手艺名片' : '发布我的手艺名片' };
-      const btnMap = { idle: isEdit ? '保存修改' : '立即发布到好物相赠', goods: isEdit ? '保存修改' : '立即发布到熟人小集', skills: isEdit ? '保存修改' : '立即发布到巧手相助' };
+      const titleMap = { idle: isEdit ? '编辑好物信息' : '发布一件好物', goods: isEdit ? '编辑朋友圈小集市' : '发布一件朋友圈小集市好物', skills: isEdit ? '编辑手艺名片' : '发布我的手艺名片' };
+      const btnMap = { idle: isEdit ? '保存修改' : '立即发布到好物相赠', goods: isEdit ? '保存修改' : '立即发布到朋友圈小集市', skills: isEdit ? '保存修改' : '立即发布到巧手相助' };
       document.getElementById('publishModalTitle').textContent = titleMap[mod];
       const submitBtn = document.getElementById('publishSubmitBtn');
       submitBtn.textContent = btnMap[mod];
@@ -6963,7 +6974,7 @@
 
         closeModal('publishModal');
         renderAll();
-        const modName = isSkills ? '巧手相助专区' : (isGoods ? '熟人小集专区' : '好物相赠专区');
+        const modName = isSkills ? '巧手相助专区' : (isGoods ? '朋友圈小集市专区' : '好物相赠专区');
         showToast(isEdit ? '修改已保存' : `发布成功！已上架到${modName}`);
       } catch (err) {
         console.error(err);
@@ -7152,7 +7163,7 @@
           ]);
         } else {
           rows.push([
-            activeMod === 'goods' ? '熟人小集' : '好物相赠',
+            activeMod === 'goods' ? '朋友圈小集市' : '好物相赠',
             activeMod === 'goods' ? (item.goodsSource || '') : (item.ownerType === 'enterprise' ? '企业/设备' : '个人闲置'),
             item.title, item.category, `${item.quantity ?? 1}${item.unit || '件'}`,
             item.price, getItemStatusInfo(item).label, wants.length, contacts,
@@ -7176,7 +7187,7 @@
        ========================================================================= */
     function getModuleBadgeMeta(mod) {
       if (mod === 'skills') return { label: '巧手相助·7天双倍', color: 'var(--ochre)', bg: 'var(--ochre-soft)' };
-      if (mod === 'goods') return { label: '熟人小集·48h', color: 'var(--sage)', bg: 'var(--sage-soft)' };
+      if (mod === 'goods') return { label: '朋友圈小集市·48h', color: 'var(--sage)', bg: 'var(--sage-soft)' };
       return { label: '好物相赠·48h', color: 'var(--accent)', bg: 'var(--accent-soft)' };
     }
 
@@ -8257,7 +8268,7 @@
             <select class="field-input" style="padding:6px 9px;font-size:12.5px;" onchange="state.adminItemModFilter=this.value;renderAdminDeskContent();">
               <option value="all" ${modF === 'all' ? 'selected' : ''}>全部模块</option>
               <option value="idle" ${modF === 'idle' ? 'selected' : ''}>好物相赠</option>
-              <option value="goods" ${modF === 'goods' ? 'selected' : ''}>熟人小集</option>
+              <option value="goods" ${modF === 'goods' ? 'selected' : ''}>朋友圈小集市</option>
               <option value="skills" ${modF === 'skills' ? 'selected' : ''}>巧手相助</option>
             </select>
             <select class="field-input" style="padding:6px 9px;font-size:12.5px;" onchange="state.adminItemStatusFilter=this.value;renderAdminDeskContent();">
@@ -8360,7 +8371,7 @@
           item.updatedAt = Date.now();
           await saveItemPatch(item._id, { serviceCount: item.serviceCount, updatedAt: item.updatedAt });
         } else if (itemMod === 'goods') {
-          // 熟人小集：扣减 1 份库存，归零后自动标为已售完并从公共前台隐藏
+          // 朋友圈小集市：扣减 1 份库存，归零后自动标为已售完并从公共前台隐藏
           const nextQty = Math.max(0, Number(item.quantity ?? 1) - 1);
           item.quantity = nextQty;
           item.status = nextQty <= 0 ? 'sold' : 'available';
@@ -8557,7 +8568,7 @@
             </div>
             <div style="background:#EDF5F0;border:1px solid rgba(75,107,87,0.25);border-radius:10px;padding:9px;text-align:center;">
               <div style="font-size:15px;font-weight:700;color:#2B593F;">${modStats.goods.count} 款</div>
-              <div style="font-size:11.5px;color:#2B593F;">熟人小集 · ¥${formatYuan(modStats.goods.value)}</div>
+              <div style="font-size:11px;color:#2B593F;line-height:1.35;">朋友圈小集市 · ¥${formatYuan(modStats.goods.value)}</div>
             </div>
             <div style="background:#FDF3E3;border:1px solid rgba(155,110,52,0.28);border-radius:10px;padding:9px;text-align:center;">
               <div style="font-size:15px;font-weight:700;color:#8A5A1E;">${modStats.skills.count} 位</div>
@@ -9031,7 +9042,7 @@
       const s = String(raw || '').trim().toLowerCase();
       if (!s) return fallbackMod || 'idle';
       if (s === 'idle' || s.includes('相赠') || s.includes('好物') || s.includes('闲置') || s.includes('托付')) return 'idle';
-      if (s === 'goods' || s.includes('小集') || s.includes('熟人') || s.includes('好货')) return 'goods';
+      if (s === 'goods' || s.includes('朋友圈') || s.includes('集市') || s.includes('小集') || s.includes('熟人') || s.includes('好货')) return 'goods';
       if (s === 'skills' || s.includes('巧手') || s.includes('师傅') || s.includes('技能')) return 'skills';
       return fallbackMod || 'idle';
     }
@@ -9389,7 +9400,7 @@
           </div>
           <div class="batch-preview-list">
             ${bi.rows.map((r, idx) => {
-              const modLabel = r.module === 'goods' ? '熟人小集' : (r.module === 'skills' ? '巧手相助' : '好物相赠');
+              const modLabel = r.module === 'goods' ? '朋友圈小集市' : (r.module === 'skills' ? '巧手相助' : '好物相赠');
               return `
                 <div class="batch-row ${r.valid ? '' : 'is-err'}">
                   <input type="checkbox" ${r.checked ? 'checked' : ''} ${(!r.valid || bi.importing) ? 'disabled' : ''} onchange="toggleBatchRowCheck(${idx}, this.checked)" style="margin-top:3px;" />
@@ -9434,7 +9445,7 @@
               <label style="font-size:11.5px;color:var(--ink-muted);display:block;margin-bottom:3px;">默认所属模块</label>
               <select class="field-input" style="padding:7px 10px;font-size:13px;" onchange="updateBatchDefault('module', this.value)" ${bi.importing ? 'disabled' : ''}>
                 <option value="idle" ${bi.module === 'idle' ? 'selected' : ''}>好物相赠</option>
-                <option value="goods" ${bi.module === 'goods' ? 'selected' : ''}>熟人小集</option>
+                <option value="goods" ${bi.module === 'goods' ? 'selected' : ''}>朋友圈小集市</option>
                 <option value="skills" ${bi.module === 'skills' ? 'selected' : ''}>巧手相助</option>
               </select>
             </div>
