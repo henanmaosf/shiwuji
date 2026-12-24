@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="format-detection" content="telephone=no" />
-  <title>安诺兑 · 好物相赠 · 朋友圈小集市 · 巧手相助</title>
+  <title>安诺兑</title>
   <style>
     :root {
       --bg: #F6F4EF;
@@ -4481,6 +4481,13 @@
         });
       }
       state.activeView = view;
+      const pageTitles = {
+        lobby: '安诺兑',
+        idle: '安诺兑 · 好物相赠',
+        goods: '安诺兑 · 朋友圈小集市',
+        skills: '安诺兑 · 巧手相助'
+      };
+      document.title = pageTitles[view] || '安诺兑';
       const inModule = view === 'idle' || view === 'goods' || view === 'skills';
       document.body.classList.toggle('is-lobby', !inModule);
       document.body.classList.toggle('in-module', inModule);
