@@ -8421,6 +8421,81 @@
       showToast('已导出担保结算台账 CSV');
     }
 
+    function renderSupabaseHealthBarHtml() {
+      const items = Array.isArray(state.items) ? state.items : [];
+      const itemCount = items.length;
+      let photoCount = 0;
+      for (const it of items) {
+        if (Array.isArray(it.photos)) photoCount += it.photos.filter(Boolean).length;
+        if (it.sellerQr) photoCount += 1;
+        if (it.sellerPayQr) photoCount += 1;
+      }
+      let payloadBytes = 0;
+      try {
+        const jsonStr = JSON.stringify(items);
+        payloadBytes = typeof Blob !== 'undefined'
+          ? new Blob([jsonStr]).size
+          : (typeof TextEncoder !== 'undefined' ? new TextEncoder().encode(jsonStr).length : jsonStr.length);
+      } catch {
+        payloadBytes = 0;
+      }
+      const loadMB = payloadBytes / (1024 * 1024);
+      const loadMBText = loadMB.toFixed(1);
+      const estOpens = loadMB >= 0.05 ? Math.floor(5120 / loadMB) : 99999;
+      const estOpensText = estOpens >= 99999 ? '9999+' : String(estOpens);
+      const dbPct = (loadMB / 500) * 100;
+      const dbPctText = (loadMB > 0 && dbPct < 0.1) ? '<0.1%' : `${dbPct.toFixed(1)}%`;
+
+      let level = 'green';
+      if (loadMB > 15 || itemCount > 45) {
+        level = 'red';
+      } else if (loadMB > 10 || itemCount >= 31) {
+        level = 'yellow';
+      }
+
+      const theme = level === 'red'
+        ? {
+            bg: '#FEF2F2', border: 'rgba(185,28,28,0.32)', color: '#991B1B', badgeBg: '#FEE2E2',
+            badge: '🔴 建议升级',
+            msg: '单次加载偏大，5GB 免费月流量可能提前耗尽，建议立即启用图片压缩瘦身或迁移图片至 Supabase Storage（详见 HANDOFF.md 扩容预案）。'
+          }
+        : (level === 'yellow'
+          ? {
+              bg: '#FFFBEB', border: 'rgba(180,83,9,0.32)', color: '#92400E', badgeBg: '#FEF3C7',
+              badge: '🟡 注意',
+              msg: '流量接近预警线，建议将图片压缩调至 720px / 0.60 以翻倍容量。'
+            }
+          : {
+              bg: '#F0FDF4', border: 'rgba(21,128,61,0.28)', color: '#166534', badgeBg: '#DCFCE7',
+              badge: '🟢 健康',
+              msg: `云端流量健康（单次加载约 ${loadMBText} MB，5GB/月约可打开 ${estOpensText} 次）`
+            });
+
+      return `
+        <div style="background:${theme.bg};border:1px solid ${theme.border};border-radius:12px;padding:10px 12px;margin-bottom:12px;color:${theme.color};box-sizing:border-box;max-width:100%;overflow:hidden;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <strong style="font-size:12.5px;">📡 Supabase 免费版容量与流量检测</strong>
+            <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${theme.badgeBg};white-space:nowrap;">${theme.badge}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
+            <div style="background:rgba(255,255,255,0.72);border-radius:8px;padding:6px 4px;text-align:center;">
+              <div style="font-size:13px;font-weight:700;">${itemCount} 件 / ${photoCount} 张</div>
+              <div style="font-size:10.5px;opacity:0.85;">在线物品 / 图片</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.72);border-radius:8px;padding:6px 4px;text-align:center;">
+              <div style="font-size:13px;font-weight:700;">${loadMBText} MB</div>
+              <div style="font-size:10.5px;opacity:0.85;">单次加载 · 约${estOpensText}次/月</div>
+            </div>
+            <div style="background:rgba(255,255,255,0.72);border-radius:8px;padding:6px 4px;text-align:center;">
+              <div style="font-size:13px;font-weight:700;">${dbPctText}</div>
+              <div style="font-size:10.5px;opacity:0.85;">500MB 库占比</div>
+            </div>
+          </div>
+          <div style="font-size:11.5px;line-height:1.5;word-break:break-word;">${theme.msg}</div>
+        </div>
+      `;
+    }
+
     function renderAdminDeskContent() {
       const body = document.getElementById('adminDeskBody');
       if (!body) return;
@@ -8663,6 +8738,8 @@
         }).join('');
 
       body.innerHTML = `
+        ${renderSupabaseHealthBarHtml()}
+
         <div class="admin-qr-box">
           <div style="display:flex;align-items:center;justify-content:space-between;">
             <strong style="font-size:13.5px;">${FEATURE_FLAGS.ESCROW_ENABLED ? '管理员代收款与密码配置' : '🔑 修改系统管理密码'}</strong>
