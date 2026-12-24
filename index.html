@@ -8457,7 +8457,7 @@
         ? {
             bg: '#FEF2F2', border: 'rgba(185,28,28,0.32)', color: '#991B1B', badgeBg: '#FEE2E2',
             badge: '🔴 建议升级',
-            msg: '单次加载偏大，5GB 免费月流量可能提前耗尽，建议立即启用图片压缩瘦身或迁移图片至 Supabase Storage（详见 HANDOFF.md 扩容预案）。'
+            msg: '单次加载偏大，5GB 免费月流量可能提前耗尽，建议立即启用图片压缩瘦身或迁移图片至云端对象存储（详见运维扩容预案）。'
           }
         : (level === 'yellow'
           ? {
@@ -8474,7 +8474,7 @@
       return `
         <div style="background:${theme.bg};border:1px solid ${theme.border};border-radius:12px;padding:10px 12px;margin-bottom:12px;color:${theme.color};box-sizing:border-box;max-width:100%;overflow:hidden;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <strong style="font-size:12.5px;">📡 Supabase 免费版容量与流量检测</strong>
+            <strong style="font-size:12.5px;">📡 系统库免费版容量与流量检测</strong>
             <span style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:${theme.badgeBg};white-space:nowrap;">${theme.badge}</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px;">
