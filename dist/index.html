@@ -3720,6 +3720,8 @@
       exitedOwnerIds: new Set(),
       cloudReady: false,
       cloudMode: Boolean(SUPABASE_CONFIG.url && SUPABASE_CONFIG.publishableKey),
+      cloudLoadedOnce: false,
+      hydratedFromCache: false,
       detailItemId: null,
       detailPhotoIdx: 0,
       editingItemId: null,
@@ -4900,6 +4902,7 @@
           const txt = await res.text().catch(() => '');
           throw new Error(`HTTP ${res.status}: ${txt}`);
         }
+        scheduleLocalCacheSave();
         return await res.json();
       }
 
@@ -4925,6 +4928,7 @@
         if (!Array.isArray(rows) || rows.length === 0) {
           throw new Error('CLOUD_WRITE_ZERO: no rows updated');
         }
+        scheduleLocalCacheSave();
         return rows;
       }
 
@@ -4937,6 +4941,7 @@
           const txt = await res.text().catch(() => '');
           throw new Error(`HTTP ${res.status}: ${txt}`);
         }
+        scheduleLocalCacheSave();
         return await res.json();
       }
 
@@ -4971,8 +4976,111 @@
       return all;
     }
 
-    async function loadCloudData() {
+    /* =========================================================================
+       5.1 本机极速缓存（IndexedDB SWR：0 秒首屏渲染 + 后台静默拉取无感更新）
+       ========================================================================= */
+    const SWR_DB_NAME = 'annuodui_swr_cache_v1';
+    const SWR_STORE_NAME = 'snapshots';
+    const SWR_KEY = 'latest';
+    const SWR_LS_FALLBACK = 'annuodui_swr_fallback_v1';
+    let _swrSaveTimer = null;
+
+    function openSwrDb() {
+      return new Promise((resolve, reject) => {
+        if (typeof indexedDB === 'undefined') return reject(new Error('no idb'));
+        try {
+          const req = indexedDB.open(SWR_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(SWR_STORE_NAME)) {
+              db.createObjectStore(SWR_STORE_NAME);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error || new Error('idb open error'));
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    async function readLocalCacheSnapshot() {
+      try {
+        const db = await openSwrDb();
+        const snap = await new Promise((resolve, reject) => {
+          const tx = db.transaction(SWR_STORE_NAME, 'readonly');
+          const req = tx.objectStore(SWR_STORE_NAME).get(SWR_KEY);
+          req.onsuccess = () => resolve(req.result || null);
+          req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (snap && Array.isArray(snap.items)) return snap;
+      } catch {}
+      try {
+        const raw = localStorage.getItem(SWR_LS_FALLBACK);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.items)) return parsed;
+        }
+      } catch {}
+      return null;
+    }
+
+    async function saveLocalCacheSnapshot() {
+      if (!state.cloudMode) return;
+      const snap = {
+        items: state.items || [],
+        wants: state.wants || [],
+        escrows: state.escrows || [],
+        txRecords: state.txRecords || [],
+        cachedAt: Date.now()
+      };
+      try {
+        const db = await openSwrDb();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(SWR_STORE_NAME, 'readwrite');
+          tx.objectStore(SWR_STORE_NAME).put(snap, SWR_KEY);
+          tx.oncomplete = () => resolve();
+          tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+        return;
+      } catch {}
+      try {
+        const serialized = JSON.stringify(snap);
+        if (serialized.length < 3500000) {
+          localStorage.setItem(SWR_LS_FALLBACK, serialized);
+        }
+      } catch {}
+    }
+
+    function scheduleLocalCacheSave() {
+      if (!state.cloudMode) return;
+      if (_swrSaveTimer) clearTimeout(_swrSaveTimer);
+      _swrSaveTimer = setTimeout(() => {
+        _swrSaveTimer = null;
+        saveLocalCacheSnapshot();
+      }, 500);
+    }
+
+    async function hydrateFromLocalCache() {
+      const snap = await readLocalCacheSnapshot();
+      if (!snap || state.cloudLoadedOnce) return false;
+      if (!Array.isArray(snap.items) || snap.items.length === 0) return false;
+      state.items = snap.items;
+      if (Array.isArray(snap.wants)) state.wants = snap.wants;
+      if (Array.isArray(snap.escrows)) state.escrows = snap.escrows;
+      if (Array.isArray(snap.txRecords) && snap.txRecords.length > 0) state.txRecords = snap.txRecords;
+      state.hydratedFromCache = true;
       setSyncStatus('loading', '正在连接，请稍候...');
+      renderAll();
+      return true;
+    }
+
+    async function loadCloudData() {
+      if (!state.hydratedFromCache) {
+        setSyncStatus('loading', '正在连接，请稍候...');
+      }
       try {
         await ensureCloudBase();
         const [items, wants, rawEscrowDocs] = await Promise.all([
@@ -4997,6 +5105,7 @@
         state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.escrows = escrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.txRecords = cloudTx.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
+        state.cloudLoadedOnce = true;
         saveTxRecords();
         if (cloudAdminCfg) {
           const mergedCfg = {
@@ -5012,10 +5121,22 @@
         }
         setSyncStatus('online', '网络正常');
         renderAll();
+        if (state.detailItemId && document.getElementById('detailModal')?.classList.contains('open')) {
+          renderDetailModalContent();
+        }
+        if (state.chat.open && state.chat.threadId) {
+          renderChatHeaderAndBars();
+        }
+        saveLocalCacheSnapshot();
       } catch (err) {
         console.error('[Supabase]', err);
-        setSyncStatus('error', '网络连接异常');
-        showToast('云端加载失败，请检查网络或 Supabase 配置');
+        if (state.hydratedFromCache) {
+          setSyncStatus('error', '已展示本机缓存');
+          showToast('网络波动，当前展示上次缓存数据');
+        } else {
+          setSyncStatus('error', '网络连接异常');
+          showToast('云端加载失败，请检查网络或 Supabase 配置');
+        }
       }
     }
 
@@ -10696,7 +10817,10 @@
       loadTxRecords();
       if (!state.cloudMode) loadDemoData();
       renderAll();
-      if (state.cloudMode) loadCloudData();
+      if (state.cloudMode) {
+        hydrateFromLocalCache();
+        loadCloudData();
+      }
       // 每 30 秒刷新一次 48 小时倒计时状态，满 48 小时自动转入待结款
       setInterval(() => {
         if (state.escrows.some(e => e.status === 'holding')) renderAll();
