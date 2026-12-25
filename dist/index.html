@@ -5193,12 +5193,47 @@
       _lastWantsRefreshAt = now;
       try {
         await ensureCloudBase();
+        const prevWants = state.wants || [];
+        const prevStatusMap = new Map(prevWants.map(w => [w._id, w.status || 'pending']));
         const wants = await fetchAllCollection(CLOUDBASE_CONFIG.wantsCollection, 100);
         const sorted = (wants || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        const prevSig = JSON.stringify(state.wants || []);
+        const prevSig = JSON.stringify(prevWants);
         const nextSig = JSON.stringify(sorted);
+
+        const changedItemIds = new Set();
+        const syncStatuses = new Set(['accepted', 'completed', 'cancelled', 'rejected']);
+        for (const w of sorted) {
+          if (!w || !w.itemId) continue;
+          const nextSt = w.status || 'pending';
+          const hasPrev = prevStatusMap.has(w._id);
+          const prevSt = prevStatusMap.get(w._id);
+          if ((hasPrev && prevSt !== nextSt) || (!hasPrev && syncStatuses.has(nextSt))) {
+            changedItemIds.add(w.itemId);
+          }
+        }
+
         state.wants = sorted;
-        if (prevSig !== nextSig) {
+
+        let itemsUpdated = false;
+        if (changedItemIds.size > 0) {
+          const results = await Promise.all(
+            Array.from(changedItemIds).map(id =>
+              sbFetchRowData(CLOUDBASE_CONFIG.itemsCollection, id).catch(() => null)
+            )
+          );
+          for (const itemRow of results) {
+            if (itemRow && itemRow.data) {
+              const updatedItem = { ...itemRow.data, _id: itemRow.id, createdAt: itemRow.data.createdAt || Number(itemRow.created_at) || 0 };
+              const ii = state.items.findIndex(x => x._id === itemRow.id);
+              if (ii >= 0) {
+                state.items[ii] = updatedItem;
+                itemsUpdated = true;
+              }
+            }
+          }
+        }
+
+        if (prevSig !== nextSig || itemsUpdated) {
           renderAll();
           if (state.detailItemId && document.getElementById('detailModal')?.classList.contains('open')) {
             renderDetailModalContent();
@@ -7104,6 +7139,9 @@
           if (state.chat.open && state.chat.threadId === threadId) {
             renderChatHeaderAndBars();
           }
+          if (typeof saveLocalCacheSnapshot === 'function') {
+            saveLocalCacheSnapshot();
+          }
         }
       } catch (e) {
         console.warn('[Chat] refresh thread state failed:', e);
@@ -7318,7 +7356,10 @@
       }
 
       try {
-        const rows = await sbFetchMessages(wantId, 0);
+        const [rows] = await Promise.all([
+          sbFetchMessages(wantId, 0),
+          refreshChatThreadItemAndWant(wantId)
+        ]);
         // 兼容历史旧意向：若 flea_messages 尚无记录，补展示首条留言/回复
         if (rows.length === 0) {
           if (w.note) {
@@ -7400,9 +7441,9 @@
         let html = '';
 
         if (wStatus === 'completed') {
-          html = `<div class="chat-linkage-tip" style="color:#1F6B43;font-weight:600;">✅ 本次交易已完成成交，感谢邻里信任！</div>`;
+          html = `<div class="chat-linkage-tip" style="color:#1F6B43;font-weight:600;">✅ 本次交易已完成成交！一次性好物已自动标记「已出」并从公共前台隐藏，卖方可在顶部「我的」中查看。</div>`;
         } else if (isSold) {
-          html = `<div class="chat-linkage-tip">该商品当前已售完/已出，仍可查看历史消息。</div>`;
+          html = `<div class="chat-linkage-tip">该商品已标记「已出/已售完」并从公共前台隐藏，卖方可在顶部「我的」中查看，仍可查阅历史消息。</div>`;
         } else if (c.role === 'seller') {
           if (wStatus === 'pending') {
             html = `
