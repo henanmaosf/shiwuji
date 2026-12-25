@@ -2868,6 +2868,12 @@
   </header>
 
   <main class="main-wrap">
+    <!-- 仅微信内置浏览器可见的轻量提示条（可关闭并记住） -->
+    <div id="wechatBrowserTipBar" role="note" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin-bottom:8px;border-radius:10px;background:#FDF7EE;border:1px solid rgba(184,93,43,0.22);color:#7A4B23;font-size:11.5px;line-height:1.4;box-sizing:border-box;max-width:100%;">
+      <span style="min-width:0;word-break:break-word;">💡 点右上角 ··· 选「浮窗」或「在默认浏览器中打开」，不耽误回微信</span>
+      <button type="button" onclick="dismissWechatBrowserTip()" aria-label="关闭提示" style="flex-shrink:0;width:22px;height:22px;border:none;border-radius:50%;background:rgba(122,75,35,0.10);color:#7A4B23;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">×</button>
+    </div>
+
     <!-- 全局模糊搜索栏（搜货品、服务、卖家，选中自动跳转对应模块） -->
     <div class="global-search-wrap">
       <div class="global-search-box">
@@ -10974,6 +10980,23 @@
     /* =========================================================================
        13. 初始化：0ms 同步渲染首屏「三扇门」大厅
        ========================================================================= */
+    const WX_TIP_DISMISSED_KEY = 'annuodui_wx_tip_dismissed_v1';
+
+    function initWechatBrowserTip() {
+      const bar = document.getElementById('wechatBrowserTipBar');
+      if (!bar) return;
+      const isWechat = /MicroMessenger/i.test(navigator.userAgent || '');
+      let dismissed = false;
+      try { dismissed = localStorage.getItem(WX_TIP_DISMISSED_KEY) === '1'; } catch {}
+      bar.style.display = (isWechat && !dismissed) ? 'flex' : 'none';
+    }
+
+    function dismissWechatBrowserTip() {
+      const bar = document.getElementById('wechatBrowserTipBar');
+      if (bar) bar.style.display = 'none';
+      try { localStorage.setItem(WX_TIP_DISMISSED_KEY, '1'); } catch {}
+    }
+
     (function init() {
       document.body.classList.add('is-lobby');
       // 绑定手机系统返回键：先关弹窗，再返回主界面，不直接跳出系统
@@ -10999,6 +11022,7 @@
           showToast('已在安诺兑首页');
         }
       });
+      initWechatBrowserTip();
       initDoorPressPeek();
       loadTxRecords();
       if (!state.cloudMode) loadDemoData();
