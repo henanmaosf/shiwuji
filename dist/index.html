@@ -2563,6 +2563,264 @@
         grid-template-columns: 1fr 1fr;
       }
     }
+    /* ===== 站内实时一对一聊天窗（类微信界面 · 适配 375px 窄屏） ===== */
+    .chat-modal-panel {
+      width: 100%;
+      max-width: 480px;
+      height: 90vh;
+      height: 90dvh;
+      max-height: 760px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #EDEDED;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-float);
+    }
+    @media (max-width: 520px) {
+      #chatModal {
+        padding: 0;
+        align-items: flex-end;
+      }
+      .chat-modal-panel {
+        max-width: 100%;
+        height: 94vh;
+        height: 94dvh;
+        max-height: none;
+        border-radius: 16px 16px 0 0;
+      }
+    }
+    .chat-header {
+      background: #F7F7F7;
+      border-bottom: 1px solid #E2E2E2;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-header-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .chat-title-text {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-conn-badge {
+      font-size: 11px;
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .chat-conn-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9CA3AF;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .chat-conn-dot.realtime { background: #07C160; }
+    .chat-conn-dot.polling { background: #D97706; }
+
+    .chat-item-bar {
+      background: #FFFFFF;
+      border-bottom: 1px solid #E5E5E5;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .chat-item-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #F2EFE9;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+    .chat-item-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-item-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-item-sub {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 3px;
+      flex-wrap: wrap;
+    }
+    .chat-linkage-bar {
+      background: #FAF8F4;
+      border-bottom: 1px solid #E5E0D6;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+    .chat-linkage-tip {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      line-height: 1.4;
+      flex: 1;
+      min-width: 140px;
+    }
+    .chat-linkage-btns {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chat-messages-area {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #EDEDED;
+    }
+    .chat-msg-row {
+      display: flex;
+      flex-direction: column;
+      max-width: 82%;
+    }
+    .chat-msg-row.other {
+      align-self: flex-start;
+      align-items: flex-start;
+    }
+    .chat-msg-row.self {
+      align-self: flex-end;
+      align-items: flex-end;
+    }
+    .chat-msg-row.system {
+      align-self: center;
+      align-items: center;
+      max-width: 92%;
+    }
+    .chat-msg-meta {
+      font-size: 10.5px;
+      color: #888;
+      margin-bottom: 3px;
+      padding: 0 4px;
+    }
+    .chat-bubble {
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+      position: relative;
+      max-width: 100%;
+    }
+    .chat-msg-row.other .chat-bubble {
+      background: #FFFFFF;
+      color: #1C1A17;
+      border-top-left-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .chat-msg-row.self .chat-bubble {
+      background: #95EC69;
+      color: #111827;
+      border-top-right-radius: 4px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+    .chat-msg-row.system .chat-bubble {
+      background: rgba(0, 0, 0, 0.08);
+      color: #5C574F;
+      font-size: 11.5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .chat-input-bar {
+      background: #F7F7F7;
+      border-top: 1px solid #E2E2E2;
+      padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-text-input {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #DCDCDC;
+      border-radius: 8px;
+      background: #FFFFFF;
+      padding: 9px 11px;
+      font-size: 14px;
+      color: var(--ink);
+      outline: none;
+      font-family: var(--sans);
+    }
+    .chat-text-input:focus {
+      border-color: #07C160;
+    }
+    .chat-send-btn {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 8px;
+      background: #07C160;
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 9px 15px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chat-send-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .chat-thread-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .chat-thread-card:hover {
+      border-color: rgba(7, 193, 96, 0.45);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+    }
+    .chat-thread-preview {
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   </style>
 </head>
 <body>
@@ -3306,6 +3564,26 @@
     </div>
   </div>
 
+  <!-- ===== 1-on-1 Realtime Chat Modal (站内实时一对一聊天窗) ===== -->
+  <div id="chatModal" class="modal-backdrop" onclick="onBackdropClick(event, 'chatModal')" style="z-index:1150;">
+    <div class="chat-modal-panel" role="dialog" aria-modal="true" aria-labelledby="chatModalTitle" onclick="event.stopPropagation()">
+      <div class="chat-header">
+        <div class="chat-header-left">
+          <div id="chatModalTitle" class="chat-title-text">💬 一对一实时对话</div>
+          <div id="chatConnBadge" class="chat-conn-badge"><span class="chat-conn-dot"></span><span>正在连接...</span></div>
+        </div>
+        <button class="modal-close" type="button" onclick="closeModal('chatModal')" aria-label="关闭">×</button>
+      </div>
+      <div id="chatItemBar" class="chat-item-bar"></div>
+      <div id="chatLinkageBar" class="chat-linkage-bar"></div>
+      <div id="chatMessagesList" class="chat-messages-area"></div>
+      <form id="chatInputForm" class="chat-input-bar" onsubmit="sendChatMessage(event)">
+        <input id="chatTextInput" class="chat-text-input" type="text" maxlength="200" placeholder="输入文字消息（限200字，不支持发图）..." autocomplete="off" />
+        <button id="chatSendBtn" type="submit" class="chat-send-btn">发送</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ===== Fullscreen Lightbox ===== -->
   <div id="lightbox" class="lightbox" onclick="onLightboxBackdropClick(event)" ontouchstart="onLightboxTouchStart(event)" ontouchend="onLightboxTouchEnd(event)" style="touch-action:pan-y;">
     <button id="lightboxPrevBtn" type="button" class="gallery-nav-btn prev" style="display:none;left:14px;width:40px;height:40px;font-size:24px;" onclick="event.stopPropagation();stepLightboxPhoto(-1)" aria-label="上一张">‹</button>
@@ -3326,7 +3604,8 @@
       publishableKey: 'sb_publishable_HLjiypWm4YLRXYPH7lgp3A_amTWgd9u',
       itemsTable: 'flea_items',
       wantsTable: 'flea_wants',
-      escrowTable: 'flea_escrow'
+      escrowTable: 'flea_escrow',
+      messagesTable: 'flea_messages'
     };
 
     const CLOUDBASE_CONFIG = {
@@ -3334,6 +3613,7 @@
       itemsCollection: SUPABASE_CONFIG.itemsTable,
       wantsCollection: SUPABASE_CONFIG.wantsTable,
       escrowCollection: SUPABASE_CONFIG.escrowTable,
+      messagesCollection: SUPABASE_CONFIG.messagesTable,
       writeFunctionName: ''
     };
 
@@ -3462,6 +3742,24 @@
       adminItemModFilter: 'all',
       adminItemStatusFilter: 'all',
       adminItemSearch: '',
+      adminChats: [],
+      adminChatSearch: '',
+      adminChatsLoading: false,
+      chat: {
+        open: false,
+        threadId: '',
+        itemId: '',
+        role: 'buyer',
+        messages: [],
+        lastSendAt: 0,
+        sending: false,
+        connMode: 'connecting',
+        ws: null,
+        heartbeatTimer: null,
+        connectWatchdog: null,
+        pollTimer: null,
+        refSeq: 1
+      },
       batchImport: {
         module: 'idle',
         sellerName: '',
@@ -5892,80 +6190,100 @@
 
       const isFreeGift = !isGoods && !isSkills && priceNum === 0;
       const isLinkageMod = isIdle || isGoods;
-      const wantsHtml = wants.length === 0
-        ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">${isSkills ? '还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~' : `还没有人发送预订信号，喜欢的话可直接联系${isFreeGift ? '赠送人' : '卖家'}，或点下方「我想要」发送预订信号~`}</p>`
-        : `<div class="want-list">
-            ${wants.map(w => {
-              const myWant = isMyWant(w);
-              const canSeeContact = manageOpen || myWant;
-              const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅${isSkills ? '师傅' : (isFreeGift ? '赠送人' : '卖家')}可见）`;
-              const wStatus = w.status || 'pending';
-              let statusPill = '';
-              if (isLinkageMod) {
-                if (wStatus === 'pending') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#FDF3E3;color:#9A6218;margin-left:6px;">⏳ 待卖方响应</span>`;
-                else if (wStatus === 'accepted') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#EDF5F0;color:#2B593F;margin-left:6px;">🤝 已响应 · 锁定预订</span>`;
-                else if (wStatus === 'completed') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#E8F4EC;color:#1F6B43;margin-left:6px;">✅ 已成交</span>`;
-                else if (wStatus === 'rejected') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">已婉拒</span>`;
-                else if (wStatus === 'cancelled') statusPill = `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">预订已取消</span>`;
-              }
+      const myWantForItem = isLinkageMod ? wants.find(w => isMyWant(w)) : null;
 
-              let replyBoxHtml = '';
-              if (isLinkageMod && w.sellerReply) {
-                replyBoxHtml = canSeeContact
-                  ? `<div style="margin-top:6px;padding:7px 10px;border-radius:8px;background:#F3F8F5;border:1px solid rgba(58,125,92,0.22);font-size:12.5px;color:var(--ink);">
-                       <strong style="color:#2B593F;">💬 ${isFreeGift ? '赠送人' : '卖方'}一对一回复：</strong>${escapeHtml(w.sellerReply)}
-                     </div>`
-                  : `<div style="margin-top:6px;padding:5px 9px;border-radius:8px;background:#FAF8F4;font-size:11.5px;color:var(--ink-muted);">💬 ${isFreeGift ? '赠送人' : '卖方'}已一对一回复（仅买卖双方可见）</div>`;
-              }
+      function getWantStatusPillHtml(wStatus) {
+        if (wStatus === 'pending') return `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#FDF3E3;color:#9A6218;margin-left:6px;">⏳ 待卖方响应</span>`;
+        if (wStatus === 'accepted') return `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#EDF5F0;color:#2B593F;margin-left:6px;">🤝 已响应 · 锁定预订</span>`;
+        if (wStatus === 'completed') return `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#E8F4EC;color:#1F6B43;margin-left:6px;">✅ 已成交</span>`;
+        if (wStatus === 'rejected') return `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">已婉拒</span>`;
+        if (wStatus === 'cancelled') return `<span style="display:inline-block;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:600;background:#F2F0EC;color:#7A756E;margin-left:6px;">预订已取消</span>`;
+        return '';
+      }
 
-              let linkageCtrlHtml = '';
-              if (isLinkageMod && item.status !== 'sold') {
-                if (manageOpen && wStatus === 'pending') {
-                  linkageCtrlHtml = `
-                    <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;flex-direction:column;gap:6px;">
-                      <input id="wantReply_${escapeHtml(w._id)}" class="field-input" type="text" maxlength="120" style="padding:6px 9px;font-size:12.5px;" placeholder="输入一对一回复（如：好的，帮你留着，微信联系自提）" />
-                      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-                        <button type="button" class="btn-mini-outline" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'reject')">婉拒</button>
-                        <button type="button" class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'accept')">✅ 响应并锁定预订</button>
+      let wantsHtml = '';
+      if (isLinkageMod) {
+        if (manageOpen) {
+          // 卖方视角（已验证管理密码）：展示全部买方会话列表（称呼、最后一条消息预览、时间、一键进入一对一私聊）
+          wantsHtml = wants.length === 0
+            ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">暂无买方发起一对一私聊，有人咨询后会显示在这里。</p>`
+            : `<div class="want-list">
+                ${wants.map(w => {
+                  const wStatus = w.status || 'pending';
+                  const lastPreview = w.lastMsgPreview || w.sellerReply || w.note || '发起了私聊咨询';
+                  const lastTs = w.lastMsgAt || w.repliedAt || w.createdAt;
+                  return `
+                    <div class="chat-thread-card" onclick="openChatModal('${escapeHtml(w._id)}', 'seller')">
+                      <div class="want-item-head">
+                        <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心邻里')}${getWantStatusPillHtml(wStatus)}</span>
+                        <span class="want-time">${formatRelativeTime(lastTs)}</span>
+                      </div>
+                      <div class="chat-thread-preview">💬 ${escapeHtml(lastPreview)}</div>
+                      <div class="want-contact-row visible-to-seller" style="margin-top:2px;" onclick="event.stopPropagation()">
+                        <span>联系：${escapeHtml(w.buyerContact)}</span>
+                        <div style="display:flex;gap:6px;align-items:center;">
+                          <button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制联系方式')">复制</button>
+                          <button type="button" class="btn-primary" style="padding:4px 10px;font-size:12px;background:#07C160;border-color:#07C160;" onclick="openChatModal('${escapeHtml(w._id)}', 'seller')">💬 进入私聊</button>
+                        </div>
                       </div>
                     </div>
                   `;
-                } else if (wStatus === 'accepted') {
-                  const buyerConfirmBtn = myWant
-                    ? `<button type="button" class="btn-accent" style="padding:6px 14px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'buyer')">📦 确认已收到 · 完成成交</button>`
-                    : '';
-                  const sellerBtns = manageOpen
-                    ? `<button type="button" class="btn-mini-outline" onclick="cancelAcceptedWant('${escapeHtml(w._id)}')">↩ 取消预订</button>
-                       <button type="button" class="btn-primary" style="padding:5px 12px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'seller')">✅ 确认已交付成交</button>`
-                    : '';
-                  if (buyerConfirmBtn || sellerBtns) {
-                    linkageCtrlHtml = `
-                      <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;align-items:center;">
-                        ${buyerConfirmBtn}
-                        ${sellerBtns}
-                      </div>
-                    `;
-                  }
-                }
-              }
-
-              return `
-                <div class="want-item">
-                  <div class="want-item-head">
-                    <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心邻里')}${w.appointTime ? ` <span class="meta-tag" style="margin-left:4px;font-size:11px;">🕒 ${escapeHtml(w.appointTime)}</span>` : ''}${statusPill}</span>
-                    <span class="want-time">${formatRelativeTime(w.createdAt)}</span>
-                  </div>
-                  ${w.note ? `<p class="want-note">${escapeHtml(w.note)}</p>` : ''}
-                  <div class="want-contact-row ${canSeeContact ? 'visible-to-seller' : ''}">
-                    <span>联系方式：${contactDisplay}</span>
-                    ${canSeeContact ? `<button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制联系方式')">复制</button>` : ''}
-                  </div>
-                  ${replyBoxHtml}
-                  ${linkageCtrlHtml}
+                }).join('')}
+              </div>`;
+        } else if (myWantForItem) {
+          // 买方视角：仅可见自己发起的私聊会话，绝不可见其他买方记录
+          const w = myWantForItem;
+          const wStatus = w.status || 'pending';
+          const lastPreview = w.lastMsgPreview || w.sellerReply || w.note || '已发起一对一私聊';
+          const lastTs = w.lastMsgAt || w.repliedAt || w.createdAt;
+          const otherCount = Math.max(0, wants.length - 1);
+          wantsHtml = `
+            <div class="want-list">
+              <div class="chat-thread-card" onclick="openChatModal('${escapeHtml(w._id)}', 'buyer')">
+                <div class="want-item-head">
+                  <span class="want-buyer-name">我（${escapeHtml(w.buyerName || '买方')}）${getWantStatusPillHtml(wStatus)}</span>
+                  <span class="want-time">${formatRelativeTime(lastTs)}</span>
                 </div>
-              `;
-            }).join('')}
-          </div>`;
+                <div class="chat-thread-preview">💬 ${escapeHtml(lastPreview)}</div>
+                <div style="display:flex;justify-content:flex-end;margin-top:2px;">
+                  <button type="button" class="btn-primary" style="padding:5px 12px;font-size:12.5px;background:#07C160;border-color:#07C160;" onclick="event.stopPropagation();openChatModal('${escapeHtml(w._id)}', 'buyer')">💬 继续与${isFreeGift ? '赠送人' : '卖方'}实时对话</button>
+                </div>
+              </div>
+              ${otherCount > 0 ? `<div style="font-size:11.5px;color:var(--ink-muted);padding:2px 4px;">🔒 另有 ${otherCount} 位邻里发起私聊（内容严格一对一保密，仅买卖双方可见）</div>` : ''}
+            </div>
+          `;
+        } else {
+          // 未解锁密码的普通访客：严禁展示任何私聊内容与联系方式
+          wantsHtml = wants.length === 0
+            ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">还没有人发起私聊，喜欢的话点下方「我想要 · 联系卖方」开启一对一实时对话~</p>`
+            : `<div style="margin-top:6px;padding:10px 12px;border-radius:10px;background:#FAF8F4;border:1px dashed var(--border);font-size:12.5px;color:var(--ink-secondary);">
+                 🔒 当前已有 <strong>${wants.length}</strong> 位邻里发起一对一私聊咨询（聊天内容与联系方式严格保密，仅买卖双方本人可见）。
+               </div>`;
+        }
+      } else {
+        wantsHtml = wants.length === 0
+          ? `<p style="margin:6px 0 0;font-size:13px;color:var(--ink-muted);">还没有预约或邻里口碑留言，可直接联系师傅或点下方「预约/留口碑」~</p>`
+          : `<div class="want-list">
+              ${wants.map(w => {
+                const myWant = isMyWant(w);
+                const canSeeContact = manageOpen || myWant;
+                const contactDisplay = canSeeContact ? escapeHtml(w.buyerContact) : `${escapeHtml(maskContact(w.buyerContact))}（仅师傅可见）`;
+                return `
+                  <div class="want-item">
+                    <div class="want-item-head">
+                      <span class="want-buyer-name">${escapeHtml(w.buyerName || '热心邻里')}${w.appointTime ? ` <span class="meta-tag" style="margin-left:4px;font-size:11px;">🕒 ${escapeHtml(w.appointTime)}</span>` : ''}</span>
+                      <span class="want-time">${formatRelativeTime(w.createdAt)}</span>
+                    </div>
+                    ${w.note ? `<p class="want-note">${escapeHtml(w.note)}</p>` : ''}
+                    <div class="want-contact-row ${canSeeContact ? 'visible-to-seller' : ''}">
+                      <span>联系方式：${contactDisplay}</span>
+                      ${canSeeContact ? `<button type="button" class="btn-copy-inline" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制联系方式')">复制</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`;
+      }
 
       // 模块专属核心内容块
       let moduleSpecificHtml = '';
@@ -6072,8 +6390,8 @@
 
           <div class="wants-section">
             <h4 class="wants-title">
-              <span>${isSkills ? `预约与邻里口碑 (${wants.length})` : `想要留言 (${wants.length})`}</span>
-              <span>联系方式已做隐私保护</span>
+              <span>${isSkills ? `预约与邻里口碑 (${wants.length})` : (manageOpen ? `💬 买方一对一私聊会话 (${wants.length})` : (myWantForItem ? '💬 我的一对一私聊' : `💬 一对一私聊 (${wants.length})`))}</span>
+              <span>${isSkills ? '联系方式已做隐私保护' : '严格一对一隐私隔离'}</span>
             </h4>
             ${wantsHtml}
           </div>
@@ -6084,22 +6402,31 @@
       const isPaused = isSkills && item.status === 'paused';
       const escrowActive = !isSkills && !isGoods && latestEscrow && !['settled', 'refunded'].includes(effEscrowStatus);
 
+      let primaryFooterBtnHtml = '';
+      if (isSold) {
+        primaryFooterBtnHtml = `<button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;opacity:0.55;" onclick="showToast('这件好物已经售完啦')">已售完 · 逛逛其他</button>`;
+      } else if (isPaused) {
+        primaryFooterBtnHtml = `<button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;opacity:0.55;" onclick="showToast('师傅当前暂休不接单，可先加微信约下次')">师傅暂休 · 逛逛其他</button>`;
+      } else if (isLinkageMod && !manageOpen && myWantForItem) {
+        primaryFooterBtnHtml = `<button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;background:#07C160;" onclick="openChatModal('${escapeHtml(myWantForItem._id)}', 'buyer')">💬 继续与${isFreeGift ? '赠送人' : '卖方'}实时对话</button>`;
+      } else if (isLinkageMod && manageOpen && wants.length > 0) {
+        primaryFooterBtnHtml = `<button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;background:#07C160;" onclick="openChatModal('${escapeHtml(wants[0]._id)}', 'seller')">💬 打开最新买方私聊 (${wants.length})</button>`;
+      } else {
+        primaryFooterBtnHtml = `<button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;" onclick="toggleWantForm(true)">${isSkills ? '预约上门 / 留口碑' : '我想要 · 联系卖方'}</button>`;
+      }
+
       document.getElementById('detailModalFooter').innerHTML = `
         <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="openContactModal('${escapeHtml(item._id)}')">
           ${isSkills ? '联系师傅' : '联系卖家'}
         </button>
         ${hasEscrow && !isSold && !isPaused && !escrowActive && !isEscrowOverLimit ? `
-          <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="toggleWantForm(true)">
-            ${isSkills ? '预约/口碑' : '我想要'}
+          <button type="button" class="btn-ghost" style="flex:0.85;justify-content:center;padding:11px 10px;font-size:13.5px;" onclick="${(isLinkageMod && myWantForItem && !manageOpen) ? `openChatModal('${escapeHtml(myWantForItem._id)}', 'buyer')` : 'toggleWantForm(true)'}">
+            ${isSkills ? '预约/口碑' : (myWantForItem && !manageOpen ? '💬 继续对话' : '我想要')}
           </button>
           <button type="button" class="btn-accent" style="flex:1.25;padding:11px 10px;font-size:13.5px;background:${isSkills ? 'var(--ochre)' : 'var(--sage)'};" onclick="openEscrowPayModal('${escapeHtml(item._id)}')">
             ${isSkills ? '🛡️ 7天担保下单' : `🛡️ 付押金 ¥${formatYuan(depositAmt)}`}
           </button>
-        ` : `
-          <button type="button" class="btn-accent" style="flex:1.2;padding:11px 12px;font-size:14px;${(isSold || isPaused) ? 'opacity:0.55;' : ''}" onclick="${isSold ? "showToast('这件好物已经售完啦')" : (isPaused ? "showToast('师傅当前暂休不接单，可先加微信约下次')" : 'toggleWantForm(true)')}">
-            ${isSold ? '已售完 · 逛逛其他' : (isPaused ? '师傅暂休 · 逛逛其他' : (isSkills ? '预约上门 / 留口碑' : '我想要 · 留联系方式'))}
-          </button>
-        `}
+        ` : primaryFooterBtnHtml}
       `;
     }
 
@@ -6218,6 +6545,10 @@
         showToast('请填写称呼和联系方式');
         return;
       }
+      if (checkSensitiveText(buyerName) || checkSensitiveText(note)) {
+        showToast('输入内容包含敏感词汇，请修改后再提交');
+        return;
+      }
 
       localStorage.setItem(LS_KEYS.BUYER_PROFILE, JSON.stringify({ name: buyerName, contact: buyerContact }));
 
@@ -6225,7 +6556,8 @@
       btn.disabled = true;
       btn.textContent = '提交中...';
 
-      const wantId = 'want_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+      const now = Date.now();
+      const wantId = 'want_' + now + '_' + Math.random().toString(36).slice(2, 7);
       const record = {
         _id: wantId,
         itemId,
@@ -6235,20 +6567,39 @@
         note,
         status: isSkills ? 'submitted' : 'pending',
         sellerReply: '',
-        createdAt: Date.now()
+        lastMsgPreview: note.slice(0, 60),
+        lastMsgAt: now,
+        createdAt: now
       };
 
       try {
         if (state.cloudMode) {
           const { _id, ...payload } = record;
           await cloudWriteDoc('set', CLOUDBASE_CONFIG.wantsCollection, _id, payload);
+          if (!isSkills) {
+            await sbInsertMessage({
+              id: 'msg_' + now + '_' + Math.random().toString(36).slice(2, 7),
+              item_id: itemId,
+              thread_id: wantId,
+              sender_role: 'buyer',
+              sender_name: buyerName,
+              content: note.slice(0, CHAT_MAX_LEN),
+              created_at: now
+            });
+          }
         }
         state.wants.unshift(record);
         saveMyWantId(wantId);
         if (!state.cloudMode) persistDemoData();
         renderAll();
+        if (state.detailItemId === itemId) renderDetailModalContent();
         toggleWantForm(false);
-        showToast(isSkills ? '预约/口碑已提交，师傅能看到你的联系方式啦' : '已发送预订信号，等待卖方一对一响应锁定');
+        if (isSkills) {
+          showToast('预约/口碑已提交，师傅能看到你的联系方式啦');
+        } else {
+          showToast('已开启一对一实时对话');
+          openChatModal(wantId, 'buyer');
+        }
       } catch (err) {
         console.error(err);
         showToast('提交失败，请稍后重试');
@@ -6275,7 +6626,7 @@
       const replyEl = document.getElementById('wantReply_' + wantId);
       const rawReply = replyEl ? replyEl.value.trim() : '';
       const isAccept = action === 'accept';
-      const replyText = rawReply || (isAccept ? '好的，已为你预留，请加微信约定取货/交付时间~' : '抱歉，暂不合适，感谢关注~');
+      const replyText = rawReply || (isAccept ? '卖方已锁定预订，商品状态已切换为「已预订」' : '卖方已婉拒本次预订意向');
       const now = Date.now();
 
       const prevWantStatus = w.status;
@@ -6286,19 +6637,23 @@
       w.status = isAccept ? 'accepted' : 'rejected';
       w.sellerReply = replyText;
       w.repliedAt = now;
+      w.lastMsgPreview = replyText.slice(0, 60);
+      w.lastMsgAt = now;
       if (isAccept) {
         item.status = 'reserved';
         item.updatedAt = now;
       }
       renderAll();
       if (state.detailItemId === item._id) renderDetailModalContent();
+      if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
 
       try {
-        await saveWantPatch(wantId, { status: w.status, sellerReply: replyText, repliedAt: now });
+        await saveWantPatch(wantId, { status: w.status, sellerReply: replyText, repliedAt: now, lastMsgPreview: w.lastMsgPreview, lastMsgAt: now });
         if (isAccept) {
           await saveItemPatch(item._id, { status: 'reserved', updatedAt: now });
         }
-        showToast(isAccept ? '已一对一回复，商品已自动切换为「已预订」' : '已回复并婉拒该意向');
+        await pushChatSystemMessage(item._id, wantId, isAccept ? '✅ 卖方已锁定预订，商品状态已切换为「已预订」' : '卖方已婉拒本次预订意向');
+        showToast(isAccept ? '已锁定预订，商品状态自动切换为「已预订」' : '已婉拒该意向');
       } catch (err) {
         w.status = prevWantStatus;
         w.sellerReply = prevReply;
@@ -6306,6 +6661,7 @@
         item.status = prevItemStatus;
         renderAll();
         if (state.detailItemId === item._id) renderDetailModalContent();
+        if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
         console.error(err);
         showToast(formatCloudWriteError(err, '响应'));
       }
@@ -6323,20 +6679,25 @@
       const prevItemStatus = item.status;
 
       w.status = 'cancelled';
+      w.lastMsgPreview = '卖方已取消预订，商品已恢复在售';
+      w.lastMsgAt = now;
       item.status = 'available';
       item.updatedAt = now;
       renderAll();
       if (state.detailItemId === item._id) renderDetailModalContent();
+      if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
 
       try {
-        await saveWantPatch(wantId, { status: 'cancelled' });
+        await saveWantPatch(wantId, { status: 'cancelled', lastMsgPreview: w.lastMsgPreview, lastMsgAt: now });
         await saveItemPatch(item._id, { status: 'available', updatedAt: now });
+        await pushChatSystemMessage(item._id, wantId, '↩ 卖方已取消预订，商品已自动恢复在售');
         showToast('已取消预订，商品已自动恢复在售');
       } catch (err) {
         w.status = prevWantStatus;
         item.status = prevItemStatus;
         renderAll();
         if (state.detailItemId === item._id) renderDetailModalContent();
+        if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
         console.error(err);
         showToast(formatCloudWriteError(err, '取消预订'));
       }
@@ -6363,6 +6724,8 @@
       w.status = 'completed';
       w.completedAt = now;
       w.completedBy = role;
+      w.lastMsgPreview = '🎉 已完成成交';
+      w.lastMsgAt = now;
 
       const itemPatch = { updatedAt: now };
       if (isGoods) {
@@ -6379,9 +6742,10 @@
 
       renderAll();
       if (state.detailItemId === item._id) renderDetailModalContent();
+      if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
 
       try {
-        await saveWantPatch(wantId, { status: 'completed', completedAt: now, completedBy: role });
+        await saveWantPatch(wantId, { status: 'completed', completedAt: now, completedBy: role, lastMsgPreview: w.lastMsgPreview, lastMsgAt: now });
         await saveItemPatch(item._id, itemPatch);
 
         const isFree = Number(item.price || 0) === 0;
@@ -6397,8 +6761,13 @@
           sellerWechat: item.sellerWechat,
           buyerName: w.buyerName || '邻里买家',
           buyerContact: w.buyerContact || '',
-          source: role === 'buyer' ? '买卖联动 · 买方确认收货成交' : '买卖联动 · 卖方确认交付成交'
+          source: role === 'buyer' ? '站内实时聊单 · 买方确认收货成交' : '站内实时聊单 · 卖方确认交付成交'
         });
+
+        const sysText = isGoods
+          ? `🎉 ${role === 'buyer' ? '买方已确认收货' : '卖方已确认交付'}，已完成成交（${item.status === 'sold' ? '库存归零 · 已售完' : `剩余库存 ${item.quantity} ${item.unit || '份'}`}）`
+          : `🎉 ${role === 'buyer' ? '买方已确认收货' : '卖方已确认交付'}，已完成成交${ptsAward > 0 ? `（赠送方自动获 +${ptsAward.toFixed(2)} 积分）` : ''}`;
+        await pushChatSystemMessage(item._id, wantId, sysText);
 
         showToast(isGoods
           ? (item.status === 'sold' ? '成交确认！库存已归零，商品自动标记为「已售完」' : `成交确认！库存已自动 -1（余 ${item.quantity} ${item.unit || '份'}）`)
@@ -6409,8 +6778,565 @@
         item.quantity = prevQty;
         renderAll();
         if (state.detailItemId === item._id) renderDetailModalContent();
+        if (state.chat.open && state.chat.threadId === wantId) renderChatModal();
         console.error(err);
         showToast(formatCloudWriteError(err, '确认成交'));
+      }
+    }
+
+    /* =========================================================================
+       9.5 站内实时一对一聊天窗（Supabase Realtime + 弱网 5s 轮询兜底 + 敏感词风控）
+       ========================================================================= */
+    const CHAT_MAX_LEN = 200;
+    const CHAT_SEND_COOLDOWN_MS = 1500;
+    const CHAT_SENSITIVE_WORDS = [
+      '刷单', '兼职日结', '博彩', '赌博', '六合彩', '时时彩', '色情', '裸聊', '约炮',
+      '代开发票', '办假证', '枪支', '毒品', '冰毒', '洗钱', '诈骗', '套现', '木马',
+      '病毒链接', '高收益理财', '杀猪盘', '操你', '傻逼', '妈的', '去死'
+    ];
+
+    function checkSensitiveText(text) {
+      const s = String(text || '').toLowerCase();
+      if (!s) return '';
+      for (let i = 0; i < CHAT_SENSITIVE_WORDS.length; i++) {
+        const kw = CHAT_SENSITIVE_WORDS[i];
+        if (s.includes(kw.toLowerCase())) return kw;
+      }
+      return '';
+    }
+
+    async function sbFetchMessages(threadId, afterTs = 0) {
+      if (!state.cloudMode) return [];
+      let url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.messagesTable)}?thread_id=eq.${encodeURIComponent(threadId)}&order=created_at.asc&limit=200`;
+      if (afterTs > 0) url += `&created_at=gt.${Math.floor(afterTs)}`;
+      const res = await fetch(url, { headers: sbHeaders() });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${txt}`);
+      }
+      const rows = await res.json();
+      return Array.isArray(rows) ? rows : [];
+    }
+
+    async function sbInsertMessage(msg) {
+      if (!state.cloudMode) return msg;
+      const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.messagesTable)}`;
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: sbHeaders({ Prefer: 'return=representation' }),
+        body: JSON.stringify(msg)
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`HTTP ${res.status}: ${txt}`);
+      }
+      const rows = await res.json();
+      return Array.isArray(rows) && rows[0] ? rows[0] : msg;
+    }
+
+    async function pushChatSystemMessage(itemId, threadId, content) {
+      const now = Date.now();
+      const msg = {
+        id: 'sys_' + now + '_' + Math.random().toString(36).slice(2, 7),
+        item_id: itemId,
+        thread_id: threadId,
+        sender_role: 'system',
+        sender_name: '系统提示',
+        content: String(content || '').slice(0, CHAT_MAX_LEN),
+        created_at: now
+      };
+      try {
+        await sbInsertMessage(msg);
+      } catch (e) {
+        console.warn('[Chat] system message insert failed:', e);
+      }
+      if (state.chat.open && state.chat.threadId === threadId) {
+        appendChatMessageUnique(msg, true);
+      }
+    }
+
+    function appendChatMessageUnique(msg, shouldScroll = true) {
+      if (!msg || !msg.id) return false;
+      if (state.chat.messages.some(m => m.id === msg.id)) return false;
+      state.chat.messages.push(msg);
+      state.chat.messages.sort((a, b) => (Number(a.created_at) || 0) - (Number(b.created_at) || 0));
+      renderChatMessagesArea(shouldScroll);
+      return true;
+    }
+
+    async function refreshChatThreadItemAndWant(threadId) {
+      if (!state.cloudMode || !threadId) return;
+      try {
+        const wantRow = await sbFetchRowData(CLOUDBASE_CONFIG.wantsCollection, threadId);
+        if (wantRow && wantRow.data) {
+          const updatedWant = { ...wantRow.data, _id: wantRow.id, createdAt: wantRow.data.createdAt || Number(wantRow.created_at) || 0 };
+          const wi = state.wants.findIndex(x => x._id === threadId);
+          if (wi >= 0) state.wants[wi] = updatedWant;
+          else state.wants.unshift(updatedWant);
+
+          if (updatedWant.itemId) {
+            const itemRow = await sbFetchRowData(CLOUDBASE_CONFIG.itemsCollection, updatedWant.itemId);
+            if (itemRow && itemRow.data) {
+              const updatedItem = { ...itemRow.data, _id: itemRow.id, createdAt: itemRow.data.createdAt || Number(itemRow.created_at) || 0 };
+              const ii = state.items.findIndex(x => x._id === updatedWant.itemId);
+              if (ii >= 0) state.items[ii] = updatedItem;
+            }
+          }
+          renderAll();
+          if (state.detailItemId === updatedWant.itemId) renderDetailModalContent();
+          if (state.chat.open && state.chat.threadId === threadId) {
+            renderChatHeaderAndBars();
+          }
+        }
+      } catch (e) {
+        console.warn('[Chat] refresh thread state failed:', e);
+      }
+    }
+
+    function stopChatSubscription() {
+      const c = state.chat;
+      if (c.connectWatchdog) { clearTimeout(c.connectWatchdog); c.connectWatchdog = null; }
+      if (c.heartbeatTimer) { clearInterval(c.heartbeatTimer); c.heartbeatTimer = null; }
+      if (c.pollTimer) { clearInterval(c.pollTimer); c.pollTimer = null; }
+      if (c.ws) {
+        try {
+          if (c.ws.readyState === WebSocket.OPEN && c.threadId) {
+            c.ws.send(JSON.stringify({
+              topic: `realtime:chat_${c.threadId}`,
+              event: 'phx_leave',
+              payload: {},
+              ref: String(++c.refSeq)
+            }));
+          }
+          c.ws.onopen = null;
+          c.ws.onmessage = null;
+          c.ws.onerror = null;
+          c.ws.onclose = null;
+          c.ws.close();
+        } catch {}
+        c.ws = null;
+      }
+    }
+
+    function updateChatConnBadge() {
+      const el = document.getElementById('chatConnBadge');
+      if (!el) return;
+      const mode = state.chat.connMode;
+      if (mode === 'realtime') {
+        el.innerHTML = `<span class="chat-conn-dot realtime"></span><span>实时连接中 · 秒级送达</span>`;
+      } else if (mode === 'polling') {
+        el.innerHTML = `<span class="chat-conn-dot polling"></span><span>弱网兜底 · 每5秒自动同步</span>`;
+      } else {
+        el.innerHTML = `<span class="chat-conn-dot"></span><span>正在建立加密对话...</span>`;
+      }
+    }
+
+    function startChatPollingFallback(threadId) {
+      const c = state.chat;
+      if (!c.open || c.threadId !== threadId) return;
+      if (c.connectWatchdog) { clearTimeout(c.connectWatchdog); c.connectWatchdog = null; }
+      if (c.heartbeatTimer) { clearInterval(c.heartbeatTimer); c.heartbeatTimer = null; }
+      if (c.ws) {
+        try { c.ws.onclose = null; c.ws.onerror = null; c.ws.close(); } catch {}
+        c.ws = null;
+      }
+      c.connMode = 'polling';
+      updateChatConnBadge();
+      if (c.pollTimer) return;
+      c.pollTimer = setInterval(async () => {
+        if (!state.chat.open || state.chat.threadId !== threadId) {
+          stopChatSubscription();
+          return;
+        }
+        try {
+          const lastTs = state.chat.messages.length > 0
+            ? Number(state.chat.messages[state.chat.messages.length - 1].created_at || 0)
+            : 0;
+          const fresh = await sbFetchMessages(threadId, lastTs);
+          let hasSystem = false;
+          fresh.forEach(m => {
+            if (appendChatMessageUnique(m, true) && m.sender_role === 'system') hasSystem = true;
+          });
+          if (hasSystem) refreshChatThreadItemAndWant(threadId);
+        } catch (e) {
+          console.warn('[Chat] polling error:', e);
+        }
+      }, 5000);
+    }
+
+    function startChatRealtime(threadId) {
+      stopChatSubscription();
+      const c = state.chat;
+      if (!state.cloudMode || !c.open || c.threadId !== threadId) return;
+      if (typeof WebSocket === 'undefined') {
+        startChatPollingFallback(threadId);
+        return;
+      }
+      c.connMode = 'connecting';
+      updateChatConnBadge();
+
+      const wsUrl = SUPABASE_CONFIG.url.replace(/^http/i, 'ws') +
+        `/realtime/v1/websocket?apikey=${encodeURIComponent(SUPABASE_CONFIG.publishableKey)}&vsn=1.0.0`;
+      const topic = `realtime:chat_${threadId}`;
+      let joined = false;
+
+      // 4 秒内未完成 Realtime 握手，自动静默降级为 5 秒轮询兜底
+      c.connectWatchdog = setTimeout(() => {
+        if (!joined && state.chat.open && state.chat.threadId === threadId) {
+          startChatPollingFallback(threadId);
+        }
+      }, 4500);
+
+      try {
+        const ws = new WebSocket(wsUrl);
+        c.ws = ws;
+        ws.onopen = () => {
+          if (!state.chat.open || state.chat.threadId !== threadId) {
+            ws.close();
+            return;
+          }
+          ws.send(JSON.stringify({
+            topic,
+            event: 'phx_join',
+            payload: {
+              config: {
+                broadcast: { ack: false, self: false },
+                presence: { key: '' },
+                postgres_changes: [{
+                  event: 'INSERT',
+                  schema: 'public',
+                  table: SUPABASE_CONFIG.messagesTable,
+                  filter: `thread_id=eq.${threadId}`
+                }]
+              }
+            },
+            ref: String(++c.refSeq)
+          }));
+          c.heartbeatTimer = setInterval(() => {
+            if (ws.readyState === WebSocket.OPEN) {
+              ws.send(JSON.stringify({ topic: 'phoenix', event: 'heartbeat', payload: {}, ref: String(++c.refSeq) }));
+            }
+          }, 25000);
+        };
+        ws.onmessage = (evt) => {
+          if (!state.chat.open || state.chat.threadId !== threadId) return;
+          try {
+            const pkt = JSON.parse(evt.data);
+            if (pkt.event === 'phx_reply' && pkt.topic === topic) {
+              if (pkt.payload && pkt.payload.status === 'ok') {
+                joined = true;
+                if (c.connectWatchdog) { clearTimeout(c.connectWatchdog); c.connectWatchdog = null; }
+                c.connMode = 'realtime';
+                updateChatConnBadge();
+              } else {
+                startChatPollingFallback(threadId);
+              }
+              return;
+            }
+            if (pkt.event === 'postgres_changes') {
+              const rec = pkt.payload?.data?.record || pkt.payload?.record;
+              if (rec && rec.thread_id === threadId) {
+                const added = appendChatMessageUnique(rec, true);
+                if (added && rec.sender_role === 'system') {
+                  refreshChatThreadItemAndWant(threadId);
+                }
+              }
+            }
+          } catch {}
+        };
+        ws.onerror = () => {
+          if (state.chat.open && state.chat.threadId === threadId) {
+            startChatPollingFallback(threadId);
+          }
+        };
+        ws.onclose = () => {
+          if (state.chat.open && state.chat.threadId === threadId) {
+            startChatPollingFallback(threadId);
+          }
+        };
+      } catch {
+        startChatPollingFallback(threadId);
+      }
+    }
+
+    async function openChatModal(wantId, role) {
+      const w = state.wants.find(x => x._id === wantId);
+      if (!w) {
+        showToast('未找到该会话记录');
+        return;
+      }
+      const item = state.items.find(i => i._id === w.itemId);
+      if (!item) {
+        showToast('关联商品不存在');
+        return;
+      }
+
+      // 严格一对一权限校验
+      const isSellerAuth = isItemManageUnlocked(item) || state.adminUnlocked;
+      const isBuyerAuth = isMyWant(w);
+      if (role === 'seller' && !isSellerAuth) {
+        showToast('请先输入私密管理密码验证卖方身份');
+        return;
+      }
+      if (role === 'buyer' && !isBuyerAuth) {
+        showToast('无权访问他人的私聊会话');
+        return;
+      }
+
+      stopChatSubscription();
+      state.chat.open = true;
+      state.chat.threadId = wantId;
+      state.chat.itemId = item._id;
+      state.chat.role = role;
+      state.chat.messages = [];
+      state.chat.connMode = 'connecting';
+
+      renderChatModal();
+      document.getElementById('chatModal').classList.add('open');
+      document.body.style.overflow = 'hidden';
+
+      const listEl = document.getElementById('chatMessagesList');
+      if (listEl) {
+        listEl.innerHTML = `<div style="text-align:center;padding:24px 0;font-size:12.5px;color:#888;">正在加载对话记录...</div>`;
+      }
+
+      try {
+        const rows = await sbFetchMessages(wantId, 0);
+        // 兼容历史旧意向：若 flea_messages 尚无记录，补展示首条留言/回复
+        if (rows.length === 0) {
+          if (w.note) {
+            rows.push({
+              id: 'legacy_note_' + w._id,
+              item_id: item._id,
+              thread_id: wantId,
+              sender_role: 'buyer',
+              sender_name: w.buyerName || '买方',
+              content: w.note,
+              created_at: w.createdAt || Date.now()
+            });
+          }
+          if (w.sellerReply) {
+            rows.push({
+              id: 'legacy_reply_' + w._id,
+              item_id: item._id,
+              thread_id: wantId,
+              sender_role: 'seller',
+              sender_name: item.sellerName || '卖方',
+              content: w.sellerReply,
+              created_at: w.repliedAt || (w.createdAt || Date.now()) + 1
+            });
+          }
+        }
+        if (state.chat.open && state.chat.threadId === wantId) {
+          state.chat.messages = rows;
+          renderChatMessagesArea(true);
+          startChatRealtime(wantId);
+        }
+      } catch (err) {
+        console.error('[Chat] load messages error:', err);
+        if (listEl) {
+          listEl.innerHTML = `<div style="text-align:center;padding:24px 10px;font-size:12.5px;color:var(--danger);">消息加载失败，请检查网络后重进</div>`;
+        }
+        startChatPollingFallback(wantId);
+      }
+    }
+
+    function renderChatHeaderAndBars() {
+      const c = state.chat;
+      const w = state.wants.find(x => x._id === c.threadId);
+      const item = state.items.find(i => i._id === c.itemId);
+      if (!w || !item) return;
+
+      const mod = getItemModule(item);
+      const isGoods = mod === 'goods';
+      const priceNum = Number(item.price || 0);
+      const isFreeGift = !isGoods && priceNum === 0;
+      const st = getItemStatusInfo(item);
+      const thumb = (item.photos && item.photos[0]) ? item.photos[0] : '';
+      const peerName = c.role === 'seller'
+        ? (w.buyerName || '邻里买方')
+        : (item.sellerName || (isFreeGift ? '赠送人' : '卖方'));
+
+      const titleEl = document.getElementById('chatModalTitle');
+      if (titleEl) titleEl.textContent = `💬 与 ${peerName} 实时对话`;
+      updateChatConnBadge();
+
+      const itemBar = document.getElementById('chatItemBar');
+      if (itemBar) {
+        itemBar.innerHTML = `
+          ${thumb ? `<img class="chat-item-thumb" src="${thumb}" alt="" />` : `<div class="chat-item-thumb" style="display:flex;align-items:center;justify-content:center;font-size:18px;">📦</div>`}
+          <div class="chat-item-meta">
+            <div class="chat-item-title">${escapeHtml(item.title)}</div>
+            <div class="chat-item-sub">
+              <span style="font-size:13px;font-weight:700;color:${priceNum > 0 ? 'var(--accent)' : 'var(--sage)'};">${priceNum > 0 ? `¥${priceNum}` : (isGoods ? '免费分享' : '免费送')}</span>
+              <span class="status-pill ${st.cls}" style="font-size:10.5px;padding:1px 7px;border:1px solid var(--border);">${(mod === 'idle' && priceNum === 0 && item.status === 'available') ? '等有缘人领取' : st.label}</span>
+              ${c.role === 'seller' && w.buyerContact ? `<button type="button" class="btn-copy-inline" style="margin-left:auto;font-size:11px;" onclick="copyText('${escapeHtml(w.buyerContact)}', '已复制买方联系方式')">复制买方电话</button>` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      const linkBar = document.getElementById('chatLinkageBar');
+      if (linkBar) {
+        const wStatus = w.status || 'pending';
+        const isSold = item.status === 'sold' || (isGoods && Number(item.quantity ?? 1) <= 0);
+        let html = '';
+
+        if (wStatus === 'completed') {
+          html = `<div class="chat-linkage-tip" style="color:#1F6B43;font-weight:600;">✅ 本次交易已完成成交，感谢邻里信任！</div>`;
+        } else if (isSold) {
+          html = `<div class="chat-linkage-tip">该商品当前已售完/已出，仍可查看历史消息。</div>`;
+        } else if (c.role === 'seller') {
+          if (wStatus === 'pending') {
+            html = `
+              <div class="chat-linkage-tip">聊妥后可一键锁定预订，商品将自动标记「已预订」</div>
+              <div class="chat-linkage-btns">
+                <button type="button" class="btn-mini-outline" style="padding:5px 10px;font-size:12px;" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'reject')">婉拒</button>
+                <button type="button" class="btn-primary" style="padding:5px 11px;font-size:12px;" onclick="sellerRespondWant('${escapeHtml(w._id)}', 'accept')">✅ 响应并锁定预订</button>
+              </div>
+            `;
+          } else if (wStatus === 'accepted') {
+            html = `
+              <div class="chat-linkage-tip" style="color:#2B593F;font-weight:600;">🤝 已锁定预订 · 交付后点确认完成成交</div>
+              <div class="chat-linkage-btns">
+                <button type="button" class="btn-mini-outline" style="padding:5px 9px;font-size:12px;" onclick="cancelAcceptedWant('${escapeHtml(w._id)}')">↩ 取消预订</button>
+                <button type="button" class="btn-primary" style="padding:5px 11px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'seller')">✅ 确认已交付成交</button>
+              </div>
+            `;
+          } else {
+            html = `<div class="chat-linkage-tip">当前会话状态：${wStatus === 'rejected' ? '已婉拒' : '预订已取消'}</div>`;
+          }
+        } else {
+          // 买方视角
+          if (wStatus === 'pending') {
+            html = `<div class="chat-linkage-tip">⏳ 等待${isFreeGift ? '赠送人' : '卖方'}响应并锁定预订（可先直接发消息沟通细节）</div>`;
+          } else if (wStatus === 'accepted') {
+            html = `
+              <div class="chat-linkage-tip" style="color:#2B593F;font-weight:600;">🤝 ${isFreeGift ? '赠送人' : '卖方'}已为你锁定预订，收到物品后点击确认</div>
+              <div class="chat-linkage-btns">
+                <button type="button" class="btn-accent" style="padding:6px 12px;font-size:12px;" onclick="completeLinkedDeal('${escapeHtml(w._id)}', 'buyer')">📦 确认已收到 · 完成成交</button>
+              </div>
+            `;
+          } else {
+            html = `<div class="chat-linkage-tip">当前会话状态：${wStatus === 'rejected' ? '卖方已婉拒' : '预订已取消'}</div>`;
+          }
+        }
+        linkBar.innerHTML = html;
+      }
+    }
+
+    function formatChatTime(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      const now = new Date();
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      if (d.toDateString() === now.toDateString()) return `${hh}:${mm}`;
+      return `${d.getMonth() + 1}/${d.getDate()} ${hh}:${mm}`;
+    }
+
+    function renderChatMessagesArea(shouldScroll = true) {
+      const listEl = document.getElementById('chatMessagesList');
+      if (!listEl) return;
+      const myRole = state.chat.role;
+      const msgs = state.chat.messages || [];
+
+      if (msgs.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center;padding:28px 12px;font-size:12.5px;color:#888;">暂无对话记录，发一句招呼开始沟通吧~</div>`;
+        return;
+      }
+
+      listEl.innerHTML = msgs.map(m => {
+        if (m.sender_role === 'system') {
+          return `
+            <div class="chat-msg-row system">
+              <div class="chat-bubble">${escapeHtml(m.content)}</div>
+            </div>
+          `;
+        }
+        const isSelf = m.sender_role === myRole;
+        const roleTag = m.sender_role === 'seller' ? '卖方' : '买方';
+        const nameLabel = isSelf ? '我' : `${m.sender_name || roleTag}`;
+        return `
+          <div class="chat-msg-row ${isSelf ? 'self' : 'other'}">
+            <div class="chat-msg-meta">${escapeHtml(nameLabel)} · ${formatChatTime(m.created_at)}</div>
+            <div class="chat-bubble">${escapeHtml(m.content)}</div>
+          </div>
+        `;
+      }).join('');
+
+      if (shouldScroll) {
+        requestAnimationFrame(() => {
+          listEl.scrollTop = listEl.scrollHeight;
+        });
+      }
+    }
+
+    function renderChatModal() {
+      renderChatHeaderAndBars();
+      renderChatMessagesArea(true);
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const c = state.chat;
+      if (!c.open || !c.threadId || c.sending) return;
+
+      const inp = document.getElementById('chatTextInput');
+      const btn = document.getElementById('chatSendBtn');
+      const text = (inp ? inp.value : '').trim();
+      if (!text) return;
+      if (text.length > CHAT_MAX_LEN) {
+        showToast(`单条消息最多 ${CHAT_MAX_LEN} 字`);
+        return;
+      }
+      const now = Date.now();
+      if (now - c.lastSendAt < CHAT_SEND_COOLDOWN_MS) {
+        showToast('发送太快啦，请稍等片刻再发');
+        return;
+      }
+      if (checkSensitiveText(text)) {
+        showToast('消息包含敏感词汇，请修改后再发送');
+        return;
+      }
+
+      const w = state.wants.find(x => x._id === c.threadId);
+      const item = state.items.find(i => i._id === c.itemId);
+      if (!w || !item) return;
+
+      const senderName = c.role === 'seller'
+        ? (item.sellerName || '卖方')
+        : (w.buyerName || '买方');
+      const msg = {
+        id: 'msg_' + now + '_' + Math.random().toString(36).slice(2, 7),
+        item_id: item._id,
+        thread_id: c.threadId,
+        sender_role: c.role,
+        sender_name: senderName,
+        content: text,
+        created_at: now
+      };
+
+      c.sending = true;
+      c.lastSendAt = now;
+      if (btn) { btn.disabled = true; btn.textContent = '发送中'; }
+      if (inp) inp.value = '';
+      appendChatMessageUnique(msg, true);
+
+      try {
+        await sbInsertMessage(msg);
+        w.lastMsgPreview = text.slice(0, 60);
+        w.lastMsgAt = now;
+        saveWantPatch(w._id, { lastMsgPreview: w.lastMsgPreview, lastMsgAt: now }).catch(() => {});
+        if (state.detailItemId === item._id) renderDetailModalContent();
+      } catch (err) {
+        console.error('[Chat] send error:', err);
+        c.messages = c.messages.filter(m => m.id !== msg.id);
+        renderChatMessagesArea(false);
+        if (inp) inp.value = text;
+        showToast('消息发送失败，请检查网络重试');
+      } finally {
+        c.sending = false;
+        if (btn) { btn.disabled = false; btn.textContent = '发送'; }
       }
     }
 
@@ -8020,6 +8946,102 @@
     function setAdminTab(tab) {
       state.adminTab = tab;
       renderAdminDeskContent();
+      if (tab === 'chats' && !state.adminChatsLoading) {
+        loadAdminChats();
+      }
+    }
+
+    async function loadAdminChats() {
+      if (!state.cloudMode) return;
+      state.adminChatsLoading = true;
+      if (state.adminTab === 'chats') renderAdminDeskContent();
+      try {
+        const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.messagesTable)}?order=created_at.desc&limit=150`;
+        const res = await fetch(url, { headers: sbHeaders() });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rows = await res.json();
+        state.adminChats = Array.isArray(rows) ? rows : [];
+      } catch (err) {
+        console.error('[AdminChats]', err);
+        showToast('加载聊天记录失败，请检查网络');
+      } finally {
+        state.adminChatsLoading = false;
+        if (state.adminTab === 'chats') renderAdminDeskContent();
+      }
+    }
+
+    async function adminDeleteChatMessage(msgId) {
+      if (!confirm('确定删除这条异常聊天消息吗？删除后不可恢复。')) return;
+      try {
+        const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.messagesTable)}?id=eq.${encodeURIComponent(msgId)}`;
+        const res = await fetch(url, { method: 'DELETE', headers: sbHeaders() });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        state.adminChats = (state.adminChats || []).filter(m => m.id !== msgId);
+        renderAdminDeskContent();
+        showToast('已删除该条聊天消息');
+      } catch (err) {
+        console.error(err);
+        showToast('删除失败，请重试');
+      }
+    }
+
+    async function adminClearChatThread(threadId) {
+      if (!confirm('确定清空该会话下的全部聊天记录吗？删除后不可恢复。')) return;
+      try {
+        const url = `${SUPABASE_CONFIG.url}/rest/v1/${encodeURIComponent(SUPABASE_CONFIG.messagesTable)}?thread_id=eq.${encodeURIComponent(threadId)}`;
+        const res = await fetch(url, { method: 'DELETE', headers: sbHeaders() });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        state.adminChats = (state.adminChats || []).filter(m => m.thread_id !== threadId);
+        renderAdminDeskContent();
+        showToast('已清空该会话全部消息');
+      } catch (err) {
+        console.error(err);
+        showToast('清空失败，请重试');
+      }
+    }
+
+    function renderAdminChatsHtml() {
+      const kw = (state.adminChatSearch || '').trim().toLowerCase();
+      const rows = (state.adminChats || []).filter(m => {
+        if (!kw) return true;
+        const item = (state.items || []).find(i => i._id === m.item_id);
+        const hay = [m.content, m.sender_name, m.thread_id, item ? item.title : ''].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(kw);
+      });
+      const roleLabels = { buyer: '买方', seller: '卖方', system: '系统' };
+      const roleColors = { buyer: '#2563EB', seller: '#07C160', system: '#7A756E' };
+
+      return `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+          <input class="field-input" style="flex:1;min-width:160px;padding:6px 10px;font-size:12.5px;" value="${escapeHtml(state.adminChatSearch || '')}" placeholder="按消息内容 / 称呼 / 商品名检索..." oninput="state.adminChatSearch=this.value;renderAdminDeskContent();" />
+          <button type="button" class="btn-ghost" style="padding:6px 12px;font-size:12px;" onclick="loadAdminChats()">🔄 刷新 (${(state.adminChats || []).length})</button>
+        </div>
+        ${state.adminChatsLoading ? `<p style="text-align:center;padding:24px 0;color:var(--ink-muted);font-size:13px;">正在加载聊天记录...</p>` : (
+          rows.length === 0
+            ? `<p style="text-align:center;padding:24px 0;color:var(--ink-muted);font-size:13px;">暂无匹配的聊天记录</p>`
+            : rows.slice(0, 80).map(m => {
+                const item = (state.items || []).find(i => i._id === m.item_id);
+                const rLabel = roleLabels[m.sender_role] || m.sender_role;
+                const rColor = roleColors[m.sender_role] || '#555';
+                return `
+                  <div class="admin-order-card" style="padding:9px 11px;margin-bottom:8px;">
+                    <div class="admin-order-top" style="margin-bottom:4px;">
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0;">
+                        <span style="font-size:11px;font-weight:700;color:${rColor};">[${rLabel}] ${escapeHtml(m.sender_name || '匿名')}</span>
+                        <span style="font-size:11px;color:var(--ink-muted);">${item ? escapeHtml(item.title) : escapeHtml(m.item_id)}</span>
+                      </div>
+                      <span style="font-size:11px;color:var(--ink-muted);white-space:nowrap;">${formatChatTime(m.created_at)}</span>
+                    </div>
+                    <div style="font-size:13px;color:var(--ink);line-height:1.45;word-break:break-word;margin-bottom:6px;">${escapeHtml(m.content)}</div>
+                    <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+                      <button type="button" class="btn-mini-outline" style="font-size:11px;padding:3px 8px;" onclick="adminClearChatThread('${escapeHtml(m.thread_id)}')">清空此会话</button>
+                      <button type="button" class="btn-mini-danger" style="font-size:11px;padding:3px 8px;" onclick="adminDeleteChatMessage('${escapeHtml(m.id)}')">删除该条</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')
+        )}
+      `;
     }
 
     async function handleAdminQrFile(e) {
@@ -8534,7 +9556,7 @@
       }
 
       const cfg = getAdminConfig();
-      if (!FEATURE_FLAGS.ESCROW_ENABLED && !['items', 'bigdata', 'import'].includes(state.adminTab)) {
+      if (!FEATURE_FLAGS.ESCROW_ENABLED && !['items', 'chats', 'bigdata', 'import'].includes(state.adminTab)) {
         state.adminTab = 'items';
       }
       const actionOrders = state.escrows.filter(o => ['pending_confirm', 'ready_to_settle', 'return_requested', 'defect_hold', 'escalated'].includes(getEffectiveEscrowStatus(o)));
@@ -8793,6 +9815,7 @@
 
         <div class="admin-tabs">
           <button type="button" class="admin-tab ${state.adminTab === 'items' ? 'active' : ''}" onclick="setAdminTab('items')">📦 全站物品管理 (${(state.items || []).length})</button>
+          <button type="button" class="admin-tab ${state.adminTab === 'chats' ? 'active' : ''}" onclick="setAdminTab('chats')">💬 聊天管理</button>
           ${FEATURE_FLAGS.ESCROW_ENABLED ? `
           <button type="button" class="admin-tab ${state.adminTab === 'action' ? 'active' : ''}" onclick="setAdminTab('action')">待处理 (${actionOrders.length})</button>
           <button type="button" class="admin-tab ${state.adminTab === 'holding' ? 'active' : ''}" onclick="setAdminTab('holding')">保障期中 (${holdingOrders.length})</button>
@@ -8802,7 +9825,7 @@
           <button type="button" class="admin-tab ${state.adminTab === 'import' ? 'active' : ''}" onclick="setAdminTab('import')">📥 批量导入</button>
         </div>
 
-        ${state.adminTab === 'items' ? renderAdminAllItemsHtml() : (state.adminTab === 'import' ? renderAdminBatchImportHtml(cfg) : (state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml))}
+        ${state.adminTab === 'items' ? renderAdminAllItemsHtml() : (state.adminTab === 'chats' ? renderAdminChatsHtml() : (state.adminTab === 'import' ? renderAdminBatchImportHtml(cfg) : (state.adminTab === 'bigdata' ? bigDataHtml : ordersHtml)))}
       `;
     }
 
@@ -9544,6 +10567,10 @@
     function closeModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.remove('open');
+      if (id === 'chatModal') {
+        state.chat.open = false;
+        stopChatSubscription();
+      }
       if (id === 'detailModal' && state.detailItemId) {
         clearClaimedToken(state.detailItemId);
       }
