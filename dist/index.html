@@ -3629,7 +3629,8 @@
       name: '安诺兑管理员',
       wechat: 'annuodui_admin',
       qr: '',
-      maxEscrowAmount: 10000  // 委托收款最高交易金额上限（元，可在结算台修改）
+      maxEscrowAmount: 10000, // 委托收款最高交易金额上限（元，可在结算台修改）
+      pushIncludeContent: false // 微信推送内容模式：false=脱敏模式(默认不带聊天原文)，true=完整模式(携带原文)
     };
 
     const DEPOSIT_MODES = [
@@ -5152,7 +5153,8 @@
             name: cloudAdminCfg.name || ADMIN_DEFAULTS.name,
             wechat: cloudAdminCfg.wechat || ADMIN_DEFAULTS.wechat,
             qr: cloudAdminCfg.qr || '',
-            maxEscrowAmount: Number(cloudAdminCfg.maxEscrowAmount || ADMIN_DEFAULTS.maxEscrowAmount)
+            maxEscrowAmount: Number(cloudAdminCfg.maxEscrowAmount || ADMIN_DEFAULTS.maxEscrowAmount),
+            pushIncludeContent: Boolean(cloudAdminCfg.pushIncludeContent)
           };
           try { localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(mergedCfg)); } catch {}
         }
@@ -5475,6 +5477,7 @@
         wechat: cfg.wechat || ADMIN_DEFAULTS.wechat,
         qr: cfg.qr || '',
         maxEscrowAmount: Number(cfg.maxEscrowAmount || ADMIN_DEFAULTS.maxEscrowAmount),
+        pushIncludeContent: Boolean(cfg.pushIncludeContent),
         updatedAt: Date.now()
       });
     }
@@ -9319,6 +9322,24 @@
       }
     }
 
+    async function setAdminPushContentMode(includeContent) {
+      const cfg = getAdminConfig();
+      const nextVal = Boolean(includeContent);
+      if (Boolean(cfg.pushIncludeContent) === nextVal) return;
+      cfg.pushIncludeContent = nextVal;
+      try {
+        await syncAdminConfigToCloud(cfg);
+        localStorage.setItem(LS_KEYS.ADMIN_CONFIG, JSON.stringify(cfg));
+        renderAdminDeskContent();
+        showToast(nextVal
+          ? '已切换为「完整模式 · 携带对话原文」并同步云端'
+          : '已切换为「脱敏模式 · 不带聊天原文」并同步云端');
+      } catch (err) {
+        console.error(err);
+        showToast(formatCloudWriteError(err, '保存微信推送模式'));
+      }
+    }
+
     async function saveAdminProfile() {
       const cfg = getAdminConfig();
       const newPass = (document.getElementById('admPassInput')?.value || '').trim();
@@ -10049,6 +10070,22 @@
 
       body.innerHTML = `
         ${renderSupabaseHealthBarHtml()}
+
+        <div class="admin-qr-box" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:13.5px;">📣 微信推送内容模式</strong>
+            <span style="font-size:11.5px;color:${cfg.pushIncludeContent ? '#9A5B13' : '#1F6B43'};font-weight:600;">${cfg.pushIncludeContent ? '当前：完整模式（携带原文）' : '当前：脱敏模式（默认）'}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+            <button type="button" class="${!cfg.pushIncludeContent ? 'btn-primary' : 'btn-ghost'}" style="padding:8px 6px;font-size:12px;line-height:1.35;text-align:center;" onclick="setAdminPushContentMode(false)">
+              🔒 脱敏模式<br><span style="font-size:10.5px;opacity:0.88;font-weight:400;">不带聊天原文（默认）</span>
+            </button>
+            <button type="button" class="${cfg.pushIncludeContent ? 'btn-primary' : 'btn-ghost'}" style="padding:8px 6px;font-size:12px;line-height:1.35;text-align:center;" onclick="setAdminPushContentMode(true)">
+              📝 完整模式<br><span style="font-size:10.5px;opacity:0.88;font-weight:400;">携带对话原文</span>
+            </button>
+          </div>
+          <div style="font-size:11px;color:var(--ink-muted);margin-top:6px;line-height:1.45;">脱敏模式下仅推送专区、商品名、卖家称呼与事件提醒，不在第三方微信推送通道中传输买卖双方聊天原文；点击即可实时同步云端生效。</div>
+        </div>
 
         <div class="admin-qr-box">
           <div style="display:flex;align-items:center;justify-content:space-between;">

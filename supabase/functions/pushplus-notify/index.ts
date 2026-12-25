@@ -75,6 +75,15 @@ async function fetchTableRow(
   }
 }
 
+async function shouldIncludePushContent(): Promise<boolean> {
+  const cfgRow = await fetchTableRow("flea_escrow", "sys_admin_config");
+  const cfgData =
+    cfgRow && cfgRow.data && typeof cfgRow.data === "object"
+      ? (cfgRow.data as Record<string, unknown>)
+      : null;
+  return cfgData?.pushIncludeContent === true;
+}
+
 async function sendPushPlus(
   token: string,
   title: string,
@@ -193,7 +202,10 @@ Deno.serve(async (req: Request) => {
     const note = String(data.note || "（买方未填写留言）");
     const createdAt = data.createdAt || record.created_at;
 
-    const itemRow = itemId ? await fetchTableRow("flea_items", itemId) : null;
+    const [itemRow, includeContent] = await Promise.all([
+      itemId ? fetchTableRow("flea_items", itemId) : Promise.resolve(null),
+      shouldIncludePushContent(),
+    ]);
     const itemData =
       itemRow && itemRow.data && typeof itemRow.data === "object"
         ? (itemRow.data as Record<string, unknown>)
@@ -205,19 +217,35 @@ Deno.serve(async (req: Request) => {
     const priceLabel = priceNum > 0 ? `¥${priceNum}` : "免费/议价";
 
     const title = `【安诺兑 · 新买方问询】${itemTitle}`;
-    const html = buildHtmlCard("新买方问询 · 请及时通知卖家", "#b85d2b", [
-      ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>（${escapeHtml(priceLabel)}）`],
-      ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
-      ["买家称呼", escapeHtml(buyerName)],
-      ["首条留言", escapeHtml(note)],
-      ["触发时间", escapeHtml(formatTimeCN(createdAt))],
-    ]);
+    const rows: Array<[string, string]> = includeContent
+      ? [
+          ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>（${escapeHtml(priceLabel)}）`],
+          ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
+          ["买家称呼", escapeHtml(buyerName)],
+          ["首条留言", escapeHtml(note)],
+          ["触发时间", escapeHtml(formatTimeCN(createdAt))],
+        ]
+      : [
+          ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>（${escapeHtml(priceLabel)}）`],
+          ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
+          ["事件提醒", "收到 1 条新买方问询，请打开安诺兑查看详情并通知卖家"],
+          ["触发时间", escapeHtml(formatTimeCN(createdAt))],
+        ];
+    const html = buildHtmlCard("新买方问询 · 请及时通知卖家", "#b85d2b", rows);
 
     const result = await sendPushPlus(pushToken, title, html);
-    return new Response(JSON.stringify({ ok: result.ok, scene: "flea_wants", pushplus: result.body }), {
-      status: result.ok ? 200 : 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        ok: result.ok,
+        scene: "flea_wants",
+        pushIncludeContent: includeContent,
+        pushplus: result.body,
+      }),
+      {
+        status: result.ok ? 200 : 502,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   }
 
   // 5. 场景 B：flea_messages 新增（后续私聊消息 / 系统交易状态变更）
@@ -251,7 +279,10 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    const itemRow = itemId ? await fetchTableRow("flea_items", itemId) : null;
+    const [itemRow, includeContent] = await Promise.all([
+      itemId ? fetchTableRow("flea_items", itemId) : Promise.resolve(null),
+      shouldIncludePushContent(),
+    ]);
     const itemData =
       itemRow && itemRow.data && typeof itemRow.data === "object"
         ? (itemRow.data as Record<string, unknown>)
@@ -266,16 +297,31 @@ Deno.serve(async (req: Request) => {
     const title = isSystem
       ? `【安诺兑 · 交易状态变更】${itemTitle}`
       : `【安诺兑 · 新私聊消息】${itemTitle}`;
+    const rows: Array<[string, string]> = isSystem
+      ? [
+          ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>`],
+          ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
+          ["变更事件", escapeHtml(content)],
+          ["触发时间", escapeHtml(formatTimeCN(msgCreatedAt))],
+        ]
+      : includeContent
+        ? [
+            ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>`],
+            ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
+            ["发送方", `${escapeHtml(roleLabel)} · ${escapeHtml(senderName)}`],
+            ["消息内容", escapeHtml(content)],
+            ["触发时间", escapeHtml(formatTimeCN(msgCreatedAt))],
+          ]
+        : [
+            ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>`],
+            ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
+            ["事件提醒", `收到 1 条新私聊消息（${escapeHtml(roleLabel)}发出），请打开安诺兑查看`],
+            ["触发时间", escapeHtml(formatTimeCN(msgCreatedAt))],
+          ];
     const html = buildHtmlCard(
       isSystem ? "交易状态变更提醒" : `新私聊消息（${roleLabel}发出）`,
       isSystem ? "#2b593f" : "#3b6ea5",
-      [
-        ["专区 / 商品", `${escapeHtml(modName)} · <strong>${escapeHtml(itemTitle)}</strong>`],
-        ["卖家称呼", `<strong>${escapeHtml(sellerName)}</strong>`],
-        [isSystem ? "变更事件" : "发送方", isSystem ? escapeHtml(content) : `${escapeHtml(roleLabel)} · ${escapeHtml(senderName)}`],
-        ...(isSystem ? [] : ([["消息内容", escapeHtml(content)]] as Array<[string, string]>)),
-        ["触发时间", escapeHtml(formatTimeCN(msgCreatedAt))],
-      ],
+      rows,
     );
 
     const result = await sendPushPlus(pushToken, title, html);
@@ -283,6 +329,7 @@ Deno.serve(async (req: Request) => {
       JSON.stringify({
         ok: result.ok,
         scene: isSystem ? "flea_messages_system" : "flea_messages_chat",
+        pushIncludeContent: includeContent,
         pushplus: result.body,
       }),
       {
