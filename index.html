@@ -2990,12 +2990,6 @@
         </article>
       </div>
 
-      <!-- 仅微信内置浏览器可见的轻量提示条（位于三大模块下方、底部状态栏上方，可关闭并记住） -->
-      <div id="wechatBrowserTipBar" role="note" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:12px 0 0;border-radius:10px;background:#FDF7EE;border:1px solid rgba(184,93,43,0.22);color:#7A4B23;font-size:11.5px;line-height:1.45;box-sizing:border-box;width:100%;max-width:100%;">
-        <span style="min-width:0;flex:1;word-break:break-word;">💡 点右上角 ··· 选「浮窗」，可马上回到微信聊天界面，随时一点重新回来。</span>
-        <button type="button" onclick="dismissWechatBrowserTip()" aria-label="关闭提示" style="flex-shrink:0;width:22px;height:22px;border:none;border-radius:50%;background:rgba(122,75,35,0.10);color:#7A4B23;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">×</button>
-      </div>
-
       <div class="lobby-bottom-bar">
         <div id="lobbySyncBadge" class="sync-badge demo" title="数据同步状态">
           <span class="sync-dot"></span>
@@ -3004,6 +2998,12 @@
         <button class="btn-ghost" type="button" onclick="openAdminDeskModal()" title="系统管理">
           🛡️ 系统 <span id="lobbyEscrowPendingPill" class="count-pill" style="display:none;">0</span>
         </button>
+      </div>
+
+      <!-- 仅微信内置浏览器可见的轻量提示条（位于首页最下方，可关闭并记住） -->
+      <div id="wechatBrowserTipBar" role="note" style="display:none;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;margin:12px 0 4px;border-radius:10px;background:#FDF7EE;border:1px solid rgba(184,93,43,0.22);color:#7A4B23;font-size:11.5px;line-height:1.45;box-sizing:border-box;width:100%;max-width:100%;">
+        <span style="min-width:0;flex:1;word-break:break-word;">💡 点右上角 ··· 选「浮窗」，可马上回到微信聊天界面，随时一点重新回来。</span>
+        <button type="button" onclick="dismissWechatBrowserTip()" aria-label="关闭提示" style="flex-shrink:0;width:22px;height:22px;border:none;border-radius:50%;background:rgba(122,75,35,0.10);color:#7A4B23;font-size:14px;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;">×</button>
       </div>
     </section>
 
