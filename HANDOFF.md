@@ -182,5 +182,26 @@ tcb hosting deploy tcb_redirect annuodui -e slight-parakeet-d8f9r87y3a5112b6
 
 ---
 
-## 8. 长期规划提醒
+## 8. 管理员微信消息推送（PushPlus + Supabase Edge Function）
+
+### 8.1 推送架构与安全机制
+- **调用链路**：`flea_wants` / `flea_messages` 新增记录 → Supabase **Database Webhooks**（`notify-new-want`、`notify-new-message`）→ Edge Function **`pushplus-notify`**（源码位于 `shiwuji/supabase/functions/pushplus-notify/index.ts`）→ PushPlus 接口（`https://www.pushplus.plus/send`）→ 管理员个人微信 **「pushplus 推送加」** 服务号。
+- **密钥隔离**：`PUSHPLUS_TOKEN` 与 `WEBHOOK_SECRET` **仅保存在 Supabase 云端 Edge Functions → Secrets** 中，绝不写入 `index.html` 或 GitHub 仓库；函数已关闭 `Verify JWT with legacy secret`，改由请求头 `x-webhook-secret` 强校验防外部恶意调用。
+- **触发场景与防重复**：
+  1. `flea_wants`（INSERT）：反查 `flea_items` 获取专区、商品名称与卖家称呼，推送 **「【安诺兑 · 新买方问询】」** 及一键直达链接；
+  2. `flea_messages`（INSERT）：自动过滤与 `flea_wants` 写入时间差 `≤ 3 秒` 的首条重复买方消息（避免一次问询推 2 条）；后续聊天推送 **「【安诺兑 · 新私聊消息】」**，`sender_role === 'system'`（锁定预订、成交、取消预订等）推送 **「【安诺兑 · 交易状态变更】」**。
+
+### 8.2 日志排查、更换 Token 与临时关闭
+- **日志排查**：打开 Supabase 控制台 → **Edge Functions → `pushplus-notify` → Logs**：
+  - `200`：校验通过且已成功送达 PushPlus（如未弹出提醒，请检查微信「服务号」折叠栏或 PushPlus 官网发送记录）；
+  - `401`：`x-webhook-secret` 与云端 `WEBHOOK_SECRET` 不一致，核对两个 Webhook 的 HTTP Header 并保存；
+  - `502`：PushPlus 接口返回异常，重点检查 `PUSHPLUS_TOKEN` 是否有效或当日额度是否耗尽。
+- **更换 Token / 轮换密钥**：前往 **Edge Functions → Secrets**，新增同名 `PUSHPLUS_TOKEN`（或 `WEBHOOK_SECRET`）覆盖保存即可立即生效（若更换 `WEBHOOK_SECRET`，需同步更新两个 Webhook 的 `x-webhook-secret`）。
+- **临时关闭推送（二选一）**：
+  1. 在 **Integrations → Database Webhooks** 中临时停用或删除 `notify-new-want`、`notify-new-message`；
+  2. 或在 **Edge Functions → Secrets** 中删除 `PUSHPLUS_TOKEN`（函数检测到空 Token 会优雅跳过并返回 `200`，不影响前端业务）。
+
+---
+
+## 9. 长期规划提醒
 - 待社区用户验证成熟后，建议注册并备案一个简短自定义域名（如 `annuodui.cn`），绑定到静态托管/国内 CDN，以进一步提升微信内打开速度并消除海外/默认域名提示。
