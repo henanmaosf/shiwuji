@@ -4421,16 +4421,10 @@
 
     function isMyItem(item) {
       if (!item) return false;
-      if (state.exitedOwnerIds && state.exitedOwnerIds.has(item._id)) return false;
-      const claimed = getClaimedMap()[item._id];
-      if (claimed) {
-        if (isValidItemManageToken(item, claimed)) return true;
-        clearClaimedToken(item._id);
-      }
-      if (state.cloudMode) {
-        return Boolean(state.currentUid && item._openid && item._openid === state.currentUid);
-      }
-      return getMyItemIds().includes(item._id);
+      if (isItemManageUnlocked(item)) return true;
+      if (getMyItemIds().includes(item._id)) return true;
+      if (state.cloudMode && state.currentUid && item._openid && item._openid === state.currentUid) return true;
+      return false;
     }
 
     function isMyWant(want) {
@@ -4484,6 +4478,7 @@
         renderAll();
         if (state.detailItemId === item._id) renderDetailModalContent();
         else openDetailModal(item._id);
+        refreshWantsOnly();
         showToast('验证通过，已开启管理区（关闭或保存后自动收起）');
       } else {
         const nextFail = failCount + 1;
@@ -5144,6 +5139,7 @@
         });
         state.items = items.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.wants = wants.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        _lastWantsRefreshAt = Date.now();
         state.escrows = escrows.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.txRecords = cloudTx.sort((a, b) => (b.completedAt || 0) - (a.completedAt || 0));
         state.cloudLoadedOnce = true;
@@ -5178,6 +5174,64 @@
           setSyncStatus('error', '网络连接异常');
           showToast('云端加载失败，请检查网络或 Supabase 配置');
         }
+      }
+    }
+
+    let _wantsRefreshInFlight = false;
+    let _lastWantsRefreshAt = 0;
+    let _wantsPollTimer = null;
+    const WANTS_REFRESH_THROTTLE_MS = 5000;
+    const WANTS_POLL_INTERVAL_MS = 20000;
+
+    async function refreshWantsOnly(opts = {}) {
+      if (!state.cloudMode) return false;
+      const force = Boolean(opts && opts.force);
+      const now = Date.now();
+      if (_wantsRefreshInFlight) return false;
+      if (!force && (now - _lastWantsRefreshAt < WANTS_REFRESH_THROTTLE_MS)) return false;
+      _wantsRefreshInFlight = true;
+      _lastWantsRefreshAt = now;
+      try {
+        await ensureCloudBase();
+        const wants = await fetchAllCollection(CLOUDBASE_CONFIG.wantsCollection, 100);
+        const sorted = (wants || []).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        const prevSig = JSON.stringify(state.wants || []);
+        const nextSig = JSON.stringify(sorted);
+        state.wants = sorted;
+        if (prevSig !== nextSig) {
+          renderAll();
+          if (state.detailItemId && document.getElementById('detailModal')?.classList.contains('open')) {
+            renderDetailModalContent();
+          }
+          if (state.chat && state.chat.open && state.chat.threadId) {
+            renderChatHeaderAndBars();
+          }
+          if (typeof saveLocalCacheSnapshot === 'function') {
+            saveLocalCacheSnapshot();
+          }
+        }
+        return true;
+      } catch (err) {
+        console.warn('[refreshWantsOnly]', err);
+        return false;
+      } finally {
+        _wantsRefreshInFlight = false;
+      }
+    }
+
+    function startWantsPolling() {
+      if (!state.cloudMode || _wantsPollTimer) return;
+      _wantsPollTimer = setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          refreshWantsOnly();
+        }
+      }, WANTS_POLL_INTERVAL_MS);
+    }
+
+    function stopWantsPolling() {
+      if (_wantsPollTimer) {
+        clearInterval(_wantsPollTimer);
+        _wantsPollTimer = null;
       }
     }
 
@@ -6121,6 +6175,7 @@
       renderDetailModalContent();
       document.getElementById('detailModal').classList.add('open');
       document.body.style.overflow = 'hidden';
+      refreshWantsOnly();
     }
 
     function renderDetailModalContent() {
@@ -8058,12 +8113,11 @@
         if (isEdit) {
           const idx = state.items.findIndex(i => i._id === itemId);
           if (idx >= 0) state.items[idx] = { ...state.items[idx], ...record };
-          // 修改保存退出时，自动清理跨设备密码认领缓存，避免管理权限滞留
+          // 修改保存退出时，仅清理管理密码验证态，保留本机发布记录以便列表持续显示新意向提醒
           clearClaimedToken(itemId);
-          removeMyItemId(itemId);
         } else {
           state.items.unshift({ ...record, _openid: state.currentUid || '' });
-          if (!state.cloudMode) saveMyItemId(itemId);
+          saveMyItemId(itemId);
         }
         if (!state.cloudMode) persistDemoData();
 
@@ -10562,7 +10616,7 @@
             await cloudWriteDoc('set', CLOUDBASE_CONFIG.itemsCollection, _id, payload);
           }
           state.items.unshift({ ...record, _openid: state.currentUid || '' });
-          if (!state.cloudMode) saveMyItemId(itemId);
+          saveMyItemId(itemId);
           okCount++;
         } catch (err) {
           console.error('Batch import row error:', r.title, err);
@@ -10874,6 +10928,15 @@
       if (state.cloudMode) {
         hydrateFromLocalCache();
         loadCloudData();
+        startWantsPolling();
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            refreshWantsOnly();
+            startWantsPolling();
+          } else {
+            stopWantsPolling();
+          }
+        });
       }
       // 每 30 秒刷新一次 48 小时倒计时状态，满 48 小时自动转入待结款
       setInterval(() => {
