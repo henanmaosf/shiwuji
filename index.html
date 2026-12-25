@@ -3605,7 +3605,8 @@
       itemsTable: 'flea_items',
       wantsTable: 'flea_wants',
       escrowTable: 'flea_escrow',
-      messagesTable: 'flea_messages'
+      messagesTable: 'flea_messages',
+      storageBucket: 'flea-images'
     };
 
     const CLOUDBASE_CONFIG = {
@@ -4562,7 +4563,31 @@
       document.body.removeChild(ta);
     }
 
-    function compressImageFile(file, maxSide = 960, quality = 0.72) {
+    async function uploadBlobToSupabaseStorage(blob, folder = 'items') {
+      const bucket = SUPABASE_CONFIG.storageBucket || 'flea-images';
+      const now = Date.now();
+      const rand = Math.random().toString(36).slice(2, 8);
+      const safeFolder = String(folder || 'items').replace(/[^a-zA-Z0-9_-]/g, '');
+      const objPath = `${safeFolder}/${now}_${rand}.jpg`;
+      const uploadUrl = `${SUPABASE_CONFIG.url}/storage/v1/object/${encodeURIComponent(bucket)}/${objPath}`;
+      const res = await fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+          apikey: SUPABASE_CONFIG.publishableKey,
+          'Content-Type': 'image/jpeg',
+          'x-upsert': 'true',
+          'cache-control': '31536000'
+        },
+        body: blob
+      });
+      if (!res.ok) {
+        const txt = await res.text().catch(() => '');
+        throw new Error(`Storage upload HTTP ${res.status}: ${txt}`);
+      }
+      return `${SUPABASE_CONFIG.url}/storage/v1/object/public/${encodeURIComponent(bucket)}/${objPath}`;
+    }
+
+    function compressImageFile(file, maxSide = 960, quality = 0.72, folder = 'items') {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('读取图片失败'));
@@ -4588,7 +4613,23 @@
             ctx.fillStyle = '#FFFFFF';
             ctx.fillRect(0, 0, w, h);
             ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            if (state.cloudMode && SUPABASE_CONFIG.storageBucket && typeof canvas.toBlob === 'function') {
+              canvas.toBlob(async (blob) => {
+                if (!blob) {
+                  resolve(canvas.toDataURL('image/jpeg', quality));
+                  return;
+                }
+                try {
+                  const publicUrl = await uploadBlobToSupabaseStorage(blob, folder);
+                  resolve(publicUrl);
+                } catch (err) {
+                  console.warn('[Storage] 直传失败，自动回退 Base64:', err);
+                  resolve(canvas.toDataURL('image/jpeg', quality));
+                }
+              }, 'image/jpeg', quality);
+            } else {
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            }
           };
           img.src = e.target.result;
         };
@@ -9586,10 +9627,18 @@
       const items = Array.isArray(state.items) ? state.items : [];
       const itemCount = items.length;
       let photoCount = 0;
+      let storageImgCount = 0;
+      let base64ImgCount = 0;
+      const countImg = (val) => {
+        if (!val || typeof val !== 'string') return;
+        photoCount += 1;
+        if (val.startsWith('data:image/')) base64ImgCount += 1;
+        else storageImgCount += 1;
+      };
       for (const it of items) {
-        if (Array.isArray(it.photos)) photoCount += it.photos.filter(Boolean).length;
-        if (it.sellerQr) photoCount += 1;
-        if (it.sellerPayQr) photoCount += 1;
+        if (Array.isArray(it.photos)) it.photos.forEach(countImg);
+        countImg(it.sellerQr);
+        countImg(it.sellerPayQr);
       }
       let payloadBytes = 0;
       try {
@@ -9600,36 +9649,41 @@
       } catch {
         payloadBytes = 0;
       }
+      const loadKB = payloadBytes / 1024;
       const loadMB = payloadBytes / (1024 * 1024);
-      const loadMBText = loadMB.toFixed(1);
+      const loadSizeText = loadMB >= 0.1 ? `${loadMB.toFixed(2)} MB` : `${loadKB.toFixed(1)} KB`;
       const estOpens = loadMB >= 0.05 ? Math.floor(5120 / loadMB) : 99999;
       const estOpensText = estOpens >= 99999 ? '9999+' : String(estOpens);
       const dbPct = (loadMB / 500) * 100;
       const dbPctText = (loadMB > 0 && dbPct < 0.1) ? '<0.1%' : `${dbPct.toFixed(1)}%`;
 
       let level = 'green';
-      if (loadMB > 15 || itemCount > 45) {
+      if (loadMB > 15) {
         level = 'red';
-      } else if (loadMB > 10 || itemCount >= 31) {
+      } else if (loadMB > 10 || (base64ImgCount > 0 && itemCount >= 31)) {
         level = 'yellow';
       }
+
+      const storageTip = base64ImgCount === 0 && storageImgCount > 0
+        ? `已全面启用对象存储外链（${storageImgCount} 张云端图 + 浏览器缓存），单次接口仅 ${loadSizeText}，5GB/月约可打开 ${estOpensText} 次`
+        : `云端流量健康（单次接口约 ${loadSizeText}，对象存储 ${storageImgCount} 张 / Base64 ${base64ImgCount} 张，5GB/月约可打开 ${estOpensText} 次）`;
 
       const theme = level === 'red'
         ? {
             bg: '#FEF2F2', border: 'rgba(185,28,28,0.32)', color: '#991B1B', badgeBg: '#FEE2E2',
             badge: '🔴 建议升级',
-            msg: '单次加载偏大，5GB 免费月流量可能提前耗尽，建议立即启用图片压缩瘦身或迁移图片至云端对象存储（详见运维扩容预案）。'
+            msg: '单次加载偏大，5GB 免费月流量可能提前耗尽，建议立即清理或迁移残留 Base64 图片。'
           }
         : (level === 'yellow'
           ? {
               bg: '#FFFBEB', border: 'rgba(180,83,9,0.32)', color: '#92400E', badgeBg: '#FEF3C7',
               badge: '🟡 注意',
-              msg: '流量接近预警线，建议将图片压缩调至 720px / 0.60 以翻倍容量。'
+              msg: '流量接近预警线，建议排查大体积数据。'
             }
           : {
               bg: '#F0FDF4', border: 'rgba(21,128,61,0.28)', color: '#166534', badgeBg: '#DCFCE7',
-              badge: '🟢 健康',
-              msg: `云端流量健康（单次加载约 ${loadMBText} MB，5GB/月约可打开 ${estOpensText} 次）`
+              badge: '🟢 极速健康',
+              msg: storageTip
             });
 
       return `
@@ -9644,8 +9698,8 @@
               <div style="font-size:10.5px;opacity:0.85;">在线物品 / 图片</div>
             </div>
             <div style="background:rgba(255,255,255,0.72);border-radius:8px;padding:6px 4px;text-align:center;">
-              <div style="font-size:13px;font-weight:700;">${loadMBText} MB</div>
-              <div style="font-size:10.5px;opacity:0.85;">单次加载 · 约${estOpensText}次/月</div>
+              <div style="font-size:13px;font-weight:700;">${loadSizeText}</div>
+              <div style="font-size:10.5px;opacity:0.85;">单次接口 · 约${estOpensText}次/月</div>
             </div>
             <div style="background:rgba(255,255,255,0.72);border-radius:8px;padding:6px 4px;text-align:center;">
               <div style="font-size:13px;font-weight:700;">${dbPctText}</div>
